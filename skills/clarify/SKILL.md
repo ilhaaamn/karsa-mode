@@ -34,6 +34,11 @@ In an unattended run, do the inspection and prepare the exact decision that need
 
 If the user explicitly delegates ordinary design judgment, exercise it within their authority and constraints. Name the assumption, why you chose it and how to change it. Delegation about presentation does not settle a separate policy decision.
 
+```mermaid
+flowchart TD
+    A["Gather settled facts"] --> B["Find the consequential disagreement"] --> C["Ask one unresolved question at a time"] --> D["Check consequences and exceptions"] --> E["Record the decision"]
+```
+
 ## Procedure
 
 ### 1. Reconstruct what is already known

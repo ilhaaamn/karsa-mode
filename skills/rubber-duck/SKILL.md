@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the user's current mental model and where the reasoning stalls. Hold back the solution unless invited.
 
+```mermaid
+flowchart TD
+    A["Restate the mental model"] --> B["Ask for one prediction"] --> C["Wait for the answer"] --> D["Compare with observation"] --> E["Let the user explain the mismatch"]
+```
+
 ## Procedure
 
 1. **Reflect the model.** Briefly restate what the user believes should happen. Use [clarify](../clarify/SKILL.md) to find the first state or transition whose behavior is uncertain.

@@ -1,6 +1,7 @@
 """Exercise the shipped catalog and failures in isolated copies."""
 
 from pathlib import Path
+import re
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
@@ -19,12 +20,12 @@ GROUPS = {
 }
 
 WORKFLOWS = {
-    "Bug fix": "orc explore debug verify review",
-    "New feature": "orc clarify specify implement verify review",
-    "Complex initiative": "orc navigate clarify architect specify decompose parallelize verify review",
-    "Production incident": "orc triage explore debug observe verify review",
-    "Critical migration": "orc architect migrate verify review release",
-    "Continuous improvement": "orc evolve enforce verify review",
+    "Bug fix": "orc explore debug implement verify iterate review",
+    "New feature": "orc clarify specify test-drive implement verify iterate review",
+    "Complex initiative": "orc navigate clarify architect specify decompose parallelize implement verify iterate review",
+    "Production incident": "orc triage explore debug observe verify iterate review",
+    "Critical migration": "orc architect migrate release verify iterate review",
+    "Continuous improvement": "orc evolve enforce verify iterate review",
 }
 
 MANUAL = """---
@@ -156,6 +157,21 @@ class CatalogTests(unittest.TestCase):
         actual = workflow_paths(source)
         self.assertEqual(actual, {k: v.split() for k, v in WORKFLOWS.items()})
 
+    def test_workflow_diagrams(self):
+        for skill in (ROOT / "skills").glob("*/SKILL.md"):
+            with self.subTest(skill=skill.parent.name):
+                self.assertRegex(skill.read_text(), r"```mermaid\nflowchart TD\n[^`]+-->[^`]+\n```")
+        source = (ROOT / "playbooks/README.md").read_text()
+        for section in source.split("\n## ")[1:]:
+            title, _, body = section.partition("\n")
+            with self.subTest(route=title):
+                chart = body.split("```mermaid\n", 1)[1].split("```", 1)[0]
+                labels = re.findall(r'\["([^"]+)"\]', chart)
+                steps = WORKFLOWS[title].split()
+                expected = ["orc", "contract", "baseline", *steps[1:]]
+                self.assertEqual(labels[:len(expected)], expected)
+                self.assertIn('{"goal gate"}', chart)
+
     def test_bad_metadata(self):
         source = (ROOT / "skills/debug/SKILL.md").read_text(encoding="utf-8")
         for invalid in ("", "Debug", "two--parts", "x" * 65, "debug\nname: other"):
@@ -203,7 +219,7 @@ class BrokenCopyTests(unittest.TestCase):
         self.assertIn("verify — Verification checklist", errors[0])
 
     def test_broken_template_reference(self):
-        self.change("playbooks/README.md", "../templates/spec.md", "../templates/gone.md")
+        self.change("playbooks/README.md", "../skills/specify/references/spec.md", "../templates/gone.md")
         self.assert_problem("broken local link")
 
     def test_skill_links_allow_prose_but_reject_another_skill_name(self):

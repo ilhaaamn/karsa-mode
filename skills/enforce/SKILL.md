@@ -12,6 +12,11 @@ Encode an established invariant. Policy selection and whole-pipeline orchestrati
 
 **Start with** an agreed rule, a real violation, a valid near miss and the project's existing checks.
 
+```mermaid
+flowchart TD
+    A["Pin the approved rule"] --> B["Pair a violation with a valid case"] --> C["Choose the boundary and build the check"] --> D["Test both cases through the real entry point"] --> E["Assess rollout"]
+```
+
 ## Procedure
 
 1. **Pin the rule.** Quote the approved constraint in project vocabulary. Identify its scope, legitimate exceptions, affected files or runtime state and the owner of policy changes.

@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the code or diff, its intended responsibility and the preferred tone. Request the target if missing.
 
+```mermaid
+flowchart TD
+    A["Trace a concrete risk with review"] --> B["Show the evidence"] --> C["Propose the smallest repair"]
+```
+
 ## Procedure
 
 1. Use [review](../review/SKILL.md) to trace a plausible change through actual callers. Identify a specific symbol, costly coupling or misleading abstraction. Try to justify its existence before criticizing it.

@@ -38,6 +38,11 @@ For a normal checkout with a first commit, these views answer different question
 
 The first column of short status usually describes the index and the second the working tree. `MM` deserves special attention. The staged and unstaged parts may have different owners. Handle conflict indicators separately. Avoid printing private file contents or credential-bearing remote URLs in an update.
 
+```mermaid
+flowchart TD
+    A["Identify authorized operation"] --> B["Capture state and choose isolation"] --> C["Define scope and inspect snapshot"] --> D["Test and commit only if requested"] --> E["Check publication authority separately"]
+```
+
 ## Procedure
 
 ### 1. Identify the requested operation
@@ -146,6 +151,8 @@ Report that last detail. Removing a patch from the first checkout after committi
 **Finish with** the exact local or remote result, identifiers, checks and remaining edits. Pause on unclear ownership, history rewrites, destructive cleanup or an ambiguous remote. Never treat a draft as a published PR.
 
 For a review request, hand `review` the base and candidate identifiers, change intent and tests actually run. If a clean snapshot fails, take the exact failing command and missing dependency to `debug`. When publication succeeds, stop at the requested remote artifact. Deployment requires a separate decision.
+
+Use the [PR summary](../../templates/pr.md) when the repository has no pull request template.
 
 ## Verification checklist
 

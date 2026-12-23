@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from checks.validate import ROOT
+from checks.validate import ROOT, workflow_paths
 
 
 class GoalGateTests(unittest.TestCase):
@@ -36,6 +36,51 @@ class GoalGateTests(unittest.TestCase):
         self.state["review"].update(status="passed", evidence="review findings resolved",
                                     mode=mode, revision=self.state["candidate"])
 
+    def finish_workflow(self, stages="contract baseline explore debug implement verify iterate"):
+        self.state["rounds"] = ["retry and distinct ID passed"]
+        self.state["workflow"] = [
+            dict(stage=name, evidence="observed " + name, revision=self.state["candidate"])
+            for name in stages.split()
+        ]
+
+    def test_every_playbook_requires_iteration(self):
+        self.verify_all()
+        self.verify_route()
+        self.pass_review()
+        paths = workflow_paths((ROOT / "playbooks/README.md").read_text())
+        for title, steps in paths.items():
+            with self.subTest(title=title):
+                self.state["route"] = title.lower().replace(" ", "-")
+                self.finish_workflow("contract baseline " + " ".join(steps[1:-1]))
+                self.check("complete", 0)
+                self.state["workflow"].pop()
+                self.check("continue", 1)
+
+    def test_no_shortcut_even_when_green(self):
+        self.verify_all()
+        self.verify_route()
+        self.pass_review()
+        self.check("continue", 1)
+        self.finish_workflow()
+        self.state["rounds"] = []
+        self.check("continue", 1)
+        self.finish_workflow()
+        self.state["workflow"].pop()
+        self.check("continue", 1)
+
+    def test_skipped_or_wrong_stage(self):
+        self.finish_workflow()
+        self.state["workflow"].pop(3)
+        self.check("stage", 3)
+        self.finish_workflow()
+        self.state["route"] = "new-feature"
+        self.check("stage", 3)
+
+    def test_stale_iteration(self):
+        self.finish_workflow()
+        self.state["workflow"][-1]["revision"] = "old"
+        self.check("revision", 3)
+
     def test_continue_until_required_checks_and_review(self):
         self.check("continue", 1)
         self.verify_all()
@@ -43,6 +88,7 @@ class GoalGateTests(unittest.TestCase):
         self.pass_review()
         self.check("continue", 1)
         self.verify_route()
+        self.finish_workflow()
         self.check("complete", 0)
 
     def test_blocking_review_restarts_iteration(self):
@@ -90,6 +136,7 @@ class GoalGateTests(unittest.TestCase):
         self.verify_route()
         self.check("continue", 1)
         self.pass_review("self")
+        self.finish_workflow()
         self.check("complete", 0)
 
     def test_invalid_route_is_reported(self):
@@ -112,5 +159,6 @@ class GoalGateTests(unittest.TestCase):
         self.verify_all()
         self.verify_route()
         self.pass_review()
+        self.finish_workflow()
         self.state["rounds"] = [str(i) for i in range(5)]
         self.check("complete", 0)

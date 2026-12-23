@@ -24,6 +24,11 @@ If the work is to decide which users may export, use `clarify` for that policy. 
 
 A request for a feasibility experiment can end with a measured result and disposable code. A request to implement carries the work through to its callers. Keep publishing, deployment and changes to live data within their own authorization.
 
+```mermaid
+flowchart TD
+    A["Define observable completion"] --> B["Trace ownership and baseline"] --> C["Choose one complete case"] --> D["Implement at the responsible boundary"] --> E["Verify wider cases and inspect the diff"]
+```
+
 ## Procedure
 
 ### 1. Describe completion in observable terms

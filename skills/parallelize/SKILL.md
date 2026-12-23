@@ -24,6 +24,15 @@ Use `decompose` when the deliverable is a task graph or the shared interface sti
 
 A request for faster progress alone supplies no authority to delegate. Check the active instructions and available facilities. If delegation is unavailable, do the work sequentially within scope. If the user asks only for assignment briefs, stop after drafting them. Permission to use workers does not authorize publishing, committing, deleting contexts or accessing shared infrastructure.
 
+```mermaid
+flowchart TD
+    A{"Independent work and delegation authorized?"} -->|No| B["Execute sequentially"]
+    A -->|Yes| C["Pin baseline and assign isolated ownership"]
+    C --> D["Resolve drift and inspect each return"]
+    D --> E["Integrate in dependency order"]
+    E --> F["Account for remaining work and resources"]
+```
+
 ## Procedure
 
 ### 1. Decide whether the split saves work

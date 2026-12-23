@@ -15,8 +15,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "iterate" / "script
 from loop_gate import text, validate_bounds, remaining_verdict
 
 
-ROUTES = {"bug-fix", "new-feature", "complex-initiative", "production-incident",
-          "critical-migration", "continuous-improvement"}
+ROUTES = {
+    "bug-fix": "explore debug implement",
+    "new-feature": "clarify specify test-drive implement",
+    "complex-initiative": "navigate clarify architect specify decompose parallelize implement",
+    "production-incident": "triage explore debug observe",
+    "critical-migration": "architect migrate release",
+    "continuous-improvement": "evolve enforce",
+}
+
+
+def workflow_complete(state, candidate):
+    expected = ["contract", "baseline", *ROUTES[state["route"]].split(), "verify", "iterate"]
+    records = state.get("workflow", [])
+    if not isinstance(records, list) or len(records) > len(expected):
+        raise ValueError("invalid workflow stages")
+    for name, record in zip(expected, records):
+        if not isinstance(record, dict) or record.get("stage") != name:
+            raise ValueError(f"expected workflow stage {name}")
+        if not text(record.get("evidence"), nonempty=True):
+            raise ValueError(f"{name} requires evidence")
+        if record.get("revision") != candidate:
+            raise ValueError(f"{name} evidence belongs to another revision")
+    return len(records) == len(expected)
 
 
 def observed_record(record, candidate, allowed, pending, label):
@@ -78,9 +99,10 @@ def verdict(state):
         raise ValueError("passed review must identify its mode")
     if review["independent_required"] and status == "passed" and mode != "independent":
         raise ValueError("required independent review cannot be replaced by self-review")
+    finished = workflow_complete(state, candidate)
     if state["blocker"].strip() or status == "blocked":
         return "blocked", 2
-    if all_verified and route_result == "verified" and status == "passed":
+    if finished and rounds and all_verified and route_result == "verified" and status == "passed":
         return "complete", 0
     return remaining_verdict(maximum, stall, rounds)
 

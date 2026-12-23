@@ -22,6 +22,11 @@ If the answer lives entirely in this project's call graph, trace it with `explor
 
 **Start with** the proposed decision, the environment in which it must hold, constraints on alternatives and the consequence of being wrong. Keep private identifiers, source snippets and customer data out of external queries.
 
+```mermaid
+flowchart TD
+    A["Define a testable claim and context"] --> B["Select authoritative evidence"] --> C["Check limits and record claims"] --> D["Resolve disagreements"] --> E["Report supported conclusions"]
+```
+
 ## Procedure
 
 ### 1. Convert a topic into a testable claim

@@ -31,6 +31,11 @@ Read the provider's configuration and the repository's event filters before crea
 
 Use the repository's established validation mechanism. Prefer a non-publishing test target or inert destination that records the intended action. If configuration is evaluated remotely and that access is unavailable, describe the event cases the change must pass and report the subset tested locally. Never use real credentials to demonstrate a denied path.
 
+```mermaid
+flowchart TD
+    A["Trace execution and permissions"] --> B["Reproduce the build"] --> C["Map jobs and artifact identity"] --> D["Exercise the event matrix"] --> E["Check the real gate"]
+```
+
 ## Procedure
 
 ### 1. Reconstruct execution
@@ -158,6 +163,8 @@ Untrusted contribution             tests run, no publish permissions requested
 **Finish with** the pipeline change, trigger and gate behavior, artifact identity and evidence from actual runs. Distinguish local validation from hosted execution. Hold privileged jobs if permissions or approval rules are unclear.
 
 Stop at the highest level demonstrated. A provider-side run is still pending if all you exercised was a local evaluator. Give `release` the artifact identifier, qualifying run and untested production assumptions. If failures remain intermittent, pass the runner image, exact command, cache conditions and first divergent output to `debug`.
+
+Consult the [project adapters](../../adapters/README.md) when comparing local commands with CI.
 
 ## Verification checklist
 

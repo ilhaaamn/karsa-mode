@@ -24,6 +24,11 @@ Use `debug` when the problem is an unexplained discrepancy. Use `implement` for 
 
 For a review-only request, identify the concrete cost and a smaller alternative without editing. If a redesign would require settling ownership between services, preserve stable local improvements and refer the shared decision to `architect`.
 
+```mermaid
+flowchart TD
+    A["Define maintenance cost"] --> B["Capture behavior and baseline"] --> C["Make one isolated move"] --> D["Compare observations"] --> E["Check removals and reassess cost"]
+```
+
 ## Procedure
 
 ### 1. Name the cost a maintainer pays

@@ -8,6 +8,11 @@ description: >-
 
 **Start with** an exact claim and its alleged support. Keep the audit scoped to that claim.
 
+```mermaid
+flowchart TD
+    A["Pin the exact claim"] --> B["Find direct evidence"] --> C["Try a competing explanation"] --> D["Report supported, contradicted or unknown"]
+```
+
 ## Procedure
 
 1. **Pin the disputed statement.** Keep its quantifiers, workload, environment and version. Split compound claims if their verdicts could differ.

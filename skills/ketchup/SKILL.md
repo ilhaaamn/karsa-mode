@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the active objective and latest available updates. Skip the full transfer memo.
 
+```mermaid
+flowchart TD
+    A["Find the checkpoint"] --> B["Check changes with recall"] --> C["Choose the next move"] --> D["Summarize in four lines or fewer"]
+```
+
 ## Procedure
 
 1. **Find the checkpoint.** Identify the effort and latest reliable update. If several unrelated efforts are equally plausible, ask which one matters.

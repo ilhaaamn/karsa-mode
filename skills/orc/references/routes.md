@@ -2,7 +2,23 @@
 
 These examples clarify the route-specific evidence. They do not create new
 commands. Explicitly invoke orc once; the agent selects the route in SKILL.md.
-All routes share the contract, verify, review, correct-or-stop and final gate.
+All routes share the contract, baseline, all prescribed stages, verify, iterate, review and final gate.
+
+```mermaid
+flowchart TD
+    A{"Contract and baseline per objective"}
+    A -->|Bug fix| R0["explore → debug → implement"] --> V
+    A -->|New feature| R1["clarify → specify → test-drive → implement"] --> V
+    A -->|Complex initiative| R2["navigate → clarify → architect → specify → decompose → parallelize → implement"] --> V
+    A -->|Production incident| R3["triage → explore → debug → observe"] --> V
+    A -->|Critical migration| R4["architect → migrate → release"] --> V
+    A -->|Continuous improvement| R5["evolve → enforce"] --> V
+    V["verify"] --> I["iterate even on green"]
+    I -->|Verified| R["review"] --> G["goal gate"]
+    I -->|Unresolved| G
+    G -->|Continue within limits| F["Revisit affected stages"] --> V
+    G -->|Complete or stopped| S["Report verdict and evidence"]
+```
 
 | Route | Example | Mandatory route evidence |
 | --- | --- | --- |

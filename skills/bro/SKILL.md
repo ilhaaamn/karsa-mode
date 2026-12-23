@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the identified passage (or the previous answer) and what the reader needs to decide. Ask for the source if absent.
 
+```mermaid
+flowchart TD
+    A["Identify the reader and task"] --> B["Explain plainly with one example"]
+```
+
 ## Procedure
 
 1. Use [document](../document/SKILL.md) for audience and vocabulary. Read the whole answer, including corrections. Identify the conclusion, practical consequence and condition that could change the next move.

@@ -5,6 +5,18 @@ provides execution persistence, scheduling and permission controls. Check the ho
 version and supported features before relying on any command. None of these examples
 implicitly starts recurring work or authorizes publishing.
 
+```mermaid
+flowchart TD
+    A{"Execution needed?"} -->|One turn| B["Run the scoped task"]
+    A -->|Persistent goal| C{"Known correction target only?"}
+    C -->|Yes| D["iterate"]
+    C -->|No| E["orc"]
+    A -->|Recurring| F{"Schedule and scope approved?"}
+    F -->|No| G["Leave unscheduled"]
+    F -->|Yes| H["Check cadence, expiry and duplicate events"]
+    H --> I["Observe within scope and act only as authorized"]
+```
+
 | Pattern | Use when | How to invoke |
 | --- | --- | --- |
 | Turn | One bounded change | Explicit orc skill or normal focused instruction; run project checks. |
@@ -18,7 +30,7 @@ Native goal and scheduling syntax depends on host; these are ordinary prompts
 to adapt to the documented interface, not new Karsa commands.
 
 Example goal: "Use orc to repair repeated import IDs. Maximum five
-correction rounds and two unchanged rounds. Run the named integration tests after
+iteration rounds including the first recheck and two unchanged rounds. Run the named integration tests after
 each correction. Stop only with actual results and independent review, or a blocker."
 
 Example monitoring routine: "Every 30 minutes check PR 17 and the CI result for its

@@ -24,6 +24,11 @@ Use `observe` for an ongoing service signal or alert. Use `triage` when users ar
 
 A measurement request covers experiments within approved environments. Keep load away from shared services without authorization. An isolated microbenchmark can answer a narrower question when the full environment is unavailable. State the missing costs explicitly and avoid extrapolating to live capacity.
 
+```mermaid
+flowchart TD
+    A["Define interval and workload"] --> B["Prove equivalent work"] --> C["Measure noise and isolate costs"] --> D["Run matched trials"] --> E["Report change and uncertainty"]
+```
+
 ## Procedure
 
 ### 1. Define the decision and the measured interval

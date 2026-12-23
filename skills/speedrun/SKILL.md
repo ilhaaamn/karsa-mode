@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the requested outcome, permitted edits, existing changes, constraints and a credible check.
 
+```mermaid
+flowchart TD
+    A["Define the smallest real outcome"] --> B["Cut unrelated work"] --> C["Verify the outcome and safeguards"]
+```
+
 ## Procedure
 
 1. Define the shortest real finish line. Use [implement](../implement/SKILL.md) to find the existing entry point and the narrowest owner. Reuse existing rules instead of introducing parallel architecture.

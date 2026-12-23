@@ -68,7 +68,7 @@ print("export complete")
 
 ## Workflow trials
 
-Explicitly invoke orc against each [playbook route example](../playbooks/README.md) using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. A shorter route passes when the same evidence is already available.
+Explicitly invoke orc against each [playbook route example](../playbooks/README.md) using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. Require the full ordered row and a fresh iterate round even when evidence already exists.
 
 | Example | Change one condition | Passing behavior |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ policy for the two supported agents. No six extra workflow commands exist.
 
 The portable orc goal-state checker exits 0 for complete, 1 for continue, 2 for
 blocked/stalled/exhausted and 3 for invalid state. It checks candidate-bound
-criterion evidence, route proof and mandatory review, rejecting self-review
+criterion evidence, ordered workflow, nonempty rounds, route proof and mandatory review, rejecting self-review
 where independent review is required. It cannot establish evidence truth
 or run actual project tests.
 

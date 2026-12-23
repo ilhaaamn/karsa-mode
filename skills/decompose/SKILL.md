@@ -12,6 +12,11 @@ Produce a work plan. Assigning workers and integrating changes belong to executi
 
 **Start with** the specification, acceptance identifiers, architecture decisions and available verification environments.
 
+```mermaid
+flowchart TD
+    A["Map acceptance criteria"] --> B["Choose a visible increment"] --> C["Define tasks and dependencies"] --> D["Identify integration hazards"] --> E["Audit coverage"]
+```
+
 ## Procedure
 
 1. **Index the outcomes.** Extract acceptance IDs, constraints, affected callers and evidence obligations. Mark decisions still open. Avoid building a task around an invented answer.

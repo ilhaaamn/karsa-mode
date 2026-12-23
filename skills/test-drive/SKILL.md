@@ -26,6 +26,19 @@ Use `verify` to check work that already exists. If asked to add coverage after i
 
 If the expected result depends on unresolved policy, pin the agreed examples first. For example, exact duplicate handling can be settled even while case folding remains undecided. Keep the disputed input out of permanent expectations until the decision is known.
 
+```mermaid
+flowchart TD
+    A["Choose case and establish baseline"] --> B["Write one test"]
+    B --> C{"Fails for the intended reason?"}
+    C -->|No| D["Investigate test or baseline"] --> B
+    C -->|Yes| E["Implement the smallest rule"]
+    E --> F{"Tests green?"}
+    F -->|No| E
+    F -->|Yes| G["Refactor and recheck"]
+    G -->|Next case| A
+    G -->|Covered| H["Confirm normal test discovery"]
+```
+
 ## Procedure
 
 ### 1. Choose the smallest example that forces a decision

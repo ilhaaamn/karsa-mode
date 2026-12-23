@@ -22,6 +22,11 @@ For a one-off transfer of unfinished work, use `handoff`. For a retrospective qu
 
 **Start with** the intended outcome, existing planning location, previous checkpoint, current evidence and any limits on who can make or record decisions. Use stable references already in circulation.
 
+```mermaid
+flowchart TD
+    A["Find the shared record"] --> B["Separate outcomes and reconcile changes"] --> C["Name prerequisites and key decision"] --> D["Update from evidence"] --> E["Test the checkpoint"]
+```
+
 ## Procedure
 
 ### 1. Locate the record people actually rely on

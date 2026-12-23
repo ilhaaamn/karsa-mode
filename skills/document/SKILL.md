@@ -36,6 +36,11 @@ Use `model-domain` first if nobody agrees on the underlying rule. Use `architect
 
 When policy and behavior disagree, preserve both facts. Explain the user impact and identify the owner of the discrepancy. Avoid quietly changing a public promise to match a bug.
 
+```mermaid
+flowchart TD
+    A["Identify the reader task"] --> B["Find the canonical page"] --> C["Choose structure and write the path"] --> D["Rehearse as the reader"] --> E["Integrate and date"]
+```
+
 ## Procedure
 
 ### 1. Define the reader's task

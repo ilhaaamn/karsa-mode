@@ -38,6 +38,11 @@ If the task only asks for a status summary, preserve the last supported status. 
 
 Use the local severity scale when one exists. If it has not been supplied, state the urgency and rationale without inventing an organization's severity label. A credible threat to data integrity can outweigh a small affected population.
 
+```mermaid
+flowchart TD
+    A["Open timeline and measure impact"] --> B["Classify and assign ownership"] --> C["Preserve evidence"] --> D["Choose authorized containment"] --> E["Confirm recovery and report within scope"]
+```
+
 ## Procedure
 
 ### 1. Open a timeline
@@ -152,6 +157,8 @@ Close only when normal new deliveries are observed and every affected file has a
 **Finish with** a timestamped assessment, priority rationale, mitigation status, owner and next update or debugging step. Escalate ongoing loss, widening impact or missing response authority promptly. Require sustained recovery evidence before closure.
 
 For a contained defect, give `debug` the earliest confirmed divergence, affected version, healthy comparison and a way to reproduce without side effects. For a live response passing between operators, use `handoff` to preserve the current authority, last action, outstanding records and next decision. Ask `observe` to close a monitoring gap only after naming the wrong inference the signal allowed.
+
+If the project has no established format, use the [incident report template](references/incident.md).
 
 ## Verification checklist
 

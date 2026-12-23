@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from checks.install import install, MANUAL
-from checks.validate import ROOT
+from checks.validate import LINK, ROOT, without_code
 
 
 class InstallerTests(unittest.TestCase):
@@ -12,6 +12,44 @@ class InstallerTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name)
+
+    def test_installed_links_resolve_without_checkout(self):
+        for agent, requested in (("codex", ["orc"]), ("claude", [])):
+            dest, _, _ = install(ROOT, self.project, agent, requested)
+            base = dest.parent.resolve()
+            for page in base.rglob("*.md"):
+                for _, link in LINK.findall(without_code(page.read_text())):
+                    if link.startswith(("https://", "http://")):
+                        continue
+                    target = (page.parent / link).resolve()
+                    self.assertTrue(target.is_relative_to(base) and target.is_file(),
+                                    f"{page} links to {link}")
+
+    def test_subset_shared_files_and_repair(self):
+        dest, _, _ = install(ROOT, self.project, "codex", ["receipts"])
+        self.assertTrue((dest / "verify/references/verification.md").is_file())
+        self.assertFalse((dest.parent / "playbooks").exists())
+        self.assertFalse((dest.parent / "templates").exists())
+        adapter = dest.parent / "adapters/README.md"
+        adapter.unlink()
+        _, added, _ = install(ROOT, self.project, "codex", ["receipts"])
+        self.assertEqual(added, [])
+        self.assertEqual(adapter.read_bytes(), (ROOT / "adapters/README.md").read_bytes())
+
+    def test_shared_conflicts_block_all_writes(self):
+        base = self.project / ".claude"
+        summary = base / "templates/pr.md"
+        summary.parent.mkdir(parents=True)
+        summary.write_text("Local summary")
+        with self.assertRaisesRegex(ValueError, "templates/pr.md"):
+            install(ROOT, self.project, "claude", ["orc"])
+        self.assertEqual(summary.read_text(), "Local summary")
+        self.assertEqual(list(base.iterdir()), [summary.parent])
+        (base / "adapters").symlink_to(self.project)
+        with self.assertRaisesRegex(ValueError, "adapters/README.md"):
+            install(ROOT, self.project, "claude", ["verify"])
+        self.assertFalse((self.project / "README.md").exists())
+        self.assertFalse((base / "skills").exists())
 
     def test_conflict_prevents_any_installation(self):
         dest = self.project / ".agents/skills"

@@ -12,6 +12,11 @@ Own workflow learning. Keep individual bug repairs and general activity reports 
 
 **Start with** authorized session excerpts or artifacts, existing workflow, outcome evidence and change approval scope.
 
+```mermaid
+flowchart TD
+    A["Define the repeated failure"] --> B["Compare failures with healthy cases"] --> C["Find the earliest preventable decision"] --> D["Choose one change and freeze evaluation"] --> E["Apply within approval"] --> F["Replay held-out cases and decide"]
+```
+
 ## Procedure
 
 1. **Define the repeated problem.** Write one observable outcome that went wrong, who it affected and when a correct decision was possible. Identify the workflow and version in use. Exclude unrelated requests and private details.

@@ -24,6 +24,11 @@ Use `challenge` to examine a design that has no patch yet. Use `verify` to demon
 
 A review request leaves implementation, publishing review comments and approving a merge outside scope. If the user also requested corrections, preserve the findings and their evidence before beginning that separate edit. Avoid presenting your assessment of your own work as independent review.
 
+```mermaid
+flowchart TD
+    A["Identify candidate and expectations"] --> B["Trace effects across boundaries"] --> C["Build and test counterexamples"] --> D["Check maintainability and coverage"] --> E["Rank actionable findings"]
+```
+
 ## Procedure
 
 ### 1. Identify exactly what is under review
@@ -131,6 +136,8 @@ An example review response follows.
 **Finish with** ranked findings, then open questions, coverage, independence and limits. When a missing base prevents attribution, specify exactly which comparison would settle it. Give `debug` a reproducible failure if the user subsequently requests investigation.
 
 Leave the patch intact. A clean review means no substantiated issue emerged within the examined scope. Avoid implying that unexecuted environments, other revisions or deployment decisions were approved.
+
+Use the [PR summary](../../templates/pr.md) to check whether the author’s evidence covers the stated change and recovery plan.
 
 ## Verification checklist
 

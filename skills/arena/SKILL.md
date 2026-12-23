@@ -8,6 +8,11 @@ description: >-
 
 **Start with** one decision, the workload, submitted alternatives, mandatory constraints and available permissions.
 
+```mermaid
+flowchart TD
+    A["Set winning conditions"] --> B["Challenge each contender"] --> C["Compare evidence and gaps"] --> D["Give a verdict and reversal condition"]
+```
+
 ## Procedure
 
 1. Set the winning conditions before seeing scores. Reject violations of hard requirements before weighing preferences. Give each entry the same brief and realistic chance to win.

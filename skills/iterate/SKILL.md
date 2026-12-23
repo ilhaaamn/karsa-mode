@@ -9,6 +9,21 @@ description: >-
 
 **Start with** an existing candidate, one objectively assessable target, the agreed constraints, a real check that distinguishes success from failure, and an available correction budget. Use an already approved contract when one exists. If the user has requested only analysis or a plan, do not edit.
 
+```mermaid
+flowchart TD
+    A["Pin target, baseline, control and remaining budget"] --> B{"Authorized and within limits?"}
+    B -->|No| S["Stop and report the reason"]
+    B -->|Yes| C{"Known failure?"}
+    C -->|Yes| D["Correct one cause"] --> E["Recheck candidate and control"]
+    C -->|Green under orc| E
+    E --> F["Record signature and update shared budget"]
+    F -->|Under orc| G["Return this round to orc"]
+    F -->|Standalone| H{"Loop gate"}
+    H -->|0| I["Target met"]
+    H -->|1| B
+    H -->|2 or 3| S
+```
+
 ## Procedure
 
 ### 1. Pin the baseline and bounds

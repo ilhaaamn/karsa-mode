@@ -22,6 +22,7 @@
     "evidence": "",
     "revision": ""
   },
+  "workflow": [],
   "rounds": [],
   "review": {
     "independent_required": true,

@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the concept, what the learner already knows and where they got lost. Teach one idea at a time.
 
+```mermaid
+flowchart TD
+    A["Choose a learning goal"] --> B["Start with a familiar analogy"] --> C["Show its limit"] --> D["Trace a real example"]
+```
+
 ## Procedure
 
 1. **Pick one learning goal.** Use [document](../document/SKILL.md) to match the explanation to what the learner already knows. Identify the specific prediction or distinction they should be able to make afterward.

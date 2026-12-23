@@ -8,6 +8,11 @@ description: >-
 
 **Start with** an implemented path, invariant, permitted disposable environment and reset procedure. Set bounds on actors, attempts, duration and resources. Without isolation, design rounds only.
 
+```mermaid
+flowchart TD
+    A["Verify normal behavior"] --> B["Inject one controlled failure"] --> C["Inspect immediate and recovered state"] --> D["Minimize any failing sequence"]
+```
+
 ## Procedure
 
 1. Use [verify](../verify/SKILL.md) to establish a normal control, initial state and observer. Specify allowed and forbidden effects and distinguish repeated intent from a new operation.

@@ -12,6 +12,11 @@ Examine a proposal on its merits. Review of an implemented diff is separate.
 
 **Start with** the proposal, intended outcome, hard constraints and decision criteria.
 
+```mermaid
+flowchart TD
+    A["State the strongest case"] --> B["Fix criteria and expose assumptions"] --> C["Try a counterexample"] --> D["Compare alternatives"] --> E["Retain, revise or decline"]
+```
+
 ## Procedure
 
 1. **Reconstruct the case for change.** State the desired outcome and strongest reason for this proposal. Identify which requirement would remain unsatisfied if nothing changed.

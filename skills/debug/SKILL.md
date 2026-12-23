@@ -24,6 +24,11 @@ Use `explore` for a question about where a value comes from with no reported mis
 
 For rising failures, ongoing data loss or suspected exposure, preserve useful sanitized evidence and prioritize `triage`. The incident owner decides containment and recovery. A live operation with an unknown outcome is unsafe to replay just to see what happens.
 
+```mermaid
+flowchart TD
+    A["Capture a failing assertion"] --> B["Reproduce and minimize"] --> C["Find the first divergence"] --> D["Distinguish competing causes"] --> E["Protect the failure and fix its cause"] --> F["Replay failure and control"]
+```
+
 ## Procedure
 
 ### 1. Write the assertion that fails

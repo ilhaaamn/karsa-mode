@@ -22,6 +22,11 @@ Use a local edit for an internal rename with no persisted or exchanged represent
 
 **Start with** the requested outcome, source and target contracts, active readers and writers, data volume, availability limits, recovery objectives and authorized environment. Inspect the actual migrations, client code, operating records and support policy before asking for missing facts.
 
+```mermaid
+flowchart TD
+    A["Bound authority and trace a write"] --> B["Challenge mapping and compatibility"] --> C["Plan expansion and safe replay"] --> D["Set stop conditions"] --> E["Rehearse interruption and recovery"] --> F["Advance only authorized phases"]
+```
+
 ## Procedure
 
 ### 1. Define the permitted operation and its limits

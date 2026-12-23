@@ -25,6 +25,8 @@ python3 checks/install.py --project /absolute/path/to/project --agent codex rece
 python3 checks/install.py --project /absolute/path/to/project --agent claude
 ```
 
+For a user-wide install, pass `--project "$HOME"`. Skill-specific templates travel in each skill’s `references/` folder. The [goal contract](skills/orc/references/goal.md) lives with orc. Shared files sit beside `skills/` under the same agent directory. A subset includes `adapters/README.md` for verify or pipeline, `templates/pr.md` for review or git-workflow, and `playbooks/README.md` for orc. Keep these relative paths intact when copying manually. Leave shared files in place while other installed skills use them.
+
 The installer preflights every selected skill and its linked manual-command dependencies before copying. Identical installed copies are accepted; modified, unrelated or symlinked entries are reported as conflicts and nothing is copied. If upgrading an older manual install, inspect the difference and move or merge the conflicting folders yourself. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
 
 It targets [Codex](https://developers.openai.com/codex/skills/) at `.agents/skills/` or [Claude Code](https://code.claude.com/docs/en/skills) at `.claude/skills/`, configuring Playground and both workflow skills as explicitly invoked on those agents without changing portable source. Other agents may use native manual invocation or ordinary text instructions. Direct copies of the portable source do not set agent-specific discovery controls.
@@ -53,12 +55,29 @@ The [routing exercises](tests/routing.md) give an example request and a close al
 
 Use two distinct optional skills, not six competing workflow commands:
 
-- **orc** (orchestrate): select the applicable engineering route and coordinate a
+- **orc** (orchestrate): run the full workflow for each requested outcome with a
   goal contract, route-specific tasks, common verification and review gates, and
   final disposition.
 - **iterate**: execute a measured, bounded correction loop against an already
   established target. It does not select an end-to-end workflow or decide
   overall release readiness.
+
+```mermaid
+flowchart TD
+    A{"Explicit workflow request?"}
+    A -->|orc| B["Contract and baseline per objective"]
+    B --> C["All stages in the matching playbook"] --> D["Verify"]
+    D --> E["Iterate even on green"]
+    E -->|Verified| F["Review"] --> G{"Goal gate"}
+    E -->|Unresolved| G
+    G -->|Continue| H["Resume missing work or correct and recheck"] --> D
+    G -->|Complete or stopped| S["Report evidence and verdict"]
+    A -->|iterate| I["Known target, control and budget"]
+    I --> J["Correct and verify"] --> K{"Loop gate"}
+    K -->|Continue| J
+    K -->|Met or stopped| S
+    A -->|Neither| L["Use the relevant individual skill"]
+```
 
 For a complete objective, invoke `$orc` in Codex or `/orc` in Claude Code.
 The agent chooses among bug fix, new feature, complex initiative, production
@@ -69,9 +88,9 @@ For a focused correction loop, invoke `$iterate` or `/iterate` with the known
 target and check. For example: `$iterate Reduce p95 to under 200ms at the same
 workload, within five attempts.`
 
-**orc's mandatory common gates:** contract and route selection → baseline/action →
-verify → review → correct or stop. It invokes iterate for corrections while
-preserving the same budget. Independent review is required for substantial
+**orc's mandatory common gates:** contract → baseline → all prescribed stages →
+verify → iterate → review → goal gate. Even a green first pass requires a fresh
+check in iterate. Corrections share the same budget. Independent review is required for substantial
 or high-risk work; a labeled self-review suffices for small low-risk work.
 All successful execution requires actual route evidence, verified criteria
 and review. No goal grants permission to push, deploy or schedule.
@@ -85,7 +104,7 @@ the actual controls; no custom scheduler or mandatory mode is installed.
 
 ## Follow a skill
 
-Read the inputs and choose the steps relevant to the requested outcome. Each numbered step describes an action and what to look for before moving on. A **red flag** pairs a warning sign with a response. When one appears, address it before relying on the affected result.
+Each skill includes a Mermaid diagram above its procedure. Follow the arrows for the sequence and read the numbered instructions for evidence and exceptions. An explicit orc request requires every prescribed stage. Each numbered step describes an action and what to look for before moving on. A **red flag** pairs a warning sign with a response. When one appears, address it before relying on the affected result.
 
 For example, [migrate](skills/migrate/SKILL.md) separates a safe rehearsal from live work. A matching row count can hide one missing record and one duplicate. Compare the identities, explain the discrepancy and keep reads on the known-good version until reconciliation succeeds.
 
@@ -94,12 +113,12 @@ Use the final **verification checklist** to audit the work. For each applicable 
 ## Compose by risk
 
 - For a small change, use the nearest skill and run a check that would catch a mistake.
-- For a new feature, pass a concrete example from clarification into a [spec](templates/spec.md), implement it and verify the observable result. Request an independent review when a missed failure would be costly.
+- For a new feature, pass a concrete example from clarification into a [spec](skills/specify/references/spec.md), implement it and verify the observable result. Request an independent review when a missed failure would be costly.
 - For a migration, add compatibility and recovery rehearsals. A passing unit test alone cannot establish that old clients still work.
 
-For reusable project checks, keep a repository-local verification note based on the [verification template](templates/verification.md).
+For reusable project checks, keep a repository-local verification note based on the [verification template](skills/verify/references/verification.md).
 
-The [six playbook examples](playbooks/README.md) illustrate which route orc can select and how the common gates apply. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
+The [six playbook diagrams and examples](playbooks/README.md) illustrate which route orc can select and how the common gates apply. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
 
 ## Contribute
 

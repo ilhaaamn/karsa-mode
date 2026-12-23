@@ -31,6 +31,11 @@ Look for project-supported test accounts, temporary stores, local runners and re
 
 If the decisive environment is unavailable, run the safe portion. State which claim the smaller experiment can settle. Explain precisely what the missing environment would change. Protect uncertainty from being lost between a progress report and the final answer.
 
+```mermaid
+flowchart TD
+    A["Define claim and candidate"] --> B["Distinguish the run and control"] --> C["Run the focused check"] --> D["Cross the disputed boundary"] --> E["Challenge the result"] --> F["Record a verdict per claim"]
+```
+
 ## Procedure
 
 ### 1. Write the claim before running anything
@@ -149,6 +154,10 @@ If the download endpoint had been unavailable, the verdict would instead establi
 **Finish with** a verdict per claim (demonstrated, contradicted or untested), reproduction commands, observations and remaining risk. If a mock replaces the decisive boundary or execution is blocked, state the narrower result and what would close the gap.
 
 Stop when each material claim has a disposition and another identical run would add no useful evidence. For an intermittent defect, state how often the relevant condition occurred and why the sample limits confidence. Send a reproducible mismatch to `debug`, a repeated false positive to `enforce`, or a candidate's verified scope and remaining risks to `release` when requested.
+
+If the project has no established format, use the [project verification note template](references/verification.md).
+
+See the [project adapters](../../adapters/README.md) for examples of how to confirm local checks.
 
 ## Verification checklist
 

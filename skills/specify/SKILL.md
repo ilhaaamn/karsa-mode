@@ -22,6 +22,11 @@ Use `clarify` when the intended beneficiary or outcome is still disputed. Use `m
 
 **Start with** accepted decisions, real examples, affected actors, supported entry points, existing contracts and explicit exclusions. Use the project's specification format when available. Keep a request for a spec separate from permission to implement or publish it.
 
+```mermaid
+flowchart TD
+    A["Identify sources of requirements"] --> B["State actor and normal case"] --> C["Define failures and boundaries"] --> D["Quantify limits and resolve overlaps"] --> E["Map outcomes to evidence"]
+```
+
 ## Procedure
 
 ### 1. Establish which inputs can set requirements
@@ -140,6 +145,8 @@ A theater wants online ticket exchanges. The approved brief allows a purchaser t
 **Finish with** scope, acceptance cases, compatibility constraints, checks and open decisions. State which behavior an implementer can build without inventing policy. Identify the narrow missing decision where two testers could still disagree.
 
 Pass stable IDs and their evidence obligations to `decompose` or `implement` when that work is requested. Route a disputed business definition to `model-domain` with the example that exposed it. Stop at the specification for a writing-only request.
+
+If the project has no established format, use the [specification template](references/spec.md).
 
 ## Verification checklist
 

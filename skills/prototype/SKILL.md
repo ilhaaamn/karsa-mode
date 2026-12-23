@@ -22,6 +22,11 @@ Look up published guarantees with `research` before spending time rediscovering 
 
 **Start with** one open choice, a realistic example, available resources, a time or cost limit and a result that would change the choice. Use an existing user constraint where one exists. Label your own provisional limits and explain how they bound the trial.
 
+```mermaid
+flowchart TD
+    A["Pin the decision and real boundary"] --> B["Choose inputs and control"] --> C["Isolate the trial and test the instrument"] --> D["Run candidate and retain contrary evidence"] --> E["Decide what survives"]
+```
+
 ## Procedure
 
 ### 1. Write the decision before the first line of code

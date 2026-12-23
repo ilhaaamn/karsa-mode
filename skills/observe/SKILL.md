@@ -12,6 +12,11 @@ Make a live condition diagnosable. Incident command and controlled performance c
 
 **Start with** a user-visible failure, service boundary, existing telemetry, privacy constraints and response owner.
 
+```mermaid
+flowchart TD
+    A["Define the operator decision"] --> B["Trace one operation"] --> C["Specify signals and query"] --> D["Set alert and recovery conditions"] --> E["Exercise the path and assess cost"]
+```
+
 ## Procedure
 
 1. **Choose an operator decision.** Describe the symptom, affected population and safe action a responder should take. Identify the service owner and the existing objective or threshold source.

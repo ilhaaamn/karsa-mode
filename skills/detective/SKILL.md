@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the symptom, expected result, version, reproduction and sanitized observations.
 
+```mermaid
+flowchart TD
+    A["State impact and clues"] --> B["Trace a clue that separates causes"] --> C["Show the surviving explanation and reproduction"]
+```
+
 ## Procedure
 
 1. Open the case with the impact and known clues, not a theory. Use [debug](../debug/SKILL.md) for reproduction, competing hypotheses, healthy control and root cause. Pair each suspect with a prediction that differs at an observable boundary.

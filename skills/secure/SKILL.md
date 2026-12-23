@@ -24,6 +24,11 @@ Use `review` for general regressions in a patch. If the question is who should h
 
 Keep the work to defensive assessment of authorized code and controlled tests. Exclude live probing, attempts to obtain credentials and access to private records. If the evidence indicates active exposure, prioritize the agreed incident process with `triage`. Preserve only the minimum non-sensitive facts needed for a responsible handoff.
 
+```mermaid
+flowchart TD
+    A["Define protected outcome and access matrix"] --> B["Trace authorization and copies"] --> C["Qualify dependency warnings"] --> D["Exercise agreed cases and inspect effects"] --> E["Report supported findings"]
+```
+
 ## Procedure
 
 ### 1. State the protected outcome

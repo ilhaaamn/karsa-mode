@@ -8,6 +8,11 @@ description: >-
 
 **Start with** a proposal, expected payoff, boundaries and existing safeguards.
 
+```mermaid
+flowchart TD
+    A["Present the strongest case"] --> B["Challenge the critical assumption"] --> C["Try to refute the objection"]
+```
+
 ## Procedure
 
 1. State the advocate’s strongest case fairly. Use [challenge](../challenge/SKILL.md) to find the most consequential premise and construct a reachable counterexample with actor, state and event order.

@@ -8,6 +8,11 @@ description: >-
 
 **Start with** the behavior or symbol, relevant development line and historical question.
 
+```mermaid
+flowchart TD
+    A["Locate current behavior"] --> B["Read historical changes in place"] --> C["Separate recorded decisions from inference"]
+```
+
 ## Procedure
 
 1. Use [explore](../explore/SKILL.md) to locate the current caller and an input that distinguishes old and new behavior. Record current revision and local deviations.

@@ -22,6 +22,11 @@ Use `clarify` if the central question is which outcome the user wants. Use `spec
 
 **Start with** a few real or anonymized stories, the words each participant uses, existing policies and a decision made difficult by ambiguous terms. Keep private identities and histories out of examples. Preserve the distinctions that drive the decision.
 
+```mermaid
+flowchart TD
+    A["Collect conflicting stories"] --> B["Define contexts and identities"] --> C["Map relationships and transitions"] --> D["Stress invariants over time"] --> E["Replay the stories"]
+```
+
 ## Procedure
 
 ### 1. Collect the smallest set of stories that disagree

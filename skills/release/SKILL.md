@@ -36,6 +36,18 @@ Use `pipeline` when the job graph builds the wrong thing. Use `migrate` to estab
 
 If the scope is “first 5%,” success there establishes evidence to consider the next stage. It does not by itself expand the authorized scope. If the user already authorized a full rollout subject to named gates, follow those gates without requesting the same permission at each healthy step.
 
+```mermaid
+flowchart TD
+    A["Check prerequisites, comparison and recovery"] --> B{"Ready and authorized?"}
+    B -->|No| C["Report readiness or hold"]
+    B -->|Yes| D["Run one authorized stage"]
+    D --> E{"Healthy against baseline?"}
+    E -->|No| F["Contain and verify recovery"]
+    E -->|Yes| G{"More stages?"}
+    G -->|Yes| B
+    G -->|No| H["Close rollout with evidence"]
+```
+
 ## Procedure
 
 ### 1. Identify the decision

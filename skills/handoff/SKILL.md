@@ -33,6 +33,11 @@ Use a reference to an authorized record in place of a copied transcript. Never p
 
 A handoff request alone does not authorize pushing a branch, starting a job, sending a message or cleaning up someone else's working state.
 
+```mermaid
+flowchart TD
+    A["Locate the stopping point"] --> B["Inventory work and decisions"] --> C["Record checks and side effects"] --> D["Test the next action"]
+```
+
 ## Procedure
 
 ### 1. Name the handoff point
@@ -149,6 +154,8 @@ If the recipient cannot access staging, move that observation to the authorized 
 **Finish with** a concise brief with progress, evidence, blockers and next action. Check that a new contributor could locate the right state and continue without repeating a side effect. Mark missing access or ownership.
 
 Stop when the next person knows where to resume and which observation should change their plan. Keep long-running decisions in `navigate` and link the existing map. If the evidence conflicts, give `recall` the specific records to reconcile. If the user only requested the transfer, avoid taking the downstream action on the recipient's behalf.
+
+If the project has no established format, use the [handoff template](references/handoff.md).
 
 ## Verification checklist
 

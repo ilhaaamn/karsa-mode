@@ -82,6 +82,13 @@ def payload(root, name, agent):
     return files
 
 
+SHARED = {
+    Path("adapters/README.md"): {"verify", "pipeline"},
+    Path("templates/pr.md"): {"review", "git-workflow"},
+    Path("playbooks/README.md"): {"orc"},
+}
+
+
 def plan(root, project, agent, requested):
     project = project.resolve(strict=True)
     if not project.is_dir():
@@ -106,15 +113,38 @@ def plan(root, project, agent, requested):
                 conflicts.append(name)
         else:
             planned[name] = files
+    shared = {}
+    selected = set(planned) | set(unchanged)
+    for relative, users in SHARED.items():
+        if not users & selected:
+            continue
+        source = root / relative
+        if source.parent.is_symlink() or source.is_symlink() or not source.is_file():
+            raise ValueError(f"Unsafe or missing shared file: {source}")
+        data = source.read_bytes()
+        target = parent / relative
+        folder = target.parent
+        if folder.is_symlink() or (folder.exists() and not folder.is_dir()) or target.is_symlink():
+            conflicts.append(str(relative))
+        elif target.exists():
+            if not target.is_file() or target.read_bytes() != data:
+                conflicts.append(str(relative))
+        else:
+            shared[target] = data
     if conflicts:
-        raise ValueError("Conflicting installed skills (nothing copied): "
+        raise ValueError("Conflicting installed skills or shared files (nothing copied): "
                          + ", ".join(conflicts)
                          + ". Inspect and resolve them manually before retrying.")
-    return dest, planned, unchanged
+    return dest, planned, unchanged, shared
 
 
 def install(root, project, agent, requested, dry_run=False):
-    dest, planned, unchanged = plan(root, project, agent, requested)
+    dest, planned, unchanged, shared = plan(root, project, agent, requested)
+    if not dry_run:
+        for target, data in shared.items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as stream:
+                stream.write(data)
     if not dry_run and planned:
         dest.mkdir(parents=True, exist_ok=True)
         for name, files in planned.items():
@@ -146,6 +176,9 @@ def main():
     print(f"{'Would install' if args.dry_run else 'Installed'}: {', '.join(added) or '(none)'}")
     print(f"Already identical: {', '.join(unchanged) or '(none)'}")
     print(f"Destination: {dest}")
+    for relative, users in SHARED.items():
+        if users.intersection(added + unchanged):
+            print(f"Shared file: {dest.parent / relative}")
     return 0
 
 

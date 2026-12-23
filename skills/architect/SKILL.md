@@ -12,6 +12,11 @@ Decide how parts cooperate. Leave product scope and implementation sequencing to
 
 **Start with** accepted behavior, existing callers, data owners and operational constraints.
 
+```mermaid
+flowchart TD
+    A["Decide what must change"] --> B["Trace the current interaction"] --> C["Compare alternatives under the same constraints"] --> D["Specify the contract"] --> E["Test coexistence and record the decision"]
+```
+
 ## Procedure
 
 1. **Identify the decision.** Write the required behavior, invariant at risk, scale, supported versions and what would be costly to undo. Separate known constraints from assumptions needing evidence.
@@ -47,6 +52,8 @@ A client must submit a long report. Compare holding a connection open with retur
 ## Completion
 
 **Finish with** a boundary sketch, decision rationale, rejected option and testable contracts. Escalate unresolved ownership, irreversible changes or a dependency whose actual guarantees are unknown.
+
+If the project has no established format, use the [decision record template](references/adr.md).
 
 ## Verification checklist
 

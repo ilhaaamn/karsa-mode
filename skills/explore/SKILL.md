@@ -22,6 +22,11 @@ A known failure with a request for causation belongs in `debug`. Use `recall` wh
 
 **Start with** the question, checkout, target build and an example input or observable result. Establish whether the user wants the current working tree, a released revision or a particular running environment. Keep local edits intact.
 
+```mermaid
+flowchart TD
+    A["Define the trace endpoint"] --> B["Identify executable inputs and caller"] --> C["Follow one value across boundaries"] --> D["Compare the alternate path"] --> E["Challenge the map"]
+```
+
 ## Procedure
 
 ### 1. Decide what would count as the end of the trace

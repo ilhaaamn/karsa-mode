@@ -12,6 +12,11 @@ Establish what remains true today. Avoid making changes or diagnosing team perfo
 
 **Start with** the objective, available authorized notes, repository state and relevant history.
 
+```mermaid
+flowchart TD
+    A["Bound the question"] --> B["Capture current state"] --> C["Find anchors and rebuild chronology"] --> D["Resolve conflicts"] --> E["Report the resume point"]
+```
+
 ## Procedure
 
 1. **Bound the reconstruction.** Identify the task, time span and claim that matters for resuming. Start from the current checkout or supplied artifact. Limit historical retrieval to authorized material relevant to that objective.
