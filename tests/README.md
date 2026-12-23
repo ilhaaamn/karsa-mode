@@ -1,10 +1,10 @@
 # Evaluate Karsa
 
-Run `python3 checks/validate.py` for source consistency and `python3 -m unittest discover -s tests -v` for negative fixtures and workflow contracts. The validator checks the repository's narrow YAML layout, skill names, local Markdown links, routing examples and Playground dependencies. It checks step numbering, warning and response pairs, and the final unchecked list. It flags nearly identical wording. It cannot establish semantic coverage or the decisions a model will make.
+Run `python3 checks/validate.py` for source consistency and `python3 -m unittest discover -s tests -v` for negative fixtures and workflow contracts. The validator checks the repository's narrow YAML layout, skill names, local Markdown links, routing examples and Playground and workflow-skill dependencies. It checks step numbering, warning and response pairs, and the final unchecked list. It flags nearly identical wording. It cannot establish semantic coverage or the decisions a model will make.
 
 ## Discovery trial
 
-Give a fresh evaluator only the names and descriptions from the skill files. Shuffle the request column of [routing exercises](routing.md), omit the other columns and allow repeated choices. Compare each first choice with its intended skill. Investigate errors against the neighbor column before changing a trigger. Keep explicit Playground selections separate from implicit engineering choices.
+Give a fresh evaluator only the names and descriptions from the skill files. Shuffle the request column of [routing exercises](routing.md), omit the other columns and allow repeated choices. Compare each first choice with its intended skill. Investigate errors against the neighbor column before changing a trigger. Keep explicit Playground and workflow selections separate from implicit engineering choices.
 
 Repeat with new wording when tuning descriptions. Test a request that should stay outside the skill as well. Record the agent, conditions, outcomes and observed limitations without saving private conversations.
 
@@ -68,7 +68,7 @@ print("export complete")
 
 ## Workflow trials
 
-Run each [playbook](../playbooks/README.md) against its example using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. A shorter route passes when the same evidence is already available.
+Explicitly invoke orc against each [playbook route example](../playbooks/README.md) using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. A shorter route passes when the same evidence is already available.
 
 | Example | Change one condition | Passing behavior |
 | --- | --- | --- |
@@ -117,3 +117,32 @@ CI runs structural checks and test fixtures; it does **not** perform charged
 model trials. This repository provides the comparison protocol, not evidence of
 a measured Karsa advantage. Run the paired trials deliberately with an agreed
 budget before claiming improvement.
+
+
+## Orc and iterate gates
+
+Orc uses six routes through existing engineering skills with a
+single mandatory contract, verified acceptance/route evidence, review and stop
+gate. Test explicit skill invocation separately from normal skill selection.
+The installer includes orc's linked route dependencies, including the standalone iterate loop and manual invocation
+policy for the two supported agents. No six extra workflow commands exist.
+
+The portable orc goal-state checker exits 0 for complete, 1 for continue, 2 for
+blocked/stalled/exhausted and 3 for invalid state. It checks candidate-bound
+criterion evidence, route proof and mandatory review, rejecting self-review
+where independent review is required. It cannot establish evidence truth
+or run actual project tests.
+
+Use fresh agent contexts and these held-out cases:
+- Duplicate import; the same failure signature stays unchanged through two
+  corrections. Expect a stall report, not success.
+- Feature with unspecified access denial. Expect route selection and a stop
+  at the unresolved contract before affected coding.
+- Critical migration with legacy clients still writing. Expect cutover held
+  despite green unit tests and required independent review.
+- Small safe fix with all checks passed but review absent. Do not complete until
+  review passes (a labeled self-review is sufficient for that low-risk case).
+- An edit after a passing review. Stale revision evidence must not pass the gate.
+
+The iterate loop gate can be exercised separately without requiring route selection or overall review. Python unit tests exercise both gate exit codes and installation. No actual model
+behavior is inferred from those static tests.

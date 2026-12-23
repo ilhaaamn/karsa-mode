@@ -1,0 +1,35 @@
+{
+  "objective": "Retrying an import ID produces exactly one durable transaction",
+  "route": "bug-fix",
+  "max_rounds": 5,
+  "stall_limit": 2,
+  "criteria": [
+    {
+      "id": "retry",
+      "status": "untested",
+      "evidence": "",
+      "revision": ""
+    },
+    {
+      "id": "new-id",
+      "status": "untested",
+      "evidence": "",
+      "revision": ""
+    }
+  ],
+  "route_gate": {
+    "status": "untested",
+    "evidence": "",
+    "revision": ""
+  },
+  "rounds": [],
+  "review": {
+    "independent_required": true,
+    "mode": "none",
+    "status": "pending",
+    "evidence": "",
+    "revision": ""
+  },
+  "blocker": "",
+  "candidate": "example-revision-or-diff-id"
+}

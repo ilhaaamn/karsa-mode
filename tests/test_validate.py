@@ -14,16 +14,17 @@ GROUPS = {
     "Prove": "verify review secure benchmark observe enforce",
     "Ship": "git-workflow pipeline migrate release triage",
     "Evolve": "document handoff recall evolve",
+    "Workflows": "orc iterate",
     "Playground": "bro arena roast skeptic detective time-machine speedrun boss-fight rubber-duck receipts ketchup santai",
 }
 
 WORKFLOWS = {
-    "Bug fix": "explore debug verify review",
-    "New feature": "clarify specify implement verify review",
-    "Complex initiative": "navigate clarify architect specify decompose parallelize verify review",
-    "Production incident": "triage explore debug observe verify",
-    "Critical migration": "architect migrate verify review release",
-    "Continuous improvement": "evolve enforce verify",
+    "Bug fix": "orc explore debug verify review",
+    "New feature": "orc clarify specify implement verify review",
+    "Complex initiative": "orc navigate clarify architect specify decompose parallelize verify review",
+    "Production incident": "orc triage explore debug observe verify review",
+    "Critical migration": "orc architect migrate verify review release",
+    "Continuous improvement": "orc evolve enforce verify review",
 }
 
 MANUAL = """---
@@ -173,7 +174,7 @@ class BrokenCopyTests(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         for path in ROOT.rglob("*"):
             relative = path.relative_to(ROOT)
-            if path.suffix in (".md", ".py") and relative.parts[0] in (
+            if path.suffix in (".md", ".py", ".json") and relative.parts[0] in (
                 "skills", "tests", "templates", "playbooks", "checks",
                 "adapters", "AGENTS.md", "README.md"
             ):
@@ -229,6 +230,23 @@ class BrokenCopyTests(unittest.TestCase):
     def test_routing_requires_a_distinct_neighbor(self):
         self.change("tests/routing.md", "| debug |", "| explore |")
         self.assert_problem("invalid routing case or neighbor for explore")
+
+    def test_orc_requires_review(self):
+        self.change("skills/orc/SKILL.md", "[review](../review/SKILL.md)", "review")
+        self.assert_problem("orc must compose its mandatory gates")
+
+    def test_orc_requires_iterate(self):
+        self.change("skills/orc/SKILL.md", "[iterate](../iterate/SKILL.md)", "iterate")
+        self.assert_problem("orc must compose its mandatory gates")
+
+    def test_iterate_cannot_route_back_to_orc(self):
+        self.change("skills/iterate/SKILL.md", "**Start with**",
+                    "[orc](../orc/SKILL.md)\n\n**Start with**")
+        self.assert_problem("iterate must compose its mandatory gates")
+
+    def test_route_requires_review_and_verify(self):
+        self.change("playbooks/README.md", " → [review](../skills/review/SKILL.md)", "")
+        self.assert_problem("must enter orc and include mandatory verify and review gates")
 
     def test_unknown_workflow_step(self):
         self.change("playbooks/README.md", "[explore](../skills/explore/",

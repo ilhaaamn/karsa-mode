@@ -14,6 +14,11 @@ HEADER = re.compile(
 )
 
 
+WORKFLOWS = frozenset({"orc", "iterate"})
+ROUTES = frozenset({"Bug fix", "New feature", "Complex initiative",
+                    "Production incident", "Critical migration", "Continuous improvement"})
+
+
 def without_code(markdown):
     """Ignore examples when checking Markdown structure and references."""
     lines = []
@@ -145,6 +150,19 @@ def validate(root):
             if not targets or any(catalog.get(t) in (None, "Playground") for t in targets):
                 errors.append(f"{name} must compose engineering skills directly")
 
+        if catalog.get(name) == "Workflows":
+            targets = {label for label, link in LINK.findall(without_code(body))
+                       if link == f"../{label}/SKILL.md"}
+            allowed = {n for n, group in catalog.items() if group not in ("Playground", "Workflows")}
+            required = {"verify"}
+            if name == "orc":
+                allowed.add("iterate")
+                required.update(("iterate", "review"))
+            if not required <= targets or targets - allowed:
+                errors.append(f"{name} must compose its mandatory gates and engineering skills directly")
+
+    if {n for n, group in catalog.items() if group == "Workflows"} != WORKFLOWS:
+        errors.append("workflow catalog must expose orc and iterate only")
     for name in sorted(set(catalog) ^ installed):
         errors.append(f"catalog and skill directories disagree on {name}")
     for entries in (descriptions, bodies):
@@ -168,11 +186,17 @@ def validate(root):
 
     try:
         flows = workflow_paths((root / "playbooks/README.md").read_text(encoding="utf-8"))
-        if not flows:
-            errors.append("no playbooks found")
+        if set(flows) != ROUTES:
+            errors.append("playbooks must cover the six routes")
+        orc_targets = {label for label, link in LINK.findall(without_code(bodies.get("orc", "")))
+                           if link == f"../{label}/SKILL.md"}
         for title, names in flows.items():
             if set(names) - installed:
                 errors.append(f"{title} references an unknown skill")
+            if names[0] != "orc" or not {"verify", "review"} <= set(names):
+                errors.append(f"{title} must enter orc and include mandatory verify and review gates")
+            if "orc" in bodies and set(names[1:]) - orc_targets:
+                errors.append(f"{title} has steps not composed by orc")
     except ValueError as error:
         errors.append(str(error))
 

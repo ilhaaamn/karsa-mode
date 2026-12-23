@@ -46,3 +46,5 @@ Give the agent only the request and the available skill descriptions. Compare it
 | receipts | Receipts, please. What proves this job actually ran? | verify | Check the exact claim against observed execution. |
 | ketchup | Ketchup on this work before standup, please. | handoff | Give a few lines of verified status. |
 | santai | Santai, teach me eventual consistency with a familiar example. | bro | Map the analogy, give its limit and invite a prediction. |
+| orc | Use orc to deliver a feature or repair from intent through routed implementation, verification and review. | iterate | Select the route and hold the common gates; hand corrections to iterate within one budget. |
+| iterate | Try to bring this existing query's p95 below 200ms at the same workload within five rounds. | benchmark | Correct using measured feedback, keep the threshold and stop on target, stall or budget without assuming workflow completion. |

@@ -5,15 +5,18 @@ import re
 import sys
 
 if __package__:
-    from .validate import LINK, ROOT, without_code
+    from .validate import LINK, ROOT, WORKFLOWS, without_code
 else:
-    from validate import LINK, ROOT, without_code
+    from validate import LINK, ROOT, WORKFLOWS, without_code
 
 AGENT_DIR = {"codex": ".agents", "claude": ".claude"}
 PLAYGROUND = frozenset(
     "bro arena roast skeptic detective time-machine speedrun boss-fight "
     "rubber-duck receipts ketchup santai".split()
 )
+
+
+MANUAL = PLAYGROUND | WORKFLOWS
 
 
 def files_for(folder):
@@ -45,7 +48,7 @@ def selection(root, requested):
         chosen.add(name)
         files = files_for(root / "skills" / name)
         source = files[Path("SKILL.md")].decode("utf-8")
-        if name in PLAYGROUND:
+        if name in MANUAL:
             for _, link in LINK.findall(without_code(source)):
                 if match := re.fullmatch(r"\.\./([a-z0-9-]+)/SKILL\.md", link):
                     todo.append(match[1])
@@ -55,7 +58,7 @@ def selection(root, requested):
 def payload(root, name, agent):
     files = files_for(root / "skills" / name)
     # Keep portable source unchanged. Generate native manual-invocation controls.
-    if name in PLAYGROUND:
+    if name in MANUAL:
         if agent == "claude":
             path = Path("SKILL.md")
             source = files[path].decode("utf-8")
@@ -67,9 +70,11 @@ def payload(root, name, agent):
             path = Path("agents/openai.yaml")
             if path in files:
                 raise ValueError(f"Unexpected native metadata in portable skill: {name}")
+            short = (f"Karsa Workflow: {label} (manual)" if name in WORKFLOWS
+                     else f"Karsa Playground: {label} (manual invocation)")
             files[path] = (
                 f'interface:\n  display_name: "{label}"\n'
-                f'  short_description: "Karsa Playground: {label} (manual invocation)"\n'
+                f'  short_description: "{short}"\n'
                 'policy:\n  allow_implicit_invocation: false\n'
             ).encode()
     # The license travels with every redistributed skill, including subsets.

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from checks.install import install, PLAYGROUND
+from checks.install import install, MANUAL
 from checks.validate import ROOT
 
 
@@ -45,10 +45,41 @@ class InstallerTests(unittest.TestCase):
 
     def test_all_claude_skills_and_manual_flag(self):
         dest, added, _ = install(ROOT, self.project, "claude", [])
-        self.assertEqual(len(added), 42)
+        self.assertEqual(len(added), 44)
         for name in added:
             text = (dest / name / "SKILL.md").read_text()
-            self.assertEqual("disable-model-invocation: true" in text, name in PLAYGROUND)
+            self.assertEqual("disable-model-invocation: true" in text, name in MANUAL)
+
+    def test_orc_installs_route_dependencies_and_gates(self):
+        dest, added, _ = install(ROOT, self.project, "codex", ["orc"])
+        expected = {"orc", "iterate", "explore", "debug", "implement", "clarify", "specify",
+                    "test-drive", "navigate", "architect", "decompose", "parallelize",
+                    "triage", "observe", "migrate", "release", "evolve", "enforce",
+                    "secure", "benchmark", "verify", "review", "handoff"}
+        self.assertEqual(set(added), expected)
+        self.assertIn("allow_implicit_invocation: false",
+                      (dest / "iterate/agents/openai.yaml").read_text())
+        self.assertFalse((dest / "review/agents").exists())
+        self.assertIn("allow_implicit_invocation: false",
+                      (dest / "orc/agents/openai.yaml").read_text())
+        self.assertTrue((dest / "orc/scripts/goal_gate.py").is_file())
+        self.assertTrue((dest / "orc/references/goal.md").is_file())
+        self.assertTrue((dest / "iterate/scripts/loop_gate.py").is_file())
+
+    def test_orc_transitive_dependency_collision_blocks_install(self):
+        dest = self.project / ".agents/skills"
+        other = dest / "review"
+        other.mkdir(parents=True)
+        (other / "SKILL.md").write_text("Custom review")
+        with self.assertRaisesRegex(ValueError, "review"):
+            install(ROOT, self.project, "codex", ["orc"])
+        self.assertEqual(list(dest.iterdir()), [other])
+
+    def test_iterate_independent_install_is_narrow(self):
+        dest, added, _ = install(ROOT, self.project, "codex", ["iterate"])
+        self.assertEqual(set(added), {"benchmark", "debug", "implement", "iterate", "verify"})
+        self.assertTrue((dest / "iterate/scripts/loop_gate.py").is_file())
+        self.assertFalse((dest / "orc").exists())
 
     def test_symlink_conflict(self):
         dest = self.project / ".agents/skills"

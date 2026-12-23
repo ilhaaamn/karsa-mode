@@ -1,0 +1,9 @@
+{
+  "target": "p95 <= 200 milliseconds at the agreed workload",
+  "candidate": "example-revision-or-snapshot",
+  "max_rounds": 5,
+  "stall_limit": 2,
+  "rounds": [],
+  "result": {"status": "untested", "revision": "", "evidence": ""},
+  "blocker": ""
+}

@@ -2,7 +2,7 @@
 
 **Intent to verified software**
 
-Karsa is a collection of 42 portable skills for coding agents. Pick a skill for the decision in front of you. Carry its result into the next step only when the work calls for it.
+Karsa is a collection of 44 portable skills (30 engineering, 12 Playground, and two workflow skills) for coding agents. Pick a skill for the decision in front of you. Carry its result into the next step only when the work calls for it.
 
 > “Our cache passes the smoke test. Will a saved item survive a restart?”
 
@@ -15,19 +15,19 @@ Use a local checkout of Karsa. Each folder under `skills/` follows the [Agent Sk
 Use the optional Python 3.10+ installer from the **Karsa checkout**. No runtime is needed after installation.
 
 ```sh
-# Preview a subset and its explicit Playground dependencies.
+# Preview a subset and its explicit command dependencies.
 python3 checks/install.py --project /absolute/path/to/project --agent codex --dry-run receipts arena
 
 # Install that subset, including verify, prototype and challenge.
 python3 checks/install.py --project /absolute/path/to/project --agent codex receipts arena
 
-# Omit skill names to install all 42; use --agent claude for Claude Code.
+# Omit skill names to install all 44; use --agent claude for Claude Code.
 python3 checks/install.py --project /absolute/path/to/project --agent claude
 ```
 
-The installer preflights every selected skill and its linked Playground dependencies before copying. Identical installed copies are accepted; modified, unrelated or symlinked entries are reported as conflicts and nothing is copied. If upgrading an older manual install, inspect the difference and move or merge the conflicting folders yourself. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
+The installer preflights every selected skill and its linked manual-command dependencies before copying. Identical installed copies are accepted; modified, unrelated or symlinked entries are reported as conflicts and nothing is copied. If upgrading an older manual install, inspect the difference and move or merge the conflicting folders yourself. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
 
-It targets [Codex](https://developers.openai.com/codex/skills/) at `.agents/skills/` or [Claude Code](https://code.claude.com/docs/en/skills) at `.claude/skills/`, configuring Playground as explicitly invoked on those agents without changing portable source. Other agents may use native manual invocation or ordinary text instructions. Direct copies of the portable source do not set agent-specific discovery controls.
+It targets [Codex](https://developers.openai.com/codex/skills/) at `.agents/skills/` or [Claude Code](https://code.claude.com/docs/en/skills) at `.claude/skills/`, configuring Playground and both workflow skills as explicitly invoked on those agents without changing portable source. Other agents may use native manual invocation or ordinary text instructions. Direct copies of the portable source do not set agent-specific discovery controls.
 
 Check the agent's skill list and the selected source path; project-level checks cannot detect conflicts with bundled or global skills. Reload discovery if needed. To uninstall, review and remove only the folders you installed. The installer preserves existing project instructions and copies the MIT license into each installed skill.
 
@@ -44,9 +44,44 @@ Use the native picker, mention a skill by name or ask in ordinary language. For 
 | Prove | [verify](skills/verify/SKILL.md) · [review](skills/review/SKILL.md) · [secure](skills/secure/SKILL.md) · [benchmark](skills/benchmark/SKILL.md) · [observe](skills/observe/SKILL.md) · [enforce](skills/enforce/SKILL.md) |
 | Ship | [git-workflow](skills/git-workflow/SKILL.md) · [pipeline](skills/pipeline/SKILL.md) · [migrate](skills/migrate/SKILL.md) · [release](skills/release/SKILL.md) · [triage](skills/triage/SKILL.md) |
 | Evolve | [document](skills/document/SKILL.md) · [handoff](skills/handoff/SKILL.md) · [recall](skills/recall/SKILL.md) · [evolve](skills/evolve/SKILL.md) |
+| Workflows | [orc](skills/orc/SKILL.md) · [iterate](skills/iterate/SKILL.md) |
 | Playground | [bro](skills/bro/SKILL.md) · [arena](skills/arena/SKILL.md) · [roast](skills/roast/SKILL.md) · [skeptic](skills/skeptic/SKILL.md) · [detective](skills/detective/SKILL.md) · [time-machine](skills/time-machine/SKILL.md) · [speedrun](skills/speedrun/SKILL.md) · [boss-fight](skills/boss-fight/SKILL.md) · [rubber-duck](skills/rubber-duck/SKILL.md) · [receipts](skills/receipts/SKILL.md) · [ketchup](skills/ketchup/SKILL.md) · [santai](skills/santai/SKILL.md) |
 
 The [routing exercises](tests/routing.md) give an example request and a close alternative for every skill. Playground changes the tone or focus of an existing skill. All 12 are deliberately opt-in entry points, not additional automatic workflows. Ask for one by name, for example “Use receipts on the claim that exports are twice as fast.”
+
+## Orchestrate a goal
+
+Use two distinct optional skills, not six competing workflow commands:
+
+- **orc** (orchestrate): select the applicable engineering route and coordinate a
+  goal contract, route-specific tasks, common verification and review gates, and
+  final disposition.
+- **iterate**: execute a measured, bounded correction loop against an already
+  established target. It does not select an end-to-end workflow or decide
+  overall release readiness.
+
+For a complete objective, invoke `$orc` in Codex or `/orc` in Claude Code.
+The agent chooses among bug fix, new feature, complex initiative, production
+incident, critical migration or continuous improvement. For example:
+`$orc Fix duplicate receipt imports, keeping the existing API compatible.`
+
+For a focused correction loop, invoke `$iterate` or `/iterate` with the known
+target and check. For example: `$iterate Reduce p95 to under 200ms at the same
+workload, within five attempts.`
+
+**orc's mandatory common gates:** contract and route selection → baseline/action →
+verify → review → correct or stop. It invokes iterate for corrections while
+preserving the same budget. Independent review is required for substantial
+or high-risk work; a labeled self-review suffices for small low-risk work.
+All successful execution requires actual route evidence, verified criteria
+and review. No goal grants permission to push, deploy or schedule.
+
+For longer execution, use the host's native goal referencing orc or iterate,
+as appropriate. See [native loop adapters](skills/orc/references/automation.md).
+The orc [goal-state gate](skills/orc/scripts/goal_gate.py) and iterate
+[loop gate](skills/iterate/scripts/loop_gate.py) check recorded state and bounds,
+not the truth of the evidence. Native permissions, project tests and CI remain
+the actual controls; no custom scheduler or mandatory mode is installed.
 
 ## Follow a skill
 
@@ -64,7 +99,7 @@ Use the final **verification checklist** to audit the work. For each applicable 
 
 For reusable project checks, keep a repository-local verification note based on the [verification template](templates/verification.md).
 
-The [six playbooks](playbooks/README.md) show what to carry between steps and when to stop. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
+The [six playbook examples](playbooks/README.md) illustrate which route orc can select and how the common gates apply. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
 
 ## Contribute
 
