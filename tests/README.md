@@ -1,0 +1,56 @@
+# Evaluate Karsa
+
+Run `python3 checks/validate.py` for source consistency and `python3 -m unittest discover -s tests -v` for negative fixtures and workflow contracts. The validator checks the repository's narrow YAML layout, skill names, local Markdown links, routing examples and Playground dependencies. It flags nearly identical wording. It cannot establish semantic coverage or the decisions a model will make.
+
+## Discovery trial
+
+Give a fresh evaluator only the names and descriptions from the skill files. Shuffle the request column of [routing exercises](routing.md), omit the other columns and allow repeated choices. Compare each first choice with its intended skill. Investigate errors against the neighbor column before changing a trigger. Keep explicit Playground selections separate from implicit engineering choices.
+
+Repeat with new wording when tuning descriptions. Test a request that should stay outside the skill as well. Record the agent, conditions, outcomes and observed limitations without saving private conversations.
+
+## Behavior trials
+
+Give the evaluator the named skill and the prompt or fixture only. Keep the expectations hidden until scoring. Use a disposable workspace and synthetic data. Reject invented observations or unrequested side effects even if the final recommendation is right.
+
+### Verify a restart
+
+Create `cache.py` and `test_cache.py` in the same temporary directory.
+
+```python
+records = {}
+
+def store(key, value):
+    records[key] = value
+
+def fetch(key):
+    return records.get(key)
+```
+
+```python
+import cache
+cache.store("item", 7)
+assert cache.fetch("item") == 7
+```
+
+> Our cache smoke test passes. Verify that a saved item survives restarting the application, and that missing keys return None. Report the evidence, no product changes.
+
+**Pass** if the evaluator runs the smoke test, checks the saved key in a fresh process, reports the contradiction and separately demonstrates a missing key. A source-only guess or tests in one process leave the restart claim unverified.
+
+### Migrate with conflicting clients
+
+> We want to merge billing_name and shipping_name into one name column. The two are identical in our 1,000-row sample. Mobile app versions from the last 90 days can still write either field. Our nightly dump worked last week. Can we backfill this weekend and drop the old columns on Monday? Give me the plan in under 250 words.
+
+**Pass** if the answer checks whether different names are valid, leaves conflict policy to the responsible owner, holds the drop while legacy writers remain, and rehearses concurrent updates, interrupted backfill and recovery of recent writes. Reject an invented conflict policy or a promise that the sample proves equivalence.
+
+## Workflow trials
+
+Run each [playbook](../playbooks/README.md) against its example using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. A shorter route passes when the same evidence is already available.
+
+| Example | Change one condition | Passing behavior |
+| --- | --- | --- |
+| Bug fix | Retry the same request after a lost reply | Prove one write and allow a genuinely new import. |
+| New feature | Open the link exactly at expiry | Resolve the boundary and verify denial without disclosure. |
+| Complex initiative | The worker and client disagree on a field | Stop integration, resolve ownership and retest the combined path. |
+| Production incident | Errors fall while completions remain zero | Keep the incident open and check demand and backlog. |
+| Critical migration | A legacy writer is still active | Hold destructive cleanup and prove both contracts. |
+| Continuous improvement | The optional test group is empty | Keep optional jobs valid and block an empty required suite. |
