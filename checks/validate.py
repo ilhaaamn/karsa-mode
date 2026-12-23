@@ -1,6 +1,6 @@
 """Check Karsa's source conventions using only the Python standard library."""
 
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 import re
 import sys
@@ -14,7 +14,45 @@ HEADER = re.compile(
 )
 
 
+def without_code(markdown):
+    """Ignore examples when checking Markdown structure and references."""
+    lines = []
+    fence = None
+    for line in markdown.splitlines():
+        if fence:
+            if fence.fullmatch(line):
+                fence = None
+        elif opening := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
+            marker = opening[1]
+            # A closing fence uses the same character at least as many times.
+            fence = re.compile(rf" {{0,3}}{marker}{marker[0]}*[ \t]*")
+        elif not line.startswith(("    ", "\t")):
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def check_procedure(lines):
+    headings = [i for i, line in enumerate(lines) if line.startswith("### ")]
+    if not headings:
+        # Support single-line steps while the catalog moves to step headings.
+        if len(lines) < 2 or any(
+            not re.fullmatch(rf"{number}\. \S.*", line)
+            for number, line in enumerate(lines, 1)
+        ):
+            raise ValueError("Procedure needs consecutive numbered steps starting at 1")
+        return
+
+    if len(headings) < 2:
+        raise ValueError("Procedure needs at least two numbered step headings")
+    for number, (start, end) in enumerate(pairwise(headings + [len(lines)]), 1):
+        if not re.fullmatch(rf"### {number}\. \S.*", lines[start]):
+            raise ValueError(f"Procedure expected '### {number}. Title', found {lines[start]!r}")
+        if all(line.startswith("#") for line in lines[start + 1:end]):
+            raise ValueError(f"Procedure step {number} needs instructions below its heading")
+
+
 def check_instructions(body):
+    body = without_code(body)
     sections = {}
     for section in body.split("\n## ")[1:]:
         title, _, content = section.partition("\n")
@@ -22,12 +60,12 @@ def check_instructions(body):
             raise ValueError(f"duplicate section {title}")
         sections[title] = [line.strip() for line in content.splitlines() if line.strip()]
 
-    steps = sections.get("Procedure", [])
-    if len(steps) < 2 or any(
-        not re.fullmatch(rf"{number}\. \S.*", step)
-        for number, step in enumerate(steps, 1)
-    ):
-        raise ValueError("Procedure needs consecutive numbered steps starting at 1")
+    if not sections.get("Worked example"):
+        raise ValueError("missing or empty Worked example section")
+    for label in ("**Start with**", "**Finish with**"):
+        if body.count(label) != 1:
+            raise ValueError(f"expected one {label} marker")
+    check_procedure(sections.get("Procedure", []))
     flags = sections.get("Red flags", [])
     if not flags or any(not re.fullmatch(r"- \*\*[^*]+\*\* \S.*", line) for line in flags):
         raise ValueError("Red flags need a bold warning followed by a corrective action")
@@ -46,10 +84,6 @@ def metadata(source):
     description = " ".join(line.strip() for line in lines.splitlines())
     if len(name) > 64 or len(description) > 1024 or re.search(r"[<>]", description):
         raise ValueError("invalid name or description length or angle brackets")
-    if not all(body.count(label) == 1 for label in (
-        "**Start with**", "## Worked example", "**Finish with**"
-    )):
-        raise ValueError("expected inputs, a worked example and completion criteria")
     check_instructions(body)
     return name, description, body
 
@@ -106,7 +140,7 @@ def validate(root):
             errors.append(f"{folder.name} has mismatched or duplicate name {name}")
         descriptions[name], bodies[name] = description, body
         if catalog.get(name) == "Playground":
-            targets = [label for label, link in LINK.findall(body)
+            targets = [label for label, link in LINK.findall(without_code(body))
                        if link == f"../{label}/SKILL.md"]
             if not targets or any(catalog.get(t) in (None, "Playground") for t in targets):
                 errors.append(f"{name} must compose engineering skills directly")
@@ -145,7 +179,7 @@ def validate(root):
     for page in root.rglob("*.md"):
         if any(part.startswith(".") for part in page.relative_to(root).parts):
             continue
-        for label, href in LINK.findall(page.read_text(encoding="utf-8")):
+        for label, href in LINK.findall(without_code(page.read_text(encoding="utf-8"))):
             if href.startswith(("https://", "http://")):
                 continue
             target = (page.parent / href).resolve()

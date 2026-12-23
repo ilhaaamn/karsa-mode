@@ -1,61 +1,142 @@
 ---
 name: implement
 description: >-
-  Build a complete feature or behavior change from a clear request, acceptance example or agreed specification. Use when the work spans existing code, callers, tests, configuration or documentation and needs a working result.
-  Start from an accepted input and expected effect. Trace callers, capture current behavior, implement the smallest complete path through validation, state and output, then exercise it through the public entry point. Check that an existing caller still works and failures leave the promised state.
-  Return integrated changes with evidence for the requested outcomes and any remaining gaps. Investigate unexplained failures before coding a guessed fix.
+  Deliver a feature or behavior change end to end from a clear request, accepted example or agreed specification. Use for a working result spanning callers, validation, state, tests, configuration or documentation.
+  Follow a representative request through the actual application, implement one observable case at a time and check new behavior, rejection and compatibility through the public entry point. Update authoritative sources and their derived artifacts together.
+  Return integrated changes with evidence tied to each outcome. Investigate unexplained failures before choosing a fix.
 ---
 
 # Deliver one working slice at a time
 
-Own the change through integration. Keep unrelated cleanup and unsettled product decisions out of the patch.
+A filter can appear in the client, pass server validation and still never reach the worker that produces the download. Start by identifying where a user can tell the work is complete. Choose a first case that would expose a disconnected step anywhere along that route.
 
-**Start with** the requested behavior, acceptance examples, repository guidance and the current worktree.
+**Start with** the requested outcome, accepted examples, repository guidance and the current worktree. Preserve work already in progress. Use existing contracts to settle routine decisions and surface choices that change what a caller can rely on.
+
+## When to use
+
+- “Add the agreed export filter to the API and client, with tests.” Own the path through the downloaded rows, including callers that omit the filter.
+- “Make the importer return a line number on invalid input.” Carry the source location from parsing to the error a user sees. Check what the importer persists on failure.
+- “Finish this partly wired preference.” Identify which parts already work. Start at the first gap and verify the saved preference survives the next read.
+
+## When to skip
+
+If the work is to decide which users may export, use `clarify` for that policy. If the behavior is settled and the request is for an executable specification developed test-first, let `test-drive` guide each edit. Use `debug` for an unexplained discrepancy between promised and observed behavior.
+
+A request for a feasibility experiment can end with a measured result and disposable code. A request to implement carries the work through to its callers. Keep publishing, deployment and changes to live data within their own authorization.
 
 ## Procedure
 
-1. **Define the first deliverable.** Translate the request into a short list of input, action and expected result triples. Include a rejected action and a behavior that must stay unchanged. Resolve consequential ambiguity before coding that part.
+### 1. Describe completion in observable terms
 
-2. **Inventory the current path.** Read project instructions and inspect local changes. Trace a representative caller to validation, business rules, persistence, return value and downstream consumers. Identify the owner of each affected contract and generated output.
+Write down what a caller starts with, what it does and what changes afterward. Include a refusal and a prior behavior that has to survive. Skip a formal plan for a small edit if the request already supplies those distinctions.
 
-3. **Establish a baseline.** Run the closest existing check. Record pre-existing failures and inspect fixtures to see which boundaries they substitute. Decide what observation would prove the requested behavior through the real caller.
+```text
+Given        Existing saved report R with three rows
+Action       Request only open rows through the supported client
+Result       The downloaded file contains the two open row IDs
+Unchanged    R still includes the closed row when opened without a filter
+Rejected     Unknown status produces the usual input error, no job queued
+```
 
-4. **Select one complete increment.** Pick a case that can be exercised end to end. List only the layers required for that case. Reuse current validation, error conventions and integration points before adding a new abstraction or dependency.
+Check which details come from the request and which come from existing conventions. If stored definitions currently retain filters, changing that behavior affects repeat use. Inspect saved examples and existing callers before deciding. Pause only the part that depends on an unresolved product choice.
 
-5. **Make the change.** Edit the authoritative source, enforce permissions and invariants at the responsible boundary, propagate results and handle rejection or partial failure. Update callers and regenerate derived artifacts through existing tools.
+### 2. Trace the request and find the source of truth
 
-6. **Prove this increment.** Exercise the new case using distinguishable data and inspect the visible result and state. Exercise the negative case and an unchanged caller. Add a durable test that distinguishes the old behavior. Resolve failures before adding another increment.
+Read project instructions and inspect modified, staged and untracked files. Follow a real caller from input capture through serialization, validation, permission checks, domain decisions, storage and readback. For asynchronous work, pick up the trace on the consumer side of the message. Locate the eventual user-visible effect.
 
-7. **Close the remaining scope.** Repeat for each acceptance example. Revisit default values, exported types, configuration, documentation, compatibility and supported environments. Confirm no placeholder or test double remains in an active path.
+Find the authoritative definition of each contract you need to change. A generated type can reveal who consumes a field, while the editable schema sits elsewhere. Identify the generator, its pinned version and the expected output files before editing. Inspect examples of how neighbors represent omitted, empty and invalid values.
 
-8. **Inspect the integrated change.** Run applicable integration and project checks against the combined result. Inspect all changed and new files, including generated differences. Remove only your own temporary work. Report gaps against the original list.
+Look for older consumers that receive new data. A new optional field can break a strict reader. Determine which side can safely change first, or whether compatibility needs a separate rollout decision.
 
-## Decision points
+### 3. Establish what works today
 
-- **Choose the first slice.** Find a representative input that reaches the changed boundary and produces an observable effect. A new function with no caller is usually an intermediate step. Connect it before broadening scope.
-- **Preserve the contract.** Check omitted values, old configuration and error responses as carefully as the new case. For generated files, change the source and use the project's existing regeneration process.
-- **Manage discoveries.** Fix adjacent defects that prevent the requested behavior. Record independent cleanup separately. If a check fails, compare with the baseline before attributing it to the change.
+Run the closest existing check against the current tree and inspect which cases it actually selects. Record existing failures precisely enough to recognize them later. If the only passing test feeds a prebuilt response to a client, it cannot establish that a server constructs that response.
+
+Try the requested action safely with distinguishable inputs. Include one value that should survive and one that should disappear. Check the output a real caller uses. A stale export can have the right row count and wrong identities.
+
+If part of the behavior already exists, preserve the useful implementation. A missing option in one client may require exposing an existing API rather than introducing another server rule. Confirm the existing operation has the required semantics and access checks.
+
+### 4. Pick the smallest complete case
+
+Choose one request that reaches the changed decision and leaves a visible result. Write down the short chain of edits needed to support it. Delay new abstractions until a concrete second use shows which responsibility the two cases share.
+
+For a selectable status, support one valid selection through the existing flow first. A menu, a type declaration and a query helper are intermediate results until the menu can select the rows. Prefer the project's existing transport, validation and persistence mechanisms. A new dependency needs a concrete capability the current stack lacks.
+
+When work crosses a release boundary, test which combinations of old and new readers and writers can coexist. If the change requires a data migration, isolate that decision with `migrate`. Continue reversible work that leaves current readers functional.
+
+### 5. Wire the rule through the responsible boundary
+
+Edit the source of truth. Enforce permissions and invariants where the operation is accepted, even if the client also prevents invalid selections. Keep any new predicate inside the existing access scope. Pass the validated value through every relevant adapter and return results using the established success and error shapes.
+
+Decide what a failure means at each write. If the operation creates a record and schedules work, inspect what happens when scheduling fails. Use the project's existing transaction or recovery mechanism. Avoid reporting success for missing work or triggering an automatic retry that could duplicate an effect.
+
+Regenerate derived artifacts through the existing tools. Read unexpected changes before keeping them. A large unrelated diff may indicate a different generator version, input set or platform. Resolve that cause while preserving unrelated user edits.
+
+### 6. Verify the case, then widen it
+
+Exercise the new behavior through its entry point. Inspect the request, eventual response, stored effects and any downstream output relevant to the promise. Keep a regression case at the nearest stable interface that would detect the old behavior.
+
+Run the closest negative and compatibility cases. Try the omitted option through an existing caller. For a rejection, inspect whether work was queued or state changed. For an empty result, verify a real empty response reaches the user without reviving a previous result.
+
+When a check fails, compare it with the baseline. If the new path breaks a supported caller, repair the connection before adding more options. If the failure is independent, record the evidence and avoid drawing unrelated work into the patch.
+
+### 7. Inspect the combined result
+
+Revisit the requested examples. Check defaults, exported types, configuration, help text, generated references and documentation where they describe changed behavior. Remove temporary bypasses or fixtures you introduced. Run relevant integration checks and project commands against the complete set of edits.
+
+Inspect new files as well as the tracked diff. Ask which requested effect each changed file enables. Investigate changes you cannot explain and separate your own unrelated churn. If a required environment is unavailable, run the closest supported substitute and state which connection it leaves untested.
+
+## Common rationalizations
+
+| Temptation | Better decision |
+| --- | --- |
+| “The server accepted it.” | Inspect the eventual artifact. A permissive parser can silently discard a new field. |
+| “It is optional, so existing clients are safe.” | Check the wire representation. A client may serialize absence as an explicit empty value. |
+| “We should redesign this module while we are here.” | Identify the specific behavior blocked by the current design. Keep other improvements separate. |
+| “The old test expects something different.” | Determine whether the change intentionally replaces that promise or accidentally breaks a supported case. |
 
 ## Red flags
 
-- **Only the new helper is exercised.** Invoke the real caller and verify it selects the new path with the expected arguments.
-- **A new default silently changes old requests.** Replay a request that omits the new field. Preserve the previous contract or obtain a compatibility decision.
-- **An error response follows a partial write.** Inspect persisted state and downstream effects. Add a failure case before choosing rollback, compensation or an explicit partial-success result.
-- **The diff includes changes without an acceptance example.** Trace them to a required dependency or remove your unrelated edits without touching the user's work.
+- **Only the new helper has a caller in tests.** Connect the actual entry point and observe it selecting the changed behavior.
+- **A default changes historical requests.** Replay an old serialized example and check how omission is interpreted at every boundary.
+- **The request fails after a partial write.** Inspect stored and queued effects before choosing rollback, recovery or an explicit partial result.
+- **Generated files and their schema disagree.** Reproduce generation from the authoritative input and compare the output.
+- **The feature works only with a local override.** Test the supported configuration and document any required setting.
 
 ## Worked example
 
-To add an optional date filter, start with one bounded request through the public entry point. Prove a record outside the range disappears, then try a record exactly at the boundary. Exercise an invalid range and confirm the original unfiltered call still returns the same records. Update the client and documentation if they expose the parameter.
+> Add an optional date range to the activity export. Use calendar days in UTC, include both selected days and keep existing exports unchanged. Reject incomplete and reversed ranges.
 
-## Completion
+Seed one account with these rows and a second account with a row inside the range. The existing client downloads all four rows for the first account. The new request selects April 2 through April 3.
 
-**Finish with** the working changes, outcomes demonstrated and remaining gaps. If a new requirement would break compatibility or a necessary environment is missing, isolate that part and explain the unresolved decision or test.
+| Row | UTC timestamp | Expected in download |
+| --- | --- | --- |
+| A | April 1 at 23:59:59 | No |
+| B | April 2 at 00:00:00 | Yes |
+| C | April 3 at 23:59:59.500 | Yes |
+| D | April 4 at 00:00:00 | No |
+
+The synchronous preview returns B and C. The downloaded export still contains A through D. Before changing the query, inspect the queued job. Its normalized options contain only the format. The worker reconstructs its query from those options, so the preview exercised a different path.
+
+Change the job producer to preserve the validated dates. Use the same date conversion in both paths, with an inclusive start and an exclusive midnight following the last day. This includes C without assuming a particular storage precision. Keep the account restriction in the query. Run a job serialized before the change to verify omission still means all permitted rows.
+
+An example delivery note might read as follows.
+
+> Added the two date options to the client, schema and export worker. The local client-to-worker test downloaded B and C, excluded the second account and matched the preview. An older job and the unfiltered client each returned A through D. Incomplete and reversed ranges returned input errors with no queued job.
+>
+> Regenerated the client and updated its examples. The integration test used the local queue adapter. Delivery through the hosted queue remains untested.
+
+## Stop and hand off
+
+**Finish with** the integrated changes, evidence for each requested outcome and specific gaps. Name any unresolved compatibility choice and what it prevents. For a worker change, give `verify` the stored message and expected output so the remaining environment can exercise the same path.
+
+If the requested work is complete, leave follow-up cleanup separate. If a necessary contract cannot be settled, preserve the working portion and identify exactly what remains disconnected. Avoid claiming a feature is available merely because its files exist.
 
 ## Verification checklist
 
-- [ ] Every requested behavior maps to an implemented path and an observed result or explicit blocker.
-- [ ] The public entry point reaches the change and dependent callers understand its output.
-- [ ] A rejected operation and an unchanged caller behave as intended.
-- [ ] Required configuration, generated artifacts, tests and documentation agree with the new contract.
-- [ ] Final checks ran against the combined change and outstanding failures have evidence.
-- [ ] The diff preserves unrelated edits and contains no temporary credentials, diagnostics or fixtures in live paths.
+- [ ] Every requested example reaches an implemented outcome or a named blocker.
+- [ ] A public caller exercises the change through its eventual effect.
+- [ ] Rejected input preserves the required state and an existing caller remains compatible.
+- [ ] Schemas, generated files, configuration, tests and documentation agree where affected.
+- [ ] Relevant checks ran against the combined result and outstanding failures have evidence.
+- [ ] Unrelated work is preserved and temporary diagnostics or fixtures are absent from active paths.

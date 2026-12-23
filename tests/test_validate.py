@@ -26,6 +26,119 @@ WORKFLOWS = {
     "Continuous improvement": "evolve enforce verify",
 }
 
+MANUAL = """---
+name: sample
+description: >-
+  Verify a saved record across a restart.
+---
+
+# Read back a saved record
+
+## When to use
+
+Check persistence. **Start with** a disposable store.
+
+## When to skip
+
+Skip stores designed to forget on exit.
+
+## Procedure
+
+{steps}
+
+## Red flags
+
+- **Stale key.** Use a new key for every run.
+
+## Worked example
+
+Save 7 and read back 7 after restarting.
+
+## Stop and hand off
+
+**Finish with** the read result.
+
+## Verification checklist
+
+- [ ] A fresh process read the saved value.
+"""
+VALID_MANUAL = MANUAL.format(steps="### 1. Write\nSave.\n### 2. Read\nCompare.")
+
+
+class ProcedureTests(unittest.TestCase):
+    def test_worked_example_needs_content(self):
+        with self.assertRaisesRegex(ValueError, "Worked example"):
+            metadata(VALID_MANUAL.replace("Save 7 and read back 7 after restarting.", ""))
+
+    def test_steps_allow_markdown_and_ignore_code(self):
+        steps = """Use an isolated store for both steps.
+
+### 1. Write a record
+
+Save a known value.
+Check the write succeeded.
+
+#### Example
+
+````markdown
+```
+### 3. Fake step
+## Worked example
+**Start with** another input.
+````
+
+### 2. Read after restart
+
+| Result | Action |
+| --- | --- |
+| Absent | Report a failed read. |
+
+- Compare values with the original.
+"""
+        self.assertEqual(metadata(MANUAL.format(steps=steps))[0], "sample")
+
+    def test_legacy_numbered_list(self):
+        steps = "1. **Write.** Save a key.\n\n2. **Read.** Check the value."
+        self.assertEqual(metadata(MANUAL.format(steps=steps))[0], "sample")
+
+    def test_invalid_steps(self):
+        for steps in (
+            "1. Check it.\n3. Skip ahead.",
+            "### 2. Write\nSave.\n### 3. Read\nCompare.",
+            "### 1. Write\nSave.\n### 3. Read\nCompare.",
+            "### 1. Write\nSave.\n### 1. Read\nCompare.",
+            "### 1. Write\nSave.\n### 2.\nCompare.",
+            "### 1. Write\n\n### 2. Read\nCompare.",
+            "### 1. Write\nSave.\n### 2. Read\n#### Empty",
+            "### 1. Write\nSave.\n### 2. Read\n```py\nread()\n```",
+            "### 1. Write\nSave.\n~~~md\n### 2. Read\nCompare.\n~~~",
+            "    1. Save.\n    2. Compare.",
+        ):
+            with self.subTest(steps=steps), self.assertRaisesRegex(ValueError, "Procedure"):
+                metadata(MANUAL.format(steps=steps))
+
+    def test_code_cannot_supply_a_required_section_or_marker(self):
+        for label in ("## Worked example", "**Start with**", "**Finish with**"):
+            with self.subTest(label=label), self.assertRaisesRegex(ValueError, label.strip("#* ")):
+                metadata(VALID_MANUAL.replace(label, f"\n```md\n{label}\n```\n"))
+
+    def test_safeguards(self):
+        for heading, invalid in (
+            ("Red flags", "- **Tests were skipped.**"),
+            ("Verification checklist", "- [x] Everything works."),
+            ("Verification checklist", "- [ ] "),
+        ):
+            with self.subTest(heading=heading, invalid=invalid):
+                start, section = VALID_MANUAL.split("## " + heading + "\n", 1)
+                _, separator, rest = section.partition("\n## ")
+                broken = start + "## " + heading + "\n\n" + invalid + separator + rest
+                with self.assertRaisesRegex(ValueError, heading):
+                    metadata(broken)
+
+    def test_checklist_must_be_last(self):
+        with self.assertRaisesRegex(ValueError, "Verification checklist"):
+            metadata(VALID_MANUAL + "\n## Notes\n")
+
 
 class CatalogTests(unittest.TestCase):
     def test_catalog(self):
@@ -51,22 +164,6 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(length=len(description)), self.assertRaises(ValueError):
                 body = source.split("---", 2)[2]
                 metadata(f"---\nname: debug\ndescription: >-\n{description}\n---{body}")
-
-    def test_procedure_requires_ordered_steps_and_actionable_safeguards(self):
-        source = (ROOT / "skills/verify/SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(metadata(source)[0], "verify")
-        for heading, invalid in (
-            ("Procedure", "1. Check it.\n3. Skip ahead."),
-            ("Red flags", "- **Tests were skipped.**"),
-            ("Verification checklist", "- [x] Everything works."),
-            ("Verification checklist", "- [ ] "),
-        ):
-            with self.subTest(heading=heading, invalid=invalid):
-                start, section = source.split("## " + heading + "\n", 1)
-                _, separator, rest = section.partition("\n## ")
-                broken = start + "## " + heading + "\n\n" + invalid + separator + rest
-                with self.assertRaisesRegex(ValueError, heading):
-                    metadata(broken)
 
 
 class BrokenCopyTests(unittest.TestCase):
@@ -109,20 +206,24 @@ class BrokenCopyTests(unittest.TestCase):
         self.assert_problem("broken local link")
 
     def test_skill_links_allow_prose_but_reject_another_skill_name(self):
-        self.change("README.md", "[clarify source]", "[workflow example]")
+        with (self.root / "README.md").open("a", encoding="utf-8") as readme:
+            readme.write("\n[workflow example](skills/clarify/SKILL.md)\n")
+            readme.write("\n```md\n[example](missing.md)\n```\n")
         self.assertEqual(validate(self.root), [])
         self.change("README.md", "[workflow example]", "[verify]")
         self.assert_problem("mislabels skills/clarify/SKILL.md as verify")
 
     def test_playground_cannot_delegate_to_itself(self):
-        self.change("skills/bro/SKILL.md", "[document](../document/", "[bro](../bro/")
+        self.change("skills/bro/SKILL.md", "**Start with**",
+                    "[bro](../bro/SKILL.md)\n\n**Start with**")
         self.assert_problem("must compose engineering skills")
 
     def test_cloned_responsibility(self):
         first = self.root / "skills/clarify/SKILL.md"
         second = self.root / "skills/specify/SKILL.md"
         clone = first.read_text(encoding="utf-8").replace("name: clarify", "name: specify")
-        second.write_text(clone.replace("ambiguous", "unclear"), encoding="utf-8")
+        second.write_text(clone.replace("description: >-\n  ", "description: >-\n  Also "),
+                          encoding="utf-8")
         self.assert_problem("nearly identical text")
 
     def test_routing_requires_a_distinct_neighbor(self):

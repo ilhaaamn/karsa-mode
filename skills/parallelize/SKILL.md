@@ -1,58 +1,155 @@
 ---
 name: parallelize
 description: >-
-  Coordinate independent implementation tasks in isolated contexts or worktrees when parallel work can reduce elapsed time without competing edits.
-  Check delegation authority, pin one baseline, assign disjoint files and test resources, and give each worker a concrete deliverable and stop condition. On return, inspect ownership violations and rerun the shared contract against the combined tree.
-  Review returned changes, integrate in dependency order and test the combined result. Use sequential execution if delegation is unavailable or ownership overlaps.
+  Coordinate ready implementation tasks in isolated contexts or worktrees when authorized parallel work can save time without competing edits. Use to assign independent changes, inspect the returns and verify the integrated result.
+  Pin one baseline including relevant local edits. Give each worker an outcome, file and resource boundaries, contract examples and stop conditions. Resolve drift explicitly and run actual producers against their consumers.
+  Return an integration record covering accepted, deferred and conflicting work. Execute sequentially when delegation is unavailable or ownership overlaps.
 ---
 
 # Separate work before assigning it
 
-Coordinate execution and integration of ready slices. Planning an unresolved dependency graph belongs upstream.
+A parser and a renderer can live in different directories and still disagree about the shape of one row. Two tests can write to different directories and still reset the same database. Independence requires a stable agreement about what crosses between tasks and a separate accounting of what each task can change.
 
-**Start with** authorized delegation or isolation facilities, ready tasks, a shared baseline and acceptance checks.
+**Start with** the authorized execution method, ready tasks, a shared baseline and an acceptance check for the combined result. Keep responsibility for the final outcome with the integrator.
+
+## When to use
+
+- “Coordinate these independent parser and renderer changes in separate worktrees and integrate them.” Check the shared schema and fixture before assigning either side.
+- “These approved tasks touch disjoint packages. Run them in parallel and bring back one tested change.” Allocate test resources and decide who owns shared artifacts.
+- “Integrate the two workers’ returns.” Reconstruct their actual starting states and inspect the changes before combining them. Skip dispatch when the work already exists.
+
+## When to skip
+
+Use `decompose` when the deliverable is a task graph or the shared interface still needs discovery. If the first task determines the second task's inputs, complete that decision first and reassess what can overlap.
+
+A request for faster progress alone supplies no authority to delegate. Check the active instructions and available facilities. If delegation is unavailable, do the work sequentially within scope. If the user asks only for assignment briefs, stop after drafting them. Permission to use workers does not authorize publishing, committing, deleting contexts or accessing shared infrastructure.
 
 ## Procedure
 
-1. **Decide whether to split.** List ready tasks and the artifact each consumes. Estimate the coordination and integration cost. Use a single execution path when one task must discover a contract the others need first or when delegation is unavailable.
+### 1. Decide whether the split saves work
 
-2. **Freeze the shared baseline.** Record the common revision, local changes that must travel with it, agreed interface examples and a baseline test result. Check that every context actually has those inputs.
+For each candidate task, identify what it consumes, what it produces and how to check it. Mark inputs that exist now and inputs another task must create. Split along stable interfaces where a worker can finish an observable behavior without guessing what a neighbor will decide.
 
-3. **Allocate ownership.** For each task list allowed files, read-only dependencies, generated outputs, data stores, ports and fixtures. Assign one owner for shared artifacts. Serialize conflicting tasks even if their source files differ.
+Compare likely overlap with setup, coordination and integration effort. Two small edits followed by one expensive shared build can be cheaper in sequence. Two substantial changes with a fixed interface and independent tests are better candidates.
 
-4. **Prepare each assignment.** State the outcome, scope exclusions, baseline, acceptance example, checks and expected return format. Require the worker to pause if the contract or ownership boundary changes. Delegate only within the permitted scope.
+Keep serial work visible. A shared schema change might take one person first, followed by simultaneous client and worker updates, followed by one integration check. If a late decision invalidates both updates, the apparent time saving disappears.
 
-5. **Inspect each return.** Collect the diff, commands, observed results and outstanding assumptions. Compare actual changes to ownership. Resolve conflicts with the relevant owner and review for unrequested behavior or missing tests.
+### 2. Pin the exact starting state
 
-6. **Integrate incrementally.** Apply accepted work to the integration tree in dependency order. Run the contract check after each addition. At the end feed the actual output of one component into its consumer and run cross-cutting tests.
+Record the base revision, relevant local differences, generated inputs, contract version and outcome of a baseline check. Inspect tracked and untracked work. A new worktree at the same revision may lack the uncommitted schema the current caller uses.
 
-7. **Close the work.** Account for every assignment, pending process and unmerged edit. Retain uncollected work. Clean up only owned temporary resources when permitted and report which outcomes were verified together.
+Make necessary inputs available through the authorized isolation mechanism. Share the smallest relevant artifact. Keep unrelated changes, private history, credentials and unsafe environment files outside assignments. Never assume copying an entire working directory is necessary.
 
-## Decision points
+Have each context confirm an observable fact about its inputs, such as the expected field in a fixture and the result of its existing compatibility test. If a worker sees an older version, resolve the mismatch before it builds against a different contract.
 
-- **Define a worker brief.** Include the base revision, allowed changes, read-only dependencies, acceptance example, check command and what to report back. Ask for unresolved assumptions and exact artifacts alongside results.
-- **Check isolation beyond files.** Different worktrees may use the same local database, test tenant, output directory or development port. Allocate separate resources or run the conflicting operations in order.
-- **Handle drift.** If a shared interface changes mid-task, stop affected work, establish one owner for the new contract and recheck dependents. Avoid silently choosing one conflicting implementation.
+### 3. Assign ownership beyond source files
+
+For each task list writable paths, read-only dependencies, temporary outputs, generated files and runtime resources. Reserve one owner for lockfiles, generated clients, shared fixtures and integration edits. Identify who will run commands that update files outside the invoking package.
+
+| Resource | Reader worker | Preview worker | Integrator |
+| --- | --- | --- | --- |
+| Source and tests | Reader only | Preview only | Shared connection |
+| Contract fixture | Read | Read | Sole writer |
+| Test store | Disposable store R | Disposable store P | Fresh store I |
+| Generated catalog | Leave unchanged | Leave unchanged | Regenerate once |
+
+Check ports, queue names, caches, service tenants and temporary paths. Confirm the effective configuration, including defaults. If both suites reset one store and isolation is unavailable, serialize those suites. Independent source edits can continue while exclusive checks wait.
+
+### 4. Give each worker a bounded assignment
+
+Describe the outcome, common baseline, allowed writes, exclusions, contract, acceptance command and expected evidence. Name the condition that requires pausing a specific action. Avoid prescribing private implementation details that belong to the worker.
+
+```text
+Outcome    Render every imported row, including a rejected row
+Base       r42 plus agreed row fixture v3
+Write      preview package and its tests
+Read       v3 fixture and schema, no changes to either
+Resources  Store P, preview output directory only
+Check      Project preview suite, including mixed valid and invalid rows
+Pause      Missing field, fixture mismatch or required edit outside preview
+Return     Changed paths, test command and counts, assumptions, pending work
+```
+
+Use only approved contexts and worker capacity. Retain the mapping of task to owner and actual location. Provide workers the minimum relevant context and keep their authority within your own. Avoid further delegation unless separately permitted.
+
+### 5. Resolve drift while unaffected work continues
+
+When a worker needs a shared change, request the smallest concrete example that cannot work under the current agreement. Compare it with the other side's expectations. Determine whether the problem is a local mistake, an outdated input or a genuine contract gap.
+
+For a local mistake, return the correction to its owner. For an outdated input, align that context and repeat affected checks. For a contract gap, pause dependent edits, identify one owner for the decision and distribute the revised example before resuming. Let unrelated work continue.
+
+If a worker becomes unavailable, locate and preserve its partial work. Confirm that it has stopped writing before assigning the same files elsewhere. A delayed status update is insufficient evidence of exclusive ownership.
+
+### 6. Inspect each return against the assignment
+
+Collect changed and new files, exact commands, observed outcomes and unresolved assumptions. Compare the actual diff with the pinned baseline and allowed paths. Inspect generated differences, temporary changes, missing tests and behavior added outside the request. Distinguish pre-existing edits from worker output.
+
+Read the tests, especially local substitutes. Compare their fixtures with the agreed contract. A worker can report a passing suite that used an obsolete sample or never selected the new case. Reproduce the narrow check when the evidence leaves that uncertain.
+
+Quarantine an overlapping edit from integration until ownership and semantics are resolved. Preserve both versions and compare the intended behavior. A clean textual merge can still leave incompatible assumptions about nulls, field names or ordering.
+
+### 7. Integrate in dependency order
+
+Bring accepted changes into the intended integration context using the authorized workflow. Apply shared contracts before dependent callers. Run the narrow compatibility check after each meaningful addition. If the check first becomes runnable only when both sides arrive, record that dependency.
+
+Feed the actual producer output into the consumer. Include a boundary or failure case the local substitutes could hide. Run the combined project checks and inspect the resulting diff, including changes created by regeneration. Repeat any affected checks after conflict resolution.
+
+If the combined path fails, reduce it to the smallest mismatched value and compare it with the agreement. Hold the affected integration while correcting the responsible side. Two green worker reports cannot settle a disagreement between real components.
+
+### 8. Account for unfinished work and resources
+
+Track every assignment as integrated, deferred, rejected with reasons or still pending. Include the location of uncollected changes. Check for active writers, test processes and temporary resources. Release only resources you own and have authority to remove after verifying the needed artifacts are retained.
+
+Keep the final report specific about where work lives. A reviewed patch in a separate context is still pending until the intended tree contains and exercises it. If work ran sequentially, say which constraint prevented parallel execution.
+
+## Common rationalizations
+
+| Shortcut | What to check |
+| --- | --- |
+| “They have different folders.” | Check shared generators, test tenants, default ports and write paths outside each package. |
+| “Everyone started at the same commit.” | Compare the local schema and untracked fixtures each worker actually read. |
+| “The conflict resolver picked the newer file.” | Compare both intended outcomes with the approved contract before keeping either version. |
+| “The worker timed out, so reuse its directory.” | Establish whether it can still write and preserve any partial return first. |
 
 ## Red flags
 
-- **A worker needs another worker's files.** Pause the overlapping work and reassign the shared responsibility explicitly.
-- **A worker used an older contract or branch.** Compare against the actual baseline and repeat affected checks before integration.
-- **Each worker passed only against its own stub.** Run the real components together and treat any mismatch as an integration failure.
-- **Cleanup would discard unreturned changes.** Preserve the workspace and record the owner and location.
+- **A worker needs a peer's writable paths.** Pause the overlap and name a single owner before resuming.
+- **Two suites reset the same external state.** Allocate isolated stores or serialize the affected executions.
+- **A returned change relies on an older fixture.** Align the input and repeat the affected evidence.
+- **All checks use private substitutes.** Exercise the real handoff before accepting the combined feature.
+- **Cleanup could erase unreturned work.** Retain the context and record its owner, location and pending artifact.
 
 ## Worked example
 
-With a stable import schema, one worker can implement a reader and another can produce a preview renderer against the same fixture. Assign changes to the shared fixture to the integrator. Run both workers' tests, then feed the reader's actual output to the renderer. A field mismatch at this point overrides either worker's individual success.
+> Use two authorized worktrees for an import reader and its preview. Show all rows and preserve the original line number for errors.
 
-## Completion
+The shared v3 fixture has a valid line 2 and a rejected line 5 after skipped blank lines. The contract defines `source_line` as the physical line in the file. Each worker confirms the same revision and fixture. Both initially point at the same development store. Assign isolated disposable stores before running either suite.
 
-**Finish with** an integration record of accepted, deferred and conflicting work with combined evidence. If delegation or isolation is unavailable, run slices sequentially and disclose that. Stop integration on baseline drift that changes the contract.
+The reader returns two rows with source lines 2 and 5. Its tests pass. The preview tests also pass. The combined preview shows the rejection on line 2. Inspect the rendered list alongside the actual reader output.
+
+```text
+Row    source_line    rendered line    expected
+A          2                1              2
+B          5                2              5
+```
+
+The preview suite had used a local sample numbered 1 and 2. The renderer used list position. Renumbering the reader would lose source information required by other consumers. Keep v3 intact, return the mismatch to the preview owner and require the shared mixed fixture in that suite.
+
+An example integration record follows.
+
+> Reader and preview changes are integrated against v3. The first combined run displayed position 2 for the rejected line 5. Preview now reads the provided source line. Both package suites and the real reader-to-preview check passed for lines 2 and 5. The shared fixture is unchanged. Both workers have returned and no test process is running. The worktrees remain available pending authorized cleanup.
+
+## Stop and hand off
+
+**Finish with** an integration record identifying the baseline, owners, accepted changes, unresolved conflicts, combined evidence and retained resources. Give `verify` the actual producer output and consumer expectation when another environment is needed.
+
+If a decision is missing, identify the smallest conflicting example and the affected tasks. Preserve independently completed work. Avoid describing a blocked combination as delivered because its parts passed separately.
 
 ## Verification checklist
 
-- [ ] Delegation was permitted and every worker used the intended baseline.
-- [ ] Ownership covered source files, generated artifacts and shared test state.
-- [ ] Each returned change was reviewed against its assignment and checks.
-- [ ] The combined tree passed the shared contract or an integration blocker is recorded.
-- [ ] All assignments and temporary resources have a known final state.
+- [ ] The execution method was authorized and each context confirmed the intended inputs.
+- [ ] Ownership covered writable paths, generated artifacts and shared runtime resources.
+- [ ] Every return was compared with its assignment and actual baseline.
+- [ ] Contract drift and overlapping edits were resolved or isolated explicitly.
+- [ ] The combined path was exercised using real component outputs or a precise blocker is recorded.
+- [ ] All assignments, active processes and uncollected changes have a known final state.

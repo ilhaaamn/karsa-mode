@@ -1,55 +1,152 @@
 ---
 name: specify
 description: >-
-  Translate agreed requirements into a specification that an implementer and tester can interpret the same way. Use before building a feature, changing a public contract or formalizing acceptance criteria from a discussion.
-  Convert each decision into an identifiable acceptance case with actor, prerequisites, action, observable result, forbidden effects and a verification method. Include boundary and rejection examples, compatibility constraints and unresolved questions without inventing policy.
-  Deliver a bounded spec with traceable examples, verification methods and open decisions. Leave task sequencing to decompose.
+  Turn agreed product behavior into a bounded specification. Use for a feature, public contract change or acceptance criteria that implementers and testers need to interpret consistently.
+  Give each criterion a stable ID, concrete starting state, actor, action, observable outcome, prohibited effects and verification method. Test interacting rules at boundaries and preserve existing client obligations.
+  Return a spec with traceable decisions, examples, exclusions and unresolved cases. Leave delivery sequencing to decompose.
 ---
 
-# Turn intent into observable outcomes
+# Write requirements that settle a disputed result
 
-Define what the change must accomplish. Leave task ordering and internal module design open unless already constrained.
+A spec has done its job when two people can look at the same example, predict the same outcome and explain which rule decides it. The difficult part is usually the case where two individually reasonable rules apply at once.
 
-**Start with** agreed decisions, affected actors, existing contracts and known exclusions.
+## When to use
+
+- “We've agreed who can reschedule. Write the acceptance criteria.” Turn the decision into cases covering eligibility, limits and what remains unchanged.
+- “Formalize the behavior of the replacement endpoint.” Preserve old callers' obligations and show where the new contract differs.
+- “Can engineering build from these notes?” Separate settled requirements from examples that still depend on a policy choice.
+
+## When to skip
+
+Use `clarify` when the intended beneficiary or outcome is still disputed. Use `model-domain` when two teams mean different things by the same term. For an accepted spec that already distinguishes success from failure, move to `decompose` if the user wants a plan. A typo correction with an unambiguous expected string rarely needs a separate artifact.
+
+**Start with** accepted decisions, real examples, affected actors, supported entry points, existing contracts and explicit exclusions. Use the project's specification format when available. Keep a request for a spec separate from permission to implement or publish it.
 
 ## Procedure
 
-1. **Gather approved inputs.** Find decisions, contracts, actual examples and relevant project vocabulary. Record their authority. Mark any unresolved interpretation that could change an acceptance outcome.
+### 1. Establish which inputs can set requirements
 
-2. **Describe the behavior change.** State the affected actor, current limitation and intended outcome. Name supported entry points, explicit exclusions and behavior existing clients must retain.
+Read the most relevant source of each decision. Look for the current product agreement, service contract, governing policy and concrete examples. Inspect existing behavior to identify compatibility obligations and surprising differences. A passing test demonstrates a current expectation in that fixture. It cannot choose a new business policy.
 
-3. **Write the normal case.** Assign a stable criterion ID. Describe initial state, one action, visible response and resulting state. Supply a concrete input and expected output that a tester could use independently.
+Keep the source close to any rule whose origin could be challenged. Mark which statements are accepted, proposed, inferred or unresolved. If older and newer decisions conflict, determine whether the newer one actually supersedes the older scope. A decision about staff accounts might leave public accounts unchanged.
 
-4. **Derive boundary cases.** Vary one condition at a time. Try equality at each limit, missing input, unauthorized access, duplicate submission and interruption where applicable. Specify which effects must never occur.
+```text
+D1  Accepted in the booking brief. Members can move their own bookings.
+D2  Existing partner contract. Partner-created bookings remain read-only.
+Q1  Open. Does a booking imported for a member count as partner-created?
+```
 
-5. **Make constraints testable.** Attach units, load, environment, observation window and success threshold to performance or reliability targets. State the source for each limit and leave undecided numbers open.
+Limit the question to the situation where its answer changes behavior. Keep writing independent criteria while Q1 remains open.
 
-6. **Map proof and reconcile.** Give every criterion a test, inspection or live observation. Walk overlapping rules against the same example. Resolve precedence or identify the blocked criteria. Remove requirements unsupported by the agreed scope.
+### 2. Describe the change from the actor's perspective
 
-## Decision points
+Name who experiences the change, what blocks them today and what they will be able to do. Define the initiating action and the point where the result becomes observable. List the supported interfaces and versions. Distinguish a request accepted for processing from a completed operation if both matter.
 
-- **State the observable boundary.** Identify what a user, API client or operator can observe. Specify required side effects and state that must remain unchanged. Avoid inventing storage or UI details unless they are constraints.
-- **Make limits measurable.** Attach units, workload, observation point and comparison rule. If a target is missing, keep it open instead of choosing a convenient number.
-- **Check consistency.** Apply two acceptance criteria to the same borderline input. If both apply and prescribe different results, resolve precedence before marking them ready.
+Draw a scope boundary by naming nearby outcomes that remain unchanged. If a member can reschedule a single occurrence, state whether the rest of the series, other attendees and reminders are affected. Use existing commitments for those answers. Treat missing decisions as open where they alter the result.
+
+Keep implementation choices out of the requirement unless they are actual constraints. “A reopened draft shows the saved title” allows several designs. “Store the title in table X” belongs only if that storage location is itself part of the contract.
+
+### 3. Give the normal case a stable identity
+
+Assign an ID that survives reordering and revisions. Reuse existing IDs where available. Pick an example with values specific enough to expose a wrong result. State the initial conditions needed to make the action valid, including relevant permissions, time, state and related records.
+
+Write the expected observation at the user's boundary, then any required durable effects or values that must remain unchanged. A useful case can be handed to someone without the original conversation.
+
+```text
+AC4  Move one occurrence
+Given   Member M owns weekly series S with meetings on 8 and 15 May.
+When    M moves the 8 May meeting from 10 to 11 in the calendar's timezone.
+Then    Reopening S shows 11 on 8 May and 10 on 15 May.
+Keep    The organizer and attendee set are unchanged.
+Check   Read both occurrences from a fresh session and compare attendees.
+Source  Decision D4 on single-occurrence edits
+```
+
+Split a criterion when two actions can fail independently. Keep a response and its required side effect together if either alone would falsely indicate success.
+
+### 4. Derive the nearest failure and boundary examples
+
+Change one condition at a time from the accepted example. For a limit, try just below, exactly equal and just above at the precision the contract supports. Establish the clock, timezone, rounding rule and reference instant when they affect the answer. For permissions, change the actor while holding the object constant, then change the object while holding the actor constant.
+
+For a rejection, specify what the actor may learn as well as what cannot change. Check persisted records, related counters, messages and other observable effects. Distinguish prohibited business effects from permitted audit records when that distinction matters.
+
+For operations with retries, ask what identifies the same attempt and what counts as a genuinely new action. Consider loss of a reply after a successful write. For interruption, specify whether partial progress is visible and whether resuming or starting over is supported. Omit scenarios the operation cannot reach.
+
+### 5. Make limits independently measurable
+
+Translate words such as “promptly” into a measurable claim only when a threshold has authority. Record the unit, population, start and end events, workload, environment, observation window and comparison rule needed to interpret it.
+
+For example, “95% of accepted jobs complete within 30 seconds” leaves a question about jobs that never finish. Specify how they enter the denominator and when the observation closes. If the agreement covers only an interactive response, avoid applying it to background completion.
+
+A useful unresolved item names the missing quantity and the decision it blocks. “The owner must choose whether the 30 seconds starts at submission or acceptance. The queue can add 12 seconds before acceptance.” Keep unapproved numbers out of pass criteria.
+
+### 6. Make overlapping rules compete
+
+Apply the rules to one shared scenario. Try an unauthorized actor submitting invalid input, an expired item already processed, or an old client omitting a newly required value. Check which result each criterion predicts, including details disclosed in errors.
+
+If two rules conflict, look for explicit precedence in the governing decision. If none exists, show both results and their consequences to the responsible owner. Mark only the affected combination unresolved. Never let the order of paragraphs silently decide the policy.
+
+When an answer arrives, update the general rule, its nearest exception and any existing example it overturns. Preserve IDs or link superseded cases so references in reviews and plans remain meaningful.
+
+### 7. Map each result to evidence
+
+Attach a concrete check to every criterion. Match the method to the claim. A rendered message can be inspected in a view. “No email was queued” needs an observable outbox or equivalent capture. A survival claim may require a new session, another client or a fresh process.
+
+Walk from each agreed decision to its examples and back. Remove cases that assert unrequested behavior. Flag an accepted requirement with no feasible observation as a verification gap, and name what would make it observable. A proposed check remains unexecuted until somebody runs it.
+
+## Common rationalizations
+
+| Temptation | Correction |
+| --- | --- |
+| “The mockup shows what happens.” | Ask what another client sees after reload and which effects the image cannot show. |
+| “The usual error is fine.” | Name what this actor can learn and what must remain untouched. |
+| “Engineering can pick the cutoff.” | Identify which users would change categories under the competing interpretations. |
+| “The examples cover everything.” | Combine two rules in a case neither example exercises alone. |
 
 ## Red flags
 
-- **A criterion says fast, intuitive or reliable.** Ask what change the user could observe and under which conditions they would reject it.
-- **A rejection describes only the error message.** Specify whether records, notifications and permissions must remain unchanged.
-- **An example decides an unapproved policy.** Label it as a proposal and separate it from requirements ready to implement.
+- **A requirement contains several unrelated actions.** Give each independently testable outcome an ID.
+- **An example adds a new default.** Locate its authority or mark the default as a proposal.
+- **A limit lacks a reference point.** Name the clock, observation window or denominator before treating it as measurable.
+- **Two criteria predict different responses to one input.** Resolve precedence or isolate the blocked combination.
+- **A negative case checks only the response.** Inspect protected state and downstream effects that could change despite the rejection.
 
 ## Worked example
 
-For a resend action, AC1 could require one new invitation for an expired link. AC2 could require a denied response and zero mail for an unauthorized actor. Verify mail count in a controlled outbox as well as the response. Now consider an unauthorized actor using an expired link. State which rule takes precedence and whether revealing expiry is permitted.
+A theater wants online ticket exchanges. The approved brief allows a purchaser to exchange once until two hours before curtain, including the cutoff. Tickets bought through a partner remain view-only. The initial draft says anyone trying to exchange a partner ticket sees “Contact the seller.”
 
-## Completion
+**Test the overlap.** A visitor knows a ticket reference but did not buy the ticket. Should entering it reveal that the ticket exists and came through a partner? The existing purchase contract returns the same unavailable result for unknown and unowned references. The draft would disclose a new fact.
 
-**Finish with** a scoped spec with acceptance examples, compatibility constraints and open issues. It is ready for implementation when a tester can distinguish success from failure without inventing policy.
+**Revise the rule.** Scope the seller message to a verified purchaser. The product owner confirms that the booking service's receipt time controls eligibility. The supported clock precision is one second. The brief does not say what happens if a second purchaser claims the replacement seat during checkout.
+
+**Spec excerpt to return**
+
+> A purchaser can exchange one directly purchased ticket for an available seat through the existing web account. The original ticket ceases to admit the holder only after a successful exchange. Refunds and price differences are outside this change.
+>
+> All timed cases use a performance at 20:00 local venue time on the same date.
+
+| ID | Starting state and action | Expected result | Check |
+| --- | --- | --- | --- |
+| AC1 | Owner submits first exchange at 18:00:00 | New seat valid, old ticket invalid | Inspect both admission results |
+| AC2 | Same request at 18:00:01 | Too late, original stays valid | Compare response and admission state |
+| AC3 | Owner tries again after AC1 | No further exchange, replacement stays valid | Check seat allocation and admission |
+| AC4 | Owner opens partner ticket | Seller guidance, no exchange | Check view and unchanged order |
+| AC5 | Stranger opens same ticket | Same unavailable result as unknown ticket | Compare responses and order state |
+
+> Open Q1 for ticketing operations. Decide the outcome if the replacement seat disappears during confirmation. Keep that race outside the ready cases. AC1 assumes availability through confirmation.
+
+## Stop and hand off
+
+**Finish with** scope, acceptance cases, compatibility constraints, checks and open decisions. State which behavior an implementer can build without inventing policy. Identify the narrow missing decision where two testers could still disagree.
+
+Pass stable IDs and their evidence obligations to `decompose` or `implement` when that work is requested. Route a disputed business definition to `model-domain` with the example that exposed it. Stop at the specification for a writing-only request.
 
 ## Verification checklist
 
-- [ ] Actors, entry points, exclusions and compatibility expectations are explicit.
-- [ ] Every accepted outcome has a stable ID, example and method of verification.
-- [ ] Boundary, rejection and interruption cases specify allowed and forbidden effects where relevant.
-- [ ] Quantitative limits identify units, conditions and authority.
-- [ ] Overlapping rules either agree or name a decision blocking implementation.
+- [ ] Accepted requirements are distinguishable from proposals and current observations.
+- [ ] Actors, entry points, exclusions and compatibility obligations are explicit.
+- [ ] Every criterion has a stable ID, concrete case and suitable observation.
+- [ ] Limits have units, comparison rules, applicable conditions and authority.
+- [ ] Relevant rejections, interruptions and retries cover forbidden effects.
+- [ ] Overlapping cases agree or identify the decision blocking them.
+- [ ] Each accepted decision maps to a criterion and each criterion has a source.
