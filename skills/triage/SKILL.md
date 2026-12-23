@@ -1,9 +1,9 @@
 ---
 name: triage
 description: >-
-  Assess a new bug report, service degradation or production incident when impact and response priority are uncertain. Use to establish severity, separate confirmed symptoms from speculation and choose the safest next recovery action.
-  Determine who is affected, how many attempts and completions changed, and whether data is at risk. Compare a healthy cohort, identify the authorized owner and monitor actual recovery before closing. Route a contained defect with a minimal reproducer.
-  Return an incident update or actionable bug referral with follow-up criteria. Leave deep root-cause work to debug once immediate risk is contained.
+  Use when a new bug report or active service incident needs severity, affected scope, data risk and immediate response determination, such as increasing checkout errors or stuck production jobs.
+  Compare affected and healthy cohorts, establish confirmed impact, choose a safe authorized next action and monitor actual recovery; return an incident update or actionable defect referral.
+  Use debug for detailed root-cause work once the failure is contained; use observe to improve future signals.
 ---
 
 # Decide what needs attention now

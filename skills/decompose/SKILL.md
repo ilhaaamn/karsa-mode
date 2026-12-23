@@ -1,9 +1,9 @@
 ---
 name: decompose
 description: >-
-  Turn an accepted specification into small, dependency-aware implementation tasks. Use when a feature is too broad for one change, a team needs a safe delivery order or independent contributions need clear ownership.
-  Map acceptance IDs to small working increments, identify the actual prerequisite artifact for each dependency and attach a runnable or observable check to every task. Detect cycles, shared write surfaces and milestones that cannot be tested until later.
-  Deliver an ordered plan with coverage gaps and safe parallel candidates. Leave delegation and integration to parallelize.
+  Use when an accepted specification is too large for one change or needs a dependency-aware delivery plan across independent tasks.
+  Map acceptance criteria to small independently verifiable increments, prerequisites, ownership and completion checks; identify shared surfaces and safe parallel candidates.
+  Use specify for missing acceptance criteria, navigate for evolving multi-session direction and parallelize for executing already-ready tasks.
 ---
 
 # Slice work by observable progress

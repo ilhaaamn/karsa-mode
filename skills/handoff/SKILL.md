@@ -1,9 +1,9 @@
 ---
 name: handoff
 description: >-
-  Prepare a concise continuation brief when work pauses, a session is ending or responsibility moves to another contributor.
-  Inspect the branch, staged and local edits, pending jobs and last observed check results. Tell the next contributor what to preserve, which operations are unsafe to repeat, and the first action and expected observation that will let them resume.
-  Return a portable snapshot that avoids private transcripts and prevents repeated side effects. Use navigate for a persistent multi-session plan.
+  Use when pausing a session, transferring an unfinished patch or enabling another contributor to resume safely without repeating work.
+  Capture the current branch, edits, relevant decisions, completed checks, pending jobs, blockers, operations not to retry and the first safe next action.
+  Use recall when the receiver must reconstruct what actually happened, navigate for a persistent dependency map or document for enduring technical reference.
 ---
 
 # Leave a safe place to resume

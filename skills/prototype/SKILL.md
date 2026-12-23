@@ -1,9 +1,9 @@
 ---
 name: prototype
 description: >-
-  Run a disposable experiment to decide whether an uncertain integration, interaction or design is viable. Use when documentation or inspection cannot settle a choice and a small trial could change it.
-  Define competing predictions, a resource budget and a decision threshold before building. Exercise the real disputed mechanism against a control, using comparable inputs and a difficult failure case.
-  Return a proceed, abandon or inconclusive verdict with observations, a reproduction recipe, cleanup status and limits on production use.
+  Use when an uncertain integration, interaction, library or design cannot be settled by inspection or documentation, such as whether offline edits survive reconnection.
+  Build a bounded disposable experiment with a control and a decision threshold; report viable, not viable or inconclusive with observations and cleanup.
+  Use implement for an agreed production feature; use benchmark when comparable resource or latency measurements are the actual decision.
 ---
 
 # Build only what can change the decision

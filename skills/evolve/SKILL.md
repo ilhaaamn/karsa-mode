@@ -1,9 +1,9 @@
 ---
 name: evolve
 description: >-
-  Learn from repeated failures or friction across engineering sessions and improve a skill, check or workflow with evidence. Use when the same omission recurs, guidance causes false triggers or a process change needs evaluation.
-  Count comparable opportunities and misses, contrast failures with successes, then isolate the earliest decision where a small change could help. Obtain approval for edits and replay a failing case, a valid neighbor and a fresh variant under matched conditions.
-  Report measured benefits, regressions and uncertainty. Keep raw personal histories out of the toolkit.
+  Use when repeated engineering mistakes, unclear skill triggers, frustrating procedures or weak checks suggest improving the skill-based workflow itself rather than merely fixing one defect.
+  Compare comparable failures and successes, identify the earliest decision causing friction, propose an approved improvement and evaluate it with matched and fresh cases; report measured benefits or regressions.
+  Use enforce to implement a known rule, debug for a single product bug and recall to reconstruct prior work. Do not treat one anecdote as proof of improvement.
 ---
 
 # Turn a repeated miss into a smaller future risk

@@ -1,9 +1,9 @@
 ---
 name: git-workflow
 description: >-
-  Manage a requested Git operation without disturbing unrelated work. Use to isolate a change on a branch or worktree, separate mixed edits into atomic commits, prepare a reviewable diff or publish an authorized pull request.
-  Compare branch, index, working tree and untracked paths before selecting hunks. Test the intended snapshot, verify the resulting commit against that selection and check the destination separately before any remote write.
-  Report commit identifiers, publication status and remaining local changes. Creating a commit does not imply permission to push or rewrite history.
+  Use for a requested Git operation: isolate work in a branch or worktree, preserve unrelated staged changes, prepare an atomic commit or publish an authorized pull request.
+  Inspect the branch, index, working tree and untracked files; verify the exact snapshot, test results and destination before a remote write.
+  Use parallelize for independent task ownership and integration, release for production rollout. A commit alone is not authorization to push.
 ---
 
 # Keep the requested Git change separate from everything else

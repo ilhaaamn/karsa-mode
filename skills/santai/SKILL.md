@@ -1,9 +1,7 @@
 ---
 name: santai
 description: >-
-  Use when the user asks for santai or a patient, casual lesson on a difficult concept. Tailor the explanation to the learner, connect one familiar analogy to the actual technical behavior and show where the analogy stops working.
-  Use document to choose vocabulary for the reader and research to resolve disputed facts. Map a familiar situation to the mechanism, name the analogy's limit, then walk one concrete example and let the learner predict the next result.
-  Use bro for a quick rewrite of the previous answer when no lesson is needed.
+  Explicit /santai: patiently teach one concept with a familiar analogy, its limit and a real example. For a short restatement use bro.
 ---
 
 # Take it easy

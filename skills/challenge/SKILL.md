@@ -1,9 +1,9 @@
 ---
 name: challenge
 description: >-
-  Pressure-test a proposed design, plan or architectural choice while it is still cheap to change. Use when a recommendation rests on uncertain assumptions, an expensive dependency or an unexplored failure mode.
-  Name the premise that could reverse a proposed decision, test it with a realistic counterexample and compare the proposal, current approach and one alternative under identical constraints. Separate demonstrated blockers from risks that still need measurement.
-  Return a retain, revise or defer decision with trade-offs, decisive evidence and a test for unresolved risks. Use review for an existing change.
+  Use before implementing or committing to a proposed plan, architecture or dependency when assumptions may fail, alternatives are unexplored or a counterexample could reverse the decision.
+  Compare plausible alternatives against the same constraints and return retain, revise or defer, with decisive risks, trade-offs and unresolved evidence.
+  Use architect to design a chosen interface, review for an existing diff, or verify for an observed implementation claim.
 ---
 
 # Try to overturn the decision

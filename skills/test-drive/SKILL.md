@@ -1,9 +1,9 @@
 ---
 name: test-drive
 description: >-
-  Build a feature or fix a known defect test-first using red-green-refactor. Use when the user requests TDD, needs a regression to fail before a repair or wants executable examples to guide an emerging interface.
-  Choose one caller-visible outcome, witness the intended failure before the production edit, implement the smallest general rule and simplify while the behavior stays green. Confirm normal test discovery includes the new case.
-  Deliver tests, implementation and observed red and green results. Use verify for a change that is already complete.
+  Use when a user explicitly asks for TDD, red-green-refactor or an executable regression case before touching production code, such as reproducing duplicate writes.
+  Choose a caller-visible example, witness the intended failure, implement the smallest rule and prove green behavior and normal test discovery.
+  Use debug first for an unexplained failure, implement for ordinary feature delivery, or verify for a change that already exists.
 ---
 
 # Let an observable failure drive the edit

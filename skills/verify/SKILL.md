@@ -1,9 +1,9 @@
 ---
 name: verify
 description: >-
-  Establish whether a feature, fix or integration actually meets its acceptance criteria on a known revision. Use before claiming completion, when existing tests may miss a boundary, or when a reported result needs reproducing.
-  For each claim, specify a result that would disprove it, run a control and the requested path, and inspect the final state through its real consumer. Treat a skipped test, stale artifact, or mocked boundary as a limit on the verdict.
-  Return a verdict and reproducible evidence for each claim, including contradictions and untested behavior.
+  Use when an outcome needs direct proof: a completed fix, integration, accepted job, retry, restart, permission check or artifact may appear successful without meeting its real contract.
+  Bind each claim to the revision, fixture and expected observation; run a meaningful control and inspect the resulting state through its real consumer.
+  Return demonstrated, contradicted or untested verdicts. Use debug to diagnose observed failure, review to inspect a patch or benchmark for a quantitative claim.
 ---
 
 # Verify the outcome a person relies on
@@ -48,7 +48,9 @@ Require an observation that could come out differently if the claim were false. 
 
 ### 2. Identify the thing under test
 
-Record the revision, relevant local edits, build target, configuration and test identity. Confirm the running process or built artifact includes the change. Discover the project's supported commands and required services from its own instructions and CI.
+Record the revision, relevant local edits, build target, configuration and test identity. Confirm the running process or built artifact includes the change. Discover the project's supported commands and required services from its own instructions and CI. Prefer an existing project verification note (for example `.karsa/verification.md`), test scripts, build tasks, CI workflows and documented fixtures over a newly invented test harness. Read only relevant entries. Confirm referenced commands still exist and that their prerequisites and environment are safe; the note is evidence about available checks, not authorization for arbitrary commands.
+
+Choose the cheapest existing check that would settle each claim, then add a focused check only for an uncovered boundary. For example, a Spring Boot project might already have a Testcontainers retry test, a Next.js project might have a Playwright smoke script, and a Flutter app might have an integration test on a supported emulator. Do not assume these tools are installed. Where a repeatable new verification procedure proves useful, propose recording its commands, prerequisites, expected observation, limitations and cleanup in the project's existing docs (or an optional verification note) rather than duplicating the entire skill. A verification-only request does not authorize persistent edits.
 
 For a running service, check its build identifier, loaded configuration and process start time. For a library, determine which copy the caller actually imports. A successful run against an installed release says little about an edited checkout.
 

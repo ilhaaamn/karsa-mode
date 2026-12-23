@@ -1,9 +1,9 @@
 ---
 name: review
 description: >-
-  Assess a patch, branch or pull request against its requirements, architectural constraints and callers. Use to find introduced defects, compatibility breaks, needless complexity, missing coverage and unintended effects before merge.
-  Establish the intended comparison base. Trace changed decisions into real callers and failure paths, test the strongest counterexample and look for guards that would disprove it. Separate pre-existing issues from new exposure and disclose self-review.
-  Return prioritized, location-specific findings with impact and a confirmation path. Leave the patch unchanged during assessment.
+  Use to evaluate an existing diff, branch or pull request before merge for introduced regressions, broken caller contracts, unintended side effects, unnecessary complexity or missing coverage.
+  Inspect changed paths and relevant consumers against requirements, seek counterexamples and return prioritized location-specific findings with confirmation paths; leave code unchanged.
+  Use challenge for a proposal not yet implemented, secure for targeted protection checks or verify for execution evidence of an acceptance claim.
 ---
 
 # Read the change from the caller's side

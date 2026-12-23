@@ -1,9 +1,9 @@
 ---
 name: recall
 description: >-
-  Reconstruct the state of previous work when returning to an unfamiliar branch, stale handoff or interrupted session. Use available project artifacts, authorized history, decisions and current runtime evidence to determine what actually happened.
-  Reconcile the latest handoff with the current revision, workspace changes, decision records and authoritative job or deployment status. Distinguish proposals, approvals, implementation and verification before recommending a safe resume point.
-  Return a grounded resume point with confirmed facts, assumptions, unknowns and the next safe check.
+  Use when returning after time away, an interrupted run, stale handoff or unfamiliar work-in-progress branch and needing to discover which prior decisions or operations actually happened.
+  Reconcile authorized history, current files, revision and authoritative job state; distinguish proposals, approvals, implementation and verified results, then identify the next safe action.
+  Use handoff to record today's state for someone else; use explore for current code paths without needing prior session history.
 ---
 
 # Rebuild the starting point

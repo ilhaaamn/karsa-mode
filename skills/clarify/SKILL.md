@@ -1,9 +1,9 @@
 ---
 name: clarify
 description: >-
-  Resolve ambiguous intent before committing to product behavior. Use when someone asks for a feature without naming the problem, gives conflicting examples, asks to be interviewed, or leaves a consequential default open.
-  Inspect existing decisions first. Find a case where plausible answers change what a person experiences, ask the question that separates them and update the scope when corrected.
-  Deliver a decision note with examples, exclusions and unresolved authority. Skip settled edits, questions about current behavior and critiques of an existing design.
+  Use when intent is ambiguous, examples conflict, product behavior is unsettled or a consequential default is missing, such as who may share a record or what should happen on expiry.
+  Inspect existing decisions first, ask one meaningful question at a time, and record the answer, exclusions and unresolved choices.
+  Use specify after decisions are agreed; skip clarification for settled edits or questions about current behavior.
 ---
 
 # Clarify the decision that changes the work

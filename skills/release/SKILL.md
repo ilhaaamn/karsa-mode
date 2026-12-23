@@ -1,9 +1,9 @@
 ---
 name: release
 description: >-
-  Decide whether an identified build is ready to deploy and supervise an authorized rollout. Use for launch readiness, staged exposure, smoke testing, rollback decisions or post-deployment confirmation.
-  Tie the candidate to reviewed artifacts and deployed configuration, set traffic and recovery thresholds before exposure, and check the running version and user-visible result in the affected cohort. Hold expansion when signals are absent or recovery could lose data.
-  Return the deployment state, observations and next checkpoint. A readiness assessment alone leaves production unchanged.
+  Use for readiness assessment or authorized staged deployment of an identified artifact: rollout cohorts, smoke tests, abort thresholds, rollback and confirmation of live user-visible behavior.
+  Tie the candidate to reviewed source, built artifact and deployed configuration; report readiness or actual deployment state, evidence and next checkpoint.
+  Use pipeline for automation design, migrate for data or client compatibility transitions and git-workflow for commits. Readiness alone does not authorize deployment.
 ---
 
 # Decide whether to expose the next group of users

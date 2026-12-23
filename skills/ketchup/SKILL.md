@@ -1,9 +1,7 @@
 ---
 name: ketchup
 description: >-
-  Use when the user asks for ketchup or a quick catch-up after stepping away. Reconstruct the latest relevant state with recall and use handoff to identify the next safe action.
-  Check the latest reliable checkpoint, identify what changed since then and compress confirmed progress, decisions, blockers and the next move into at most four lines. Flag stale reports and unknown job outcomes.
-  Use a full handoff when another contributor needs commands, artifact locations and recovery details to take ownership.
+  Explicit /ketchup: catch up on confirmed progress, decisions, blockers and next move in up to four lines. For ownership transfer use handoff.
 ---
 
 # Catch me up

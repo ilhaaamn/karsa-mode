@@ -1,9 +1,9 @@
 ---
 name: specify
 description: >-
-  Turn agreed product behavior into a bounded specification. Use for a feature, public contract change or acceptance criteria that implementers and testers need to interpret consistently.
-  Give each criterion a stable ID, concrete starting state, actor, action, observable outcome, prohibited effects and verification method. Test interacting rules at boundaries and preserve existing client obligations.
-  Return a spec with traceable decisions, examples, exclusions and unresolved cases. Leave delivery sequencing to decompose.
+  Use after requirements are agreed and implementers need a bounded contract: new features, API changes, rejection rules, acceptance examples or explicit exclusions.
+  Turn decisions into stable acceptance criteria with actor, initial state, action, observable outcome, prohibited effects and verification method.
+  Use clarify to resolve open product questions; use decompose after the specification is accepted to determine delivery order.
 ---
 
 # Write requirements that settle a disputed result

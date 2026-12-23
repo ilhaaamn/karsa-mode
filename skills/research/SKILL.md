@@ -1,9 +1,9 @@
 ---
 name: research
 description: >-
-  Investigate a technical decision that depends on external facts. Use to check what an installed version guarantees, compare a proposed dependency with existing facilities or resolve conflicting claims about a protocol, feature or release.
-  Match version and configuration to authoritative documentation, release history and implementation. Attach a retrievable source and limitation to each decisive claim.
-  Return a cited recommendation, uncertainty and evidence that would change the decision. Use prototype when a controlled trial is needed to establish local feasibility.
+  Use when a technical decision depends on external evidence: version-specific library guarantees, protocol semantics, dependency comparisons or conflicting claims in documentation.
+  Match authoritative sources to the relevant version and configuration; return a cited recommendation, uncertainty and evidence that could change it.
+  Use explore for repository facts, prototype for a local feasibility experiment, or benchmark for measured performance.
 ---
 
 # Find the evidence that changes the choice

@@ -1,9 +1,9 @@
 ---
 name: refactor
 description: >-
-  Simplify an existing implementation while preserving externally visible behavior. Use to remove needless indirection, consolidate duplicated rules, clarify names or untangle branching once the contract is understood.
-  Capture values, errors, ordering, timing and side effects through current callers. Make one reversible structural move at a time and compare the same examples before and after. Check indirect consumers before retiring old paths.
-  Deliver a focused change with evidence of equivalence and a specific maintenance benefit. Keep deliberate behavior changes separate.
+  Use when existing behavior must stay the same while simplifying duplicated rules, indirect abstractions, confusing names, branching or module coupling.
+  Identify observable contracts, make small reversible structural edits and compare the same callers, values, errors and effects before and after.
+  Use implement for intentional behavior changes, architect for a changed boundary or contract, and review when asked only to assess a patch.
 ---
 
 # Remove complexity without changing the contract

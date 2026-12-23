@@ -1,9 +1,7 @@
 ---
 name: receipts
 description: >-
-  Use when the user asks for receipts, challenges a completion claim or wants to see exactly which evidence supports a statement. Match the claim to specific test results, logs, measurements or runtime observations on the relevant revision.
-  Use verify to check revision, test selection and whether an observation could also occur if the claim were false. Reproduce the decisive case when safe and quote the smallest sanitized evidence that supports the verdict.
-  Return a supported, contradicted or unproven verdict with the remaining gap. Keep the inquiry focused on the disputed claim.
+  Explicit /receipts: audit a disputed claim against specific evidence using verify. Return a scoped verdict and the missing proof.
 ---
 
 # Show what actually happened

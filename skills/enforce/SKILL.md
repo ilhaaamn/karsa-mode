@@ -1,9 +1,9 @@
 ---
 name: enforce
 description: >-
-  Convert an agreed rule or repeated regression into an executable safeguard. Use when an architectural boundary keeps drifting, reviews repeatedly catch the same mistake, or a quality constraint belongs in tests, types, a linter or CI.
-  Write a violating fixture and a closely matched legal case, choose the mechanism that understands their semantic difference, and verify the diagnostic and exit code through the same entry point developers or CI actually run.
-  Return the rule, command, failure guidance and adoption limits. Use pipeline for the delivery system itself.
+  Use when an agreed rule or recurring regression should be mechanically prevented, such as forbidden package imports, leaked types, invalid state transitions or empty required test suites.
+  Encode the rule in tests, types, lint or CI checks; prove a violating fixture fails and a close valid case passes through the normal entry point.
+  Use pipeline for CI/CD execution and permissions, review for one-off findings or evolve for evaluating whether a recurring workflow change helps.
 ---
 
 # Make the rule fail for the right reason

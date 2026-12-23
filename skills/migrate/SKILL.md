@@ -1,9 +1,9 @@
 ---
 name: migrate
 description: >-
-  Plan, rehearse or execute a move between schemas, APIs, data models or systems while preserving records and supporting active clients.
-  Use for mixed-version reads and writes, backfills, reconciliation, cutover, recovery and retirement of an old representation.
-  Produce a phased plan or execution record showing how to detect drift, resume interrupted work and retain writes accepted during the move.
+  Use for schema, data model, API or system transitions involving existing records, mixed-version clients, backfills, reconciliation, cutover or retiring an old contract.
+  Plan or rehearse compatibility, identity-level reconciliation, resumption, rollback and preservation of writes made during transition; report actual evidence separately from plans.
+  Use architect for an initial design without a transition, release for artifact rollout, or verify for a single migration outcome.
 ---
 
 # Keep both sides readable during change

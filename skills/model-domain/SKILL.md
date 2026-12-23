@@ -1,9 +1,9 @@
 ---
 name: model-domain
 description: >-
-  Resolve disagreements about business vocabulary, identity, relationships and valid states. Use when teams apply the same term to different things, a correction changes what counts as the same record or two allowed actions can violate a shared rule.
-  Replay a normal event, a reversal and a near miss. Specify who may change each relationship, which rules must hold immediately and where different contexts can keep their own language.
-  Deliver a scoped glossary and example-backed rules independent of database tables, service boundaries or API design.
+  Use when business terms, identities, relationships or invariants are unsettled: for example whether payer, customer and account are distinct, or what constitutes the same transaction.
+  Walk normal, reversal and near-miss examples; return a scoped glossary, valid states and ownership rules independent of implementation.
+  Use clarify for broader product choices and architect when the domain is understood and the question is module or API boundaries.
 ---
 
 # Give business rules a precise meaning

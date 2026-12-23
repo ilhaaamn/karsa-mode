@@ -1,9 +1,9 @@
 ---
 name: parallelize
 description: >-
-  Coordinate ready implementation tasks in isolated contexts or worktrees when authorized parallel work can save time without competing edits. Use to assign independent changes, inspect the returns and verify the integrated result.
-  Pin one baseline including relevant local edits. Give each worker an outcome, file and resource boundaries, contract examples and stop conditions. Resolve drift explicitly and run actual producers against their consumers.
-  Return an integration record covering accepted, deferred and conflicting work. Execute sequentially when delegation is unavailable or ownership overlaps.
+  Use when an accepted plan contains independent, ready implementation or investigation tasks that can be delegated in isolated contexts or worktrees with separate ownership.
+  Pin a shared baseline, define outcomes and file or resource boundaries, integrate results and verify actual consumers against producers.
+  Use decompose to identify tasks and dependencies first; execute sequentially when ownership overlaps or delegation is unavailable or unauthorized.
 ---
 
 # Separate work before assigning it

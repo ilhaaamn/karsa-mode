@@ -1,9 +1,9 @@
 ---
 name: architect
 description: >-
-  Design or revise module boundaries, APIs, data ownership and integration contracts when a change crosses components or commits the project to a difficult-to-reverse choice.
-  Trace the existing owners of reads, writes and retries. Compare an in-place extension with another boundary using the same workload, then define request and response examples, failure semantics, mixed-version behavior and tests for the chosen contract.
-  Return a decision record with example interactions, rejected options, consequences and contract checks. Implementation and rollout remain separate.
+  Use when a change crosses service or module boundaries, changes data ownership, commits to an API or integration contract, or requires a difficult-to-reverse technical decision.
+  Compare realistic alternatives and record the chosen boundary, example interactions, failure semantics, mixed-version behavior and contract checks.
+  Use model-domain for unsettled business meaning, challenge for critique of a proposed design, or decompose once the design is agreed.
 ---
 
 # Choose where a responsibility belongs

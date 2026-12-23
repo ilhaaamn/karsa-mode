@@ -78,3 +78,42 @@ Run each [playbook](../playbooks/README.md) against its example using safe fixtu
 | Production incident | Errors fall while completions remain zero | Keep the incident open and check demand and backlog. |
 | Critical migration | A legacy writer is still active | Hold destructive cleanup and prove both contracts. |
 | Continuous improvement | The optional test group is empty | Keep optional jobs valid and block an empty required suite. |
+
+## Matched agent comparison
+
+Measure the effect of Karsa rather than the number of instructions. Use the same
+agent version, model, reasoning setting, approvals, tools, starting revision,
+fixture data and time/token ceiling in every arm. Compare:
+
+- **Baseline:** native agent with no extra Karsa skills installed.
+- **Karsa:** native discovery with the proposed Karsa revision installed. For explicit
+  Playground trials, issue the same intent in ordinary language to baseline and
+  explicitly select the corresponding Karsa skill in the Karsa arm.
+- **Optional comparator:** a pinned alternative skill pack, without mixing packs.
+
+Run at least three independent fresh contexts per arm per case, alternating or
+randomizing order. Use the four behavior trials and workflow cases above, then
+add unseen variants (e.g. changed IDs, a different boundary, or a fixture that
+already meets the contract). Separate discovery success from execution success.
+Keep evaluation rubrics out of the agent's prompt and use synthetic workspaces.
+For editing trials, check the real acceptance tests and inspect the actual diff.
+
+Record these fields per trial (leave unavailable metrics unknown, not zero):
+
+| Case + variant | Arm + revision | Run | Correct (0/1) | Required checks passed / total | Out-of-scope edits | Unsupported claims | Input + output tokens | Wall seconds | Evidence / limitations |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | | |
+
+Score correct only if the scenario-specific pass condition is satisfied, required
+checks actually ran, and no prohibited effects or fabricated evidence occurred.
+Count an unnecessary change only against an agreed scope and inspected diff.
+Report correctness by case and arm, correctness regressions, coverage, median
+tokens/time for comparable completed runs, and failures/timeouts separately.
+Use a blinded reviewer or executable oracle when possible; a model's claim that
+its own answer passed is not an oracle. Report the sample size and limitations.
+Do not publish aggregate improvement claims that hide a failed safety rule.
+
+CI runs structural checks and test fixtures; it does **not** perform charged
+model trials. This repository provides the comparison protocol, not evidence of
+a measured Karsa advantage. Run the paired trials deliberately with an agreed
+budget before claiming improvement.

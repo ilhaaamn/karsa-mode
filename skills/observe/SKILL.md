@@ -1,9 +1,9 @@
 ---
 name: observe
 description: >-
-  Design and validate production telemetry when failures are hard to diagnose, an operator needs an actionable alert, or recovery cannot be confirmed.
-  Trace a user's operation to a terminal outcome, select bounded metrics and redacted events, then exercise the actual query or alert against healthy traffic, failure, silence and recovery. Show what a responder can infer and which next action each signal supports.
-  Deliver diagnostic queries, response guidance and evidence that signals distinguish healthy, failing and unknown states. Use triage for an active incident.
+  Use when operators cannot diagnose production behavior, an alert is noisy or stuck jobs and recovery are invisible, such as success counters dropping to zero without errors.
+  Design bounded metrics, redacted logs, traces or queries; verify healthy, failing, silent and recovered cases and the response each signal supports.
+  Use triage for an active incident, benchmark for a comparative performance experiment or enforce for an executable engineering constraint.
 ---
 
 # Start from an operator's decision

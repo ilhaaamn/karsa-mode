@@ -1,9 +1,9 @@
 ---
 name: benchmark
 description: >-
-  Measure latency, throughput, memory or resource use when a performance claim needs evidence or a bottleneck is unclear. Use to compare an optimization, investigate a slowdown or evaluate alternatives on the same workload.
-  Define the measurement boundary and target. Verify equivalent outputs, match load and cache conditions, measure baseline variation and alternate trials. Compare distributions, failures and resource costs before attributing a change.
-  Return a reproducible comparison, a qualified explanation and a decision tied to the target. Use observe for ongoing operational health.
+  Use when a performance claim or bottleneck needs measurement: tail latency, throughput, memory, resource cost or an optimization versus a baseline under comparable load.
+  Define the target and measurement boundary, verify equivalent outputs, match workload and conditions, record variance and report reproducible distributions and costs.
+  Use observe for ongoing operational health, prototype for uncertain feasibility or verify for correctness rather than performance.
 ---
 
 # Compare like with like

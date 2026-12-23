@@ -1,9 +1,9 @@
 ---
 name: pipeline
 description: >-
-  Design, repair or harden continuous integration and deployment automation. Use when checks fail only in CI, builds are inconsistent, an unsafe trigger can publish artifacts, or deployment jobs need reliable gates.
-  Map events to jobs, effective permissions, caches and publishable artifacts. Check which downstream jobs can run when a prerequisite fails, skips, times out or is canceled, then verify both a trusted release and an untrusted contribution using safe runs.
-  Deliver pipeline changes and evidence about which jobs run, skip or block. Leave live rollout decisions to release.
+  Use to design or repair CI/CD when tests fail only in CI, a build differs across jobs, an untrusted PR could publish or required checks are bypassed on skip, failure or cancellation.
+  Map triggers, permissions, dependencies, caches and artifacts; verify safe trusted and untrusted paths and report gate behavior.
+  Use enforce to design the underlying quality rule, release to decide rollout of a specific artifact or git-workflow for source-control operations.
 ---
 
 # Prove what the pipeline permits

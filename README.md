@@ -12,32 +12,25 @@ Start with [verify](skills/verify/SKILL.md). Save a known item, restart the proc
 
 Use a local checkout of Karsa. Each folder under `skills/` follows the [Agent Skills specification](https://agentskills.io/specification). The skills are Markdown. Using them requires no toolkit runtime or initialization step.
 
-1. Choose the target project's native skill directory. [Codex](https://developers.openai.com/codex/skills/) reads `.agents/skills/`. [Claude Code](https://code.claude.com/docs/en/skills) reads `.claude/skills/`. For other agents, use their documented discovery location or open an individual file as instructions.
-2. Copy the desired directories as siblings. Any engineering skill can stand alone. For Playground, include the engineering skills linked from its file. Review naming conflicts first. For example, a project `verify` can take precedence over Claude Code's bundled command.
-3. Check your agent's skill list and inspect the source path for the selected name. If necessary, reload discovery or start a fresh session. Ask it to use the chosen skill on a concrete example.
-
-For a new project, run this POSIX shell example from the **Karsa checkout** after setting the absolute target path. It installs all 42 and skips existing names. For a subset, replace `skills/*` with a list such as `skills/verify skills/receipts`.
+Use the optional Python 3.10+ installer from the **Karsa checkout**. No runtime is needed after installation.
 
 ```sh
-target=/absolute/path/to/your/project
-dest="$target/.agents/skills"  # For Claude Code use "$target/.claude/skills"
-(
-  set -eu
-  test -d "$target"
-  mkdir -p "$dest"
-  for source in skills/*; do
-    name=${source##*/}
-    if test -e "$dest/$name" || test -L "$dest/$name"; then
-      echo "Skipped existing $name"
-      continue
-    fi
-    mkdir "$dest/$name"
-    cp -R "$source/." "$dest/$name/"
-  done
-)
+# Preview a subset and its explicit Playground dependencies.
+python3 checks/install.py --project /absolute/path/to/project --agent codex --dry-run receipts arena
+
+# Install that subset, including verify, prototype and challenge.
+python3 checks/install.py --project /absolute/path/to/project --agent codex receipts arena
+
+# Omit skill names to install all 42; use --agent claude for Claude Code.
+python3 checks/install.py --project /absolute/path/to/project --agent claude
 ```
 
-Keep the [MIT notice](LICENSE) with redistributed copies. For updates, compare your installed folders with the new checkout and merge intentional differences. To uninstall, remove only the folders you installed. The example leaves your project's agent instructions alone.
+The installer preflights every selected skill and its linked Playground dependencies before copying. Identical installed copies are accepted; modified, unrelated or symlinked entries are reported as conflicts and nothing is copied. If upgrading an older manual install, inspect the difference and move or merge the conflicting folders yourself. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
+
+It targets [Codex](https://developers.openai.com/codex/skills/) at `.agents/skills/` or [Claude Code](https://code.claude.com/docs/en/skills) at `.claude/skills/`, configuring Playground as explicitly invoked on those agents without changing portable source. Other agents may use native manual invocation or ordinary text instructions. Direct copies of the portable source do not set agent-specific discovery controls.
+
+Check the agent's skill list and the selected source path; project-level checks cannot detect conflicts with bundled or global skills. Reload discovery if needed. To uninstall, review and remove only the folders you installed. The installer preserves existing project instructions and copies the MIT license into each installed skill.
+
 
 ## Choose a skill
 
@@ -53,7 +46,7 @@ Use the native picker, mention a skill by name or ask in ordinary language. For 
 | Evolve | [document](skills/document/SKILL.md) · [handoff](skills/handoff/SKILL.md) · [recall](skills/recall/SKILL.md) · [evolve](skills/evolve/SKILL.md) |
 | Playground | [bro](skills/bro/SKILL.md) · [arena](skills/arena/SKILL.md) · [roast](skills/roast/SKILL.md) · [skeptic](skills/skeptic/SKILL.md) · [detective](skills/detective/SKILL.md) · [time-machine](skills/time-machine/SKILL.md) · [speedrun](skills/speedrun/SKILL.md) · [boss-fight](skills/boss-fight/SKILL.md) · [rubber-duck](skills/rubber-duck/SKILL.md) · [receipts](skills/receipts/SKILL.md) · [ketchup](skills/ketchup/SKILL.md) · [santai](skills/santai/SKILL.md) |
 
-The [routing exercises](tests/routing.md) give an example request and a close alternative for every skill. Playground changes the tone or focus of an existing skill. Ask for it by name, for example “Use receipts on the claim that exports are twice as fast.”
+The [routing exercises](tests/routing.md) give an example request and a close alternative for every skill. Playground changes the tone or focus of an existing skill. All 12 are deliberately opt-in entry points, not additional automatic workflows. Ask for one by name, for example “Use receipts on the claim that exports are twice as fast.”
 
 ## Follow a skill
 
@@ -69,13 +62,15 @@ Use the final **verification checklist** to audit the work. For each applicable 
 - For a new feature, pass a concrete example from clarification into a [spec](templates/spec.md), implement it and verify the observable result. Request an independent review when a missed failure would be costly.
 - For a migration, add compatibility and recovery rehearsals. A passing unit test alone cannot establish that old clients still work.
 
+For reusable project checks, keep a repository-local verification note based on the [verification template](templates/verification.md).
+
 The [six playbooks](playbooks/README.md) show what to carry between steps and when to stop. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
 
 ## Contribute
 
-Edit the source directories directly. Give a new skill a distinct decision or deliverable, a specific trigger and an example where its closest neighbor would be the wrong choice. Follow the [clarify source](skills/clarify/SKILL.md) for the two-field YAML layout. Use a folded description (`>-` with two-space indentation) so the picker explains when to use the skill, what it does and what it returns.
+Edit the source directories directly. Give a new skill a distinct decision or deliverable, a specific trigger and an example where its closest neighbor would be the wrong choice. Follow the [clarify source](skills/clarify/SKILL.md) for the two-field YAML layout. Use a folded description (`>-` with two-space indentation) so the picker quickly distinguishes the skill's trigger and deliverable from its closest neighbor. Move procedural detail into the body.
 
-1. State the inputs under **Start with**. Write the **Procedure** as consecutive numbered steps, one Markdown source line per item. Put decisions where they change the next step.
+1. State the inputs under **Start with**. Write the **Procedure** as consecutive numbered steps or numbered step headings. Put decisions where they change the next step.
 2. Write **Red flags** as bullets with a bold, recognizable symptom followed by the corrective action. Include a **Worked example** that exposes an easy mistake.
 3. State the deliverable under **Finish with**. End with a **Verification checklist** of unchecked, observable conditions specific to that skill. Give each warning and check its own source line.
 4. Update this catalog, the [evaluation cases](tests/routing.md), affected playbooks and [catalog tests](tests/test_validate.py) together.

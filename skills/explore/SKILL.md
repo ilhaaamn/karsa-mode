@@ -1,9 +1,9 @@
 ---
 name: explore
 description: >-
-  Explain how a repository turns an action into a result. Use to orient in unfamiliar code, locate a public entry point, find callers of a shared contract or establish which implementation a build selects.
-  Follow a distinctive value through configuration, persistence, queues and fallbacks to its final reader. Compare source and history with a focused run.
-  Return a path anchored in files and symbols, limits on what was observed and the narrowest place to test a change. Use debug for the cause of a known failure.
+  Use when learning an unfamiliar repository, tracing where a value comes from, locating entry points or identifying which caller, configuration or implementation is active.
+  Trace source, runtime and relevant history to produce a file-and-symbol map, data flow and the narrowest place to inspect or change.
+  Choose debug for a known incorrect result, recall to reconstruct a previous session, or research for external facts.
 ---
 
 # Follow one action all the way to its reader

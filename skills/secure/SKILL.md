@@ -1,9 +1,9 @@
 ---
 name: secure
 description: >-
-  Assess a scoped change against agreed protections for identities, permissions, secrets and sensitive fields. Use for changes to data access, trust boundaries, handling of input, dependency exposure or private output.
-  Map actors to permitted operations and protected assets. Use authorized local fixtures to compare allowed and denied outcomes, unchanged state and secondary copies. Check dependency warnings against resolved versions and relevant features.
-  Return prioritized defensive findings with evidence, remedies and coverage limits. Keep live services, private records and real credentials out of the assessment.
+  Use when changes touch authentication, authorization, trust boundaries, sensitive fields, untrusted input, credentials or dependency exposure, such as an invoice endpoint leaking another account's data.
+  Map allowed and denied actors, exercise safe fixtures and inspect persisted state and secondary copies; return evidenced defensive findings and limits.
+  Use review for general code quality or verify for a specific functional acceptance claim; never infer security from ordinary happy-path tests.
 ---
 
 # Follow trust across one boundary

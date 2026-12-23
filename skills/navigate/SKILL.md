@@ -1,9 +1,9 @@
 ---
 name: navigate
 description: >-
-  Keep a multi-session initiative aligned when teams, milestones or open decisions depend on one another. Use when priorities drift, plans disagree with shipped behavior or a blocker spans several objectives.
-  Maintain one durable map of outcomes, exit evidence, dependencies and decisions. Reconcile changes since the last checkpoint, preserve earlier rationale and identify which unresolved choice blocks progress.
-  Return the updated map or a portable snapshot with one recommended next decision. Use handoff for a one-time transfer.
+  Use when a complex initiative spans sessions, milestones or teams and progress depends on unresolved objectives, decisions or blockers, such as a platform migration with competing workstreams.
+  Maintain a durable map of desired outcomes, dependencies, decision rationale and exit evidence; recommend the next blocking decision.
+  Use decompose for an accepted spec's task breakdown, handoff for a one-time transfer or recall to recover past state.
 ---
 
 # Find the decision blocking progress

@@ -1,9 +1,7 @@
 ---
 name: rubber-duck
 description: >-
-  Use when the user requests rubber-duck debugging or wants guided questions to work through a problem themselves. Apply clarify to expose the first uncertain assumption in their explanation.
-  Locate the first uncertain transition, invite a prediction for a tiny example and wait for the user's response. Compare the prediction with an observation before asking another question. Offer a hint only when the learner wants one.
-  Help the user articulate the insight and next check. Hold back a direct fix until the user asks for one.
+  Explicit /rubber-duck: guide the user's own reasoning with one prediction question per turn. Withhold the solution until invited.
 ---
 
 # Think out loud together

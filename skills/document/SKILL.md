@@ -1,9 +1,9 @@
 ---
 name: document
 description: >-
-  Write or update durable technical documentation for developers, operators or API consumers. Use when an interface changes, a procedure needs a runbook, terminology drifts or a design decision needs an accurate record.
-  Identify the reader's starting state and source of truth. Choose an API reference, glossary, runbook or decision record, test the examples from the stated prerequisites, and mark version differences, recovery actions and any procedure that could not be rehearsed.
-  Deliver a maintainable reference with applicability and verification limits. Use handoff for an in-progress session summary.
+  Use to create or update durable references for developers, operators or API consumers: API examples, runbooks, glossaries, architecture decisions or procedures changed by a release.
+  Match the audience, source and version; verify examples where possible, note prerequisites, recovery steps and unrehearsed portions.
+  Use model-domain to settle disputed terminology first, handoff for unfinished session state or recall to recover past decisions.
 ---
 
 # Write a reference someone else can use without you

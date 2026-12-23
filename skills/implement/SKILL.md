@@ -1,9 +1,9 @@
 ---
 name: implement
 description: >-
-  Deliver a feature or behavior change end to end from a clear request, accepted example or agreed specification. Use for a working result spanning callers, validation, state, tests, configuration or documentation.
-  Follow a representative request through the actual application, implement one observable case at a time and check new behavior, rejection and compatibility through the public entry point. Update authoritative sources and their derived artifacts together.
-  Return integrated changes with evidence tied to each outcome. Investigate unexplained failures before choosing a fix.
+  Use when a user requests an agreed feature or behavior change, such as adding an export filter, wiring an endpoint to its client or enforcing a validated input rule.
+  Follow the real entry point, deliver small integrated increments and check acceptance, rejection and compatibility through the consumer.
+  Use test-drive for explicit test-first red-green-refactor, debug for an unexplained defect, and refactor for behavior-preserving structural changes.
 ---
 
 # Deliver one working slice at a time

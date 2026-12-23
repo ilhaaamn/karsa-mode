@@ -1,9 +1,9 @@
 ---
 name: debug
 description: >-
-  Diagnose a specific failure such as a regression after a merge, a flaky test, an unexpected response or an intermittent lost update. Compare failing and healthy runs, isolate the first incorrect state and test competing explanations.
-  For diagnosis alone, report the causal evidence or the next observation that would separate the remaining hypotheses. When asked to fix the defect, preserve a failing regression case and replay the affected path after the repair.
-  Use triage first when active harm needs coordination.
+  Use when a specific behavior is wrong, such as a regression after an upgrade, flaky test, unexpected response, missing state or intermittent duplicate write.
+  Reproduce a failing and healthy path, test competing hypotheses and isolate the first incorrect state; report the supported cause or next experiment, and replay a regression after an authorized fix.
+  Use explore for orientation without a known defect, triage for active incidents, or verify to establish whether an expected outcome holds.
 ---
 
 # Find the first wrong state
