@@ -5,9 +5,9 @@ import re
 import sys
 
 if __package__:
-    from .validate import LINK, ROOT, WORKFLOWS, without_code
+    from .validate import LINK, ROOT, ROUTES, WORKFLOWS, playbook_path, without_code, workflow_paths
 else:
-    from validate import LINK, ROOT, WORKFLOWS, without_code
+    from validate import LINK, ROOT, ROUTES, WORKFLOWS, playbook_path, without_code, workflow_paths
 
 AGENT_DIR = {"codex": ".agents", "claude": ".claude"}
 PLAYGROUND = frozenset(
@@ -48,6 +48,9 @@ def selection(root, requested):
         chosen.add(name)
         files = files_for(root / "skills" / name)
         source = files[Path("SKILL.md")].decode("utf-8")
+        if name == "orc":
+            for steps in workflow_paths(root).values():
+                todo.extend(steps[1:])
         if name in MANUAL:
             for _, link in LINK.findall(without_code(source)):
                 if match := re.fullmatch(r"\.\./([a-z0-9-]+)/SKILL\.md", link):
@@ -86,6 +89,7 @@ SHARED = {
     Path("adapters/README.md"): {"verify", "pipeline"},
     Path("templates/pr.md"): {"review", "git-workflow"},
     Path("playbooks/README.md"): {"orc"},
+    **{playbook_path(title): {"orc"} for title in ROUTES},
 }
 
 

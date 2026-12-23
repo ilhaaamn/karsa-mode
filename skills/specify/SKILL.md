@@ -3,7 +3,7 @@ name: specify
 description: >-
   Use after requirements are agreed and implementers need a bounded contract: new features, API changes, rejection rules, acceptance examples or explicit exclusions.
   Turn decisions into stable acceptance criteria with actor, initial state, action, observable outcome, prohibited effects and verification method.
-  Use clarify to resolve open product questions; use decompose after the specification is accepted to determine delivery order.
+  Present the written specification and wait for explicit operator approval before downstream work.
 ---
 
 # Write requirements that settle a disputed result
@@ -16,15 +16,29 @@ A spec has done its job when two people can look at the same example, predict th
 - “Formalize the behavior of the replacement endpoint.” Preserve old callers' obligations and show where the new contract differs.
 - “Can engineering build from these notes?” Separate settled requirements from examples that still depend on a policy choice.
 
+## Mandatory operator checkpoint
+
+**Stop for specification approval.** Draft from confirmed requirements. If clarification is pending, wait for its outcome. Keep recommendations separate from operator decisions. Present the written behavior, scope, exclusions, acceptance criteria, edge cases and verification plan. Ask “Do you approve this specification as written, or what should change?” Wait for approval of this version before handoff, test writing or implementation. If the operator requests changes, revise and ask again. An unattended draft remains pending.
+
+This checkpoint applies whenever the skill runs, alone or inside another workflow. When both skills run, require **separate operator replies** for intent confirmation and specification approval. After intent confirmation, present the specification and request approval in a later turn. One reply cannot approve both.
+
+Require an unambiguous affirmative response to the checkpoint question. For example, “proceed” directly answering “Do you approve this specification?” counts. Silence, a general instruction to proceed, a prior request to implement or “use your judgment” cannot satisfy a checkpoint. Only the operator's **explicit waiver** naming the checkpoint and scope can bypass it. Record the decision or waiver with the scope it covers. A waiver supplies no missing requirements or additional authority.
+
+Material changes invalidate affected confirmations, approvals and waivers. Reopen changed intent first, then obtain fresh approval for any revised specification. Preserve unaffected decisions.
+
 ## When to skip
 
-Use `clarify` when the intended beneficiary or outcome is still disputed. Use `model-domain` when two teams mean different things by the same term. For an accepted spec that already distinguishes success from failure, move to `decompose` if the user wants a plan. A typo correction with an unambiguous expected string rarely needs a separate artifact.
+Use `clarify` when the intended beneficiary or outcome is still disputed. Use `model-domain` when two teams mean different things by the same term. When selecting a skill for an already approved spec, use `decompose` if the user wants a plan. Whenever `specify` runs, apply its checkpoint. A typo correction with an unambiguous expected string rarely needs a separate artifact.
 
 **Start with** accepted decisions, real examples, affected actors, supported entry points, existing contracts and explicit exclusions. Use the project's specification format when available. Keep a request for a spec separate from permission to implement or publish it.
 
 ```mermaid
 flowchart TD
     A["Identify sources of requirements"] --> B["State actor and normal case"] --> C["Define failures and boundaries"] --> D["Quantify limits and resolve overlaps"] --> E["Map outcomes to evidence"]
+    E --> F["Present written specification"] --> G{"Operator response?"}
+    G -->|Changes| A
+    G -->|Pending| H["Wait"]
+    G -->|Approved or explicitly waived| I["Record scope and hand off"]
 ```
 
 ## Procedure
@@ -99,6 +113,10 @@ Attach a concrete check to every criterion. Match the method to the claim. A ren
 
 Walk from each agreed decision to its examples and back. Remove cases that assert unrequested behavior. Flag an accepted requirement with no feasible observation as a verification gap, and name what would make it observable. A proposed check remains unexecuted until somebody runs it.
 
+### 8. Obtain approval for this version
+
+Resolve open behavior with the operator or explicitly exclude it from the scope offered for approval. Present the specification and request approval in its own interaction. Record which version and criteria the response covers. A clarification answer cannot authorize this handoff.
+
 ## Common rationalizations
 
 | Temptation | Correction |
@@ -140,16 +158,19 @@ A theater wants online ticket exchanges. The approved brief allows a purchaser t
 
 > Open Q1 for ticketing operations. Decide the outcome if the replacement seat disappears during confirmation. Keep that race outside the ready cases. AC1 assumes availability through confirmation.
 
+Ask “Do you approve AC1 through AC5 with the seat race excluded pending Q1?” Wait for the operator. If they require the race to be covered, resolve Q1 and resubmit the revised criteria before handoff.
+
 ## Stop and hand off
 
 **Finish with** scope, acceptance cases, compatibility constraints, checks and open decisions. State which behavior an implementer can build without inventing policy. Identify the narrow missing decision where two testers could still disagree.
 
-Pass stable IDs and their evidence obligations to `decompose` or `implement` when that work is requested. Route a disputed business definition to `model-domain` with the example that exposed it. Stop at the specification for a writing-only request.
+After approval or a scoped waiver, pass stable IDs and their evidence obligations to `decompose` or `implement` when that work is requested. Route a disputed business definition to `model-domain` with the example that exposed it. Stop at the specification for a writing-only request.
 
 If the project has no established format, use the [specification template](references/spec.md).
 
 ## Verification checklist
 
+- [ ] The operator approved this specification separately from clarification or explicitly waived this checkpoint for this scope.
 - [ ] Accepted requirements are distinguishable from proposals and current observations.
 - [ ] Actors, entry points, exclusions and compatibility obligations are explicit.
 - [ ] Every criterion has a stable ID, concrete case and suitable observation.

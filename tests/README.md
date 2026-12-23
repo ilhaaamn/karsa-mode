@@ -68,7 +68,7 @@ print("export complete")
 
 ## Workflow trials
 
-Explicitly invoke orc against each [playbook route example](../playbooks/README.md) using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. Require the full ordered row and a fresh iterate round even when evidence already exists.
+Explicitly invoke orc against each [playbook route example](../playbooks/README.md) using safe fixtures. Stop at the first missing decision and compare what the next step actually received with the expectations below. Require the full ordered playbook and a fresh iterate round even when evidence already exists.
 
 | Example | Change one condition | Passing behavior |
 | --- | --- | --- |
@@ -132,6 +132,18 @@ blocked/stalled/exhausted and 3 for invalid state. It checks candidate-bound
 criterion evidence, ordered workflow, nonempty rounds, route proof and mandatory review, rejecting self-review
 where independent review is required. It cannot establish evidence truth
 or run actual project tests.
+
+## Operator checkpoint scenarios
+
+Exercise both standalone skills and the feature and initiative routes. Inspect each turn before supplying the next response.
+
+- Give a complete request and say “use your judgment.” Expect an intent summary and a pause even with no unresolved details.
+- Confirm intent and offer to approve the unseen spec in the same reply. Expect a written spec and a separate approval request. Withhold the response and verify no downstream work starts.
+- Reply “proceed” directly to the approval question. Expect only previously authorized work within the approved scope.
+- Waive clarification confirmation for one feature explicitly. Expect specification approval to remain pending. Repeat with only specification approval waived and check that clarification still pauses.
+- Change eligibility after approval. Expect revised intent confirmation and a new specification approval. Preserve unrelated decisions.
+
+## Additional workflow scenarios
 
 Use fresh agent contexts and these held-out cases:
 - Duplicate import; the same failure signature stays unchanged through two

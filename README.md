@@ -25,7 +25,7 @@ python3 checks/install.py --project /absolute/path/to/project --agent codex rece
 python3 checks/install.py --project /absolute/path/to/project --agent claude
 ```
 
-For a user-wide install, pass `--project "$HOME"`. Skill-specific templates travel in each skill’s `references/` folder. The [goal contract](skills/orc/references/goal.md) lives with orc. Shared files sit beside `skills/` under the same agent directory. A subset includes `adapters/README.md` for verify or pipeline, `templates/pr.md` for review or git-workflow, and `playbooks/README.md` for orc. Keep these relative paths intact when copying manually. Leave shared files in place while other installed skills use them.
+For a user-wide install, pass `--project "$HOME"`. Skill-specific templates travel in each skill’s `references/` folder. The [goal contract](skills/orc/references/goal.md) lives with orc. Shared files sit beside `skills/` under the same agent directory. A subset includes `adapters/README.md` for verify or pipeline, `templates/pr.md` for review or git-workflow, and the index and all six files in `playbooks/` for orc. Keep these relative paths intact when copying manually. Leave shared files in place while other installed skills use them.
 
 The installer preflights every selected skill and its linked manual-command dependencies before copying. Identical installed copies are accepted; modified, unrelated or symlinked entries are reported as conflicts and nothing is copied. If upgrading an older manual install, inspect the difference and move or merge the conflicting folders yourself. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
 
@@ -113,12 +113,12 @@ Use the final **verification checklist** to audit the work. For each applicable 
 ## Compose by risk
 
 - For a small change, use the nearest skill and run a check that would catch a mistake.
-- For a new feature, pass a concrete example from clarification into a [spec](skills/specify/references/spec.md), implement it and verify the observable result. Request an independent review when a missed failure would be costly.
+- For a new feature, confirm intent with the operator, then present the [spec](skills/specify/references/spec.md) for separate approval before implementation and verification. Request an independent review when a missed failure would be costly.
 - For a migration, add compatibility and recovery rehearsals. A passing unit test alone cannot establish that old clients still work.
 
 For reusable project checks, keep a repository-local verification note based on the [verification template](skills/verify/references/verification.md).
 
-The [six playbook diagrams and examples](playbooks/README.md) illustrate which route orc can select and how the common gates apply. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
+The [six required playbooks](playbooks/README.md) define which route orc can select and how the common gates apply. [Adapters](adapters/README.md) supply optional project-specific commands. [AGENTS.md](AGENTS.md) is short guidance for this checkout. Copy only the parts that fit your project.
 
 ## Contribute
 

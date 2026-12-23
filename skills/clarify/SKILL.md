@@ -3,7 +3,7 @@ name: clarify
 description: >-
   Use when intent is ambiguous, examples conflict, product behavior is unsettled or a consequential default is missing, such as who may share a record or what should happen on expiry.
   Inspect existing decisions first, ask one meaningful question at a time, and record the answer, exclusions and unresolved choices.
-  Use specify after decisions are agreed; skip clarification for settled edits or questions about current behavior.
+  Whenever invoked, present the intended outcome and wait for explicit operator confirmation before handoff.
 ---
 
 # Clarify the decision that changes the work
@@ -20,9 +20,19 @@ Your job is to discover which outcome matters and which effects would be unaccep
 - A default would commit the user to a financial, privacy, access or compatibility decision they have not made.
 - The user wants an interview to discover scope. In that case, the conversation itself is part of the deliverable.
 
+## Mandatory operator checkpoint
+
+**Stop for intent confirmation.** Present the intended outcome, scope, constraints, exclusions and a boundary example. Ask “Does this capture your intent, or what should change?” Wait for the operator to confirm the summary before advancing. Even a complete request needs this step. An answer about one detail settles only that detail. Resolve corrections and present the revised summary again. Never infer intent from current behavior, defaults or the absence of objections.
+
+This checkpoint applies whenever the skill runs, alone or inside another workflow. When both skills run, require **separate operator replies** for intent confirmation and specification approval. After intent confirmation, present the specification and request approval in a later turn. One reply cannot approve both.
+
+Require an unambiguous affirmative response to the checkpoint question. For example, “proceed” directly answering “Do you approve this specification?” counts. Silence, a general instruction to proceed, a prior request to implement or “use your judgment” cannot satisfy a checkpoint. Only the operator's **explicit waiver** naming the checkpoint and scope can bypass it. Record the decision or waiver with the scope it covers. A waiver supplies no missing requirements or additional authority.
+
+Material changes invalidate affected confirmations, approvals and waivers. Reopen changed intent first, then obtain fresh approval for any revised specification. Preserve unaffected decisions.
+
 ## When to skip
 
-If the operation and desired result are already determinate, act on them. “Change the label from Owner to Maintainer on the team page” needs a search and a check. It rarely needs an interview.
+When choosing a skill, a determinate edit may need no clarification. Once invoked, the checkpoint applies even to a simple edit. “Change the label from Owner to Maintainer on the team page” needs a search and a check. It rarely needs an interview.
 
 Use `explore` when the uncertainty is how the system behaves today. Use `research` for a missing technical fact. If behavior is agreed and the question is whether a proposed design can deliver it, use `challenge`. Turn settled outcomes into acceptance criteria with `specify` when the user needs a specification.
 
@@ -30,13 +40,17 @@ Use `explore` when the uncertainty is how the system behaves today. Use `researc
 
 ## Working without a live answer
 
-In an unattended run, do the inspection and prepare the exact decision that needs a response. Continue work that is safe under all plausible answers. An unresolved choice about data destruction, billing or access blocks the dependent action. Record what remains possible and where clarification would unlock it.
+In an unattended run, do the inspection and prepare the exact decision that needs a response. Leave the checkpoint pending and stop before dependent work. An unresolved choice about data destruction, billing or access blocks the dependent action. Record what remains possible and where clarification would unlock it.
 
 If the user explicitly delegates ordinary design judgment, exercise it within their authority and constraints. Name the assumption, why you chose it and how to change it. Delegation about presentation does not settle a separate policy decision.
 
 ```mermaid
 flowchart TD
-    A["Gather settled facts"] --> B["Find the consequential disagreement"] --> C["Ask one unresolved question at a time"] --> D["Check consequences and exceptions"] --> E["Record the decision"]
+    A["Gather settled facts"] --> B["Find the consequential disagreement"] --> C["Ask one unresolved question at a time"] --> D["Check consequences and exceptions"] --> E["Present intent and scope"]
+    E --> F{"Operator response?"}
+    F -->|Correction| B
+    F -->|Pending| G["Wait"]
+    F -->|Confirmed or explicitly waived| H["Record scope and hand off"]
 ```
 
 ## Procedure
@@ -55,7 +69,7 @@ Use a small table when several sources disagree. Here is one possible starting p
 | A monthly statement lists named contributors | Some historical records refer to members | Whether names must remain visible |
 | Support calls the billing owner “admin” | There is a local naming convention | Whether all admins may change billing |
 
-Never imply that a source exists if you could not inspect it. If the user supplied enough evidence to answer the question, use it and move on.
+Never imply that a source exists if you could not inspect it. Carry answers already supplied into the summary without repeating the individual questions.
 
 ### 2. Find a case where the answers disagree
 
@@ -79,7 +93,7 @@ Use this order when the next move is unclear.
 | A harmless, reversible choice follows a local convention | State the convention and proceed |
 | Two outcomes would materially change the work | Present one distinguishing example |
 | The decision belongs to a different owner | Identify the owner and what can proceed meanwhile |
-| The user has already resolved the case | Record it without asking for another confirmation |
+| The user has already resolved the case | Reuse the answer in the final summary |
 
 ### 4. Ask one decision-sized question
 
@@ -105,7 +119,7 @@ Construct one example that should be included and one that must be excluded. Cha
 
 For a deadline, “at noon” is often the case that matters. For a sharing feature, compare an invited recipient with someone who obtained a forwarded link. If the answer changes what another person can see, establish the applicable authority before adopting the permissive behavior.
 
-Present the boundary for confirmation only when it changes scope or remains uncertain. Do not reopen answers already given merely to collect a particular word of assent.
+Include the boundary in the final summary. Ask about it separately only if the intended result remains uncertain.
 
 ### 7. Write the smallest decision note someone can act on
 
@@ -122,6 +136,10 @@ Open              Missing decision, its owner and the work it blocks
 ```
 
 Return the note in the conversation unless a persistent artifact is requested or belongs in an agreed project location. A request to clarify scope by itself does not authorize changing an issue, altering production behavior or starting implementation.
+
+### 8. Obtain operator confirmation
+
+Present the note and ask for confirmation on its own. Record the response against this version of the note. If the operator corrects it, revisit the affected examples before asking again.
 
 ## Tempting shortcuts
 
@@ -175,16 +193,21 @@ The user says, “Yes. Compare calendar dates in the account's timezone. The tim
 >
 > Include a paid member exactly at the cutoff. Exclude a paid member one day newer and all pending invitations. Leave access, purchased seat count and renewal settings unchanged. No one is automatically removed.
 
+> Does this capture your intended report and its exclusions?
+
+Wait here. If the operator confirms, carry that scope into the next authorized stage. A reply changing the cutoff to 60 days requires a revised note and confirmation.
+
 If the project records only invitation creation dates, report that gap before promising the never-signed-in case. An invitation date is a poor substitute for an acceptance date when someone can wait weeks before joining.
 
 ## Stop and hand off
 
 **Finish with** a decision note that another person can use to predict the normal case and its nearest exception. Stop asking when the remaining questions would not affect scope, behavior, safety or the user's decision. Where an answer is unavailable, state the precise blocked case and a safe next move.
 
-For an interview-only request, deliver the note and end the interview. For a broader authorized task, carry the resolved example and exclusions into `specify` or `implement`. Carry a disputed definition into `model-domain`. If a proposed approach is still unproven, give `prototype` the specific uncertainty and the observation that would settle it. Follow the corrected outcome even if the original request named a different artifact.
+After confirmation or a scoped waiver, end an interview-only request with the note. Once the checkpoint is satisfied, carry the resolved example and exclusions into `specify` or `implement`. Carry a disputed definition into `model-domain`. If a proposed approach is still unproven, give `prototype` the specific uncertainty and the observation that would settle it. Follow the corrected outcome even if the original request named a different artifact.
 
 ## Verification checklist
 
+- [ ] The operator confirmed the current intent summary or explicitly waived this checkpoint for this scope.
 - [ ] The relevant project evidence was inspected, or unavailable sources were identified.
 - [ ] The intended actor, current problem and expected change are concrete.
 - [ ] Each question separated outcomes that matter to the work.

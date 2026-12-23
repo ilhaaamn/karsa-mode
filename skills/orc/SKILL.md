@@ -12,7 +12,7 @@ description: >-
 ```mermaid
 flowchart TD
     A["Freeze contract for each objective"] --> B["Capture baseline and control"]
-    B --> C["Run every stage in the matching row"]
+    B --> C["Run every stage in the selected playbook"]
     C --> D["Verify candidate and route evidence"]
     D --> E["Iterate even on green and record a round"]
     E --> F{"Criteria and route verified?"}
@@ -28,26 +28,28 @@ flowchart TD
 
 ## Mandatory workflow for every explicit invocation
 
-Run **contract → baseline → every stage in the matching row, in order → verify → iterate → review → goal gate**. Read and apply each named skill. Before acting, show the stages and the actual outcome each must establish for this request. Revalidate prior evidence and record its relevance at that stage. Never omit a stage for simplicity, prior success or a green first pass.
+Run **contract → baseline → every stage in the selected playbook, in order → verify → iterate → review → goal gate**. Read and apply each named skill. Before acting, show the stages and the actual outcome each must establish for this request. Revalidate prior evidence and record its relevance at that stage. Never omit a stage for simplicity, prior success or a green first pass.
 
-Bind each distinct objective to its requested outcome. Active harm requires production incident first. A compatibility or data transition requires critical migration. A multi-milestone objective requires complex initiative with separate contracts for its deliverables. Otherwise use bug fix for incorrect behavior, new feature for new behavior and continuous improvement for recurring process failures. Honor an explicit route and retain all applicable safety requirements. For mixed requests, track each deliverable separately under the shared budget. Never substitute an easier row or report overall success while any deliverable is open.
+## Route index
 
-| Route | Select when | Required stages in order | Route-specific gate |
-| --- | --- | --- | --- |
-| Bug fix | A concrete incorrect behavior exists | [explore](../explore/SKILL.md), [debug](../debug/SKILL.md), [implement](../implement/SKILL.md) | Establish a failing reproduction or explicit evidence gap; protect the healthy control and replay real effects. |
-| New feature | A requested new behavior must be delivered | [clarify](../clarify/SKILL.md), [specify](../specify/SKILL.md), [test-drive](../test-drive/SKILL.md), [implement](../implement/SKILL.md) | Settle consequential behavior before coding; prove acceptance, denial, boundary and compatibility through real consumers. |
-| Complex initiative | Objective spans milestones, dependencies or teams | [navigate](../navigate/SKILL.md), [clarify](../clarify/SKILL.md), [architect](../architect/SKILL.md), [specify](../specify/SKILL.md), [decompose](../decompose/SKILL.md), [parallelize](../parallelize/SKILL.md) for the isolation decision, [implement](../implement/SKILL.md) | Execute serially without delegation authority. Freeze shared contracts before dependent edits; integrate actual producers and consumers before advancing milestones. |
-| Production incident | Active operational harm needs containment and recovery | [triage](../triage/SKILL.md), [explore](../explore/SKILL.md), [debug](../debug/SKILL.md), [observe](../observe/SKILL.md) | Establish severity and permitted mitigation first. Never delay necessary authorized containment for a review; confirm actual recovered outcomes, not just fewer errors. |
-| Critical migration | Existing data or clients must survive a transition | [architect](../architect/SKILL.md), [migrate](../migrate/SKILL.md), [release](../release/SKILL.md) | Assess release readiness only until separately authorized after review. Resolve mixed-client rules; prove identity-level reconciliation, interruption and recovery of accepted writes. Independent review and separate cutover authority required. |
-| Continuous improvement | Repeated workflow failure suggests a system change | [evolve](../evolve/SKILL.md), [enforce](../enforce/SKILL.md) | Compare failure and healthy neighbor, define a measurable approved intervention, evaluate held-out cases; do not infer model improvement from static validation. |
+Choose by the requested outcome. If several triggers apply, handle active harm first, preserve migration safeguards for transitions and give each initiative deliverable its own contract. Honor an explicit route while retaining applicable safety requirements.
 
-Add skills when relevant, such as [secure](../secure/SKILL.md) for a sensitive boundary or [benchmark](../benchmark/SKILL.md) for a comparative performance goal. Use the [route diagram and examples](references/routes.md) to check each sequence and its required evidence.
+- [Production incident](../../playbooks/production-incident.md) — A live service is harming users or data now and needs containment or recovery.
+- [Critical migration](../../playbooks/critical-migration.md) — Existing data or clients must survive a transition between schemas, versions or systems.
+- [Complex initiative](../../playbooks/complex-initiative.md) — Delivery requires coordinated milestones, dependent workstreams or multiple teams.
+- [Bug fix](../../playbooks/bug-fix.md) — Existing behavior violates an established expectation, including a regression.
+- [New feature](../../playbooks/new-feature.md) — The user wants a new capability or a deliberate change to expected behavior.
+- [Continuous improvement](../../playbooks/continuous-improvement.md) — A recurring process failure calls for a change to how work is done or checked.
+
+Open only the matching playbook for each objective. Check its stage order and route gate up front, then consult each section as needed. Skip unrelated routes and optional examples. If the selected file is unavailable or conflicts with the executable gate, report the blocker. Track mixed deliverables separately under the shared budget and keep the overall request open until all pass.
+
+Add skills when relevant, such as [secure](../secure/SKILL.md) for a sensitive boundary or [benchmark](../benchmark/SKILL.md) for a comparative performance goal.
 
 ## Procedure
 
 ### 1. Contract and bind the request (mandatory)
 
-Record the selected route and why it fits. Use the [goal contract](references/goal.md): baseline, acceptance criteria with IDs, prohibited changes, existing verification commands, permission boundaries, and a finite budget. Default to at most five iteration rounds including the first recheck; stop after two successive rounds with no meaningful progress, respecting stricter limits. Reuse prior settled decisions. Apply clarify or specify when missing behavior changes the outcome; do not repeatedly interrogate the user about settled work. A goal that cannot be objectively checked must stop at a plan or unresolved decision.
+Record the selected route and why it fits. Use the [goal contract](references/goal.md): baseline, acceptance criteria with IDs, prohibited changes, existing verification commands, permission boundaries, and a finite budget. Default to at most five iteration rounds including the first recheck; stop after two successive rounds with no meaningful progress, respecting stricter limits. Reuse prior settled decisions. When clarify or specify runs, pause at its operator checkpoint. Record intent confirmation and specification approval in separate interactions, or record the operator’s explicit waiver for each affected checkpoint. Do not count a pending checkpoint as a completed stage. A goal that cannot be objectively checked must stop at a plan or unresolved decision.
 
 For substantial or shared-contract changes, migrations, security, data integrity, or high-impact incidents, mandate independent review. For a small low-risk fix, a scoped self-review is acceptable but must be labeled as such. Review is never optional for completed execution.
 
@@ -55,7 +57,7 @@ Use the host's native goal mechanism when available and authorized (see [native 
 
 ### 2. Baseline and act (mandatory)
 
-Use [verify](../verify/SKILL.md) to identify the actual existing observer, baseline and healthy or negative control before changing the behavior. Run the full row. For an already satisfied goal, validate the existing implementation without gratuitous edits. For plan-only work, evaluate each stage against the plan and report only plan completion. Stop blocked if required evidence exceeds authority. Keep reversible, narrowly scoped corrections. Do not expand permission or weaken any agreed requirement.
+Use [verify](../verify/SKILL.md) to identify the actual existing observer, baseline and healthy or negative control before changing the behavior. Execute every prescribed stage. For an already satisfied goal, validate the existing implementation without gratuitous edits. For plan-only work, evaluate each stage against the plan and report only plan completion. Stop blocked if required evidence exceeds authority. Keep reversible, narrowly scoped corrections. Do not expand permission or weaken any agreed requirement.
 
 ### 3. Verify and iterate (mandatory)
 
@@ -86,17 +88,15 @@ This executable gate checks recorded evidence, the route gate, review mode, stal
 
 ## Worked example
 
-The user says "Use orc to fix duplicate receipt imports." Choose Bug fix because the behavior is already wrong. Freeze retry and distinct-ID criteria. Use explore and debug to reproduce the failing write and its healthy control, implement a narrow repair, then apply verify against the actual consumer. Run iterate with a fresh replay of concurrent retries and a distinct ID. Review concurrency and durable effects; require independent review if the data-integrity risk warrants it. Hand a blocking finding to iterate without resetting the budget. Record goal-state evidence and stop after success, two unchanged rounds, five rounds or a specific blocker. A new feature would select a different route but still pass the same contract, verify, review and stop gates.
+For duplicate imports, select Bug fix because a retry violates the existing one-write guarantee. Record one write per retry and acceptance of distinct IDs as separate criteria. If review exposes concurrent duplicates, reopen the affected evidence and return to iterate with the remaining budget.
 
 ## Completion
 
 **Finish with** the selected route, goal, stage evidence, criterion and route-gate verdicts, iteration observations and attempts used, review mode and result, actual checks, remaining risk and precise stop reason. A plan or partial result may finish as such; never describe an unexecuted or failed gate as completed.
 
-See the [playbooks](../../playbooks/README.md) for examples of the six routes.
-
 ## Verification checklist
 
-- [ ] Applicable route and frozen goal contract are explicit.
+- [ ] The frozen contract identifies the route, its trigger and required evidence.
 - [ ] Route exit condition and each acceptance criterion have real final evidence.
 - [ ] Verification and at least one iterate round used a real observer, and retries share one bounded budget.
 - [ ] Review passed and independence is established where required.

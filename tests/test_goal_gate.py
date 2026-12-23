@@ -47,7 +47,7 @@ class GoalGateTests(unittest.TestCase):
         self.verify_all()
         self.verify_route()
         self.pass_review()
-        paths = workflow_paths((ROOT / "playbooks/README.md").read_text())
+        paths = workflow_paths(ROOT)
         for title, steps in paths.items():
             with self.subTest(title=title):
                 self.state["route"] = title.lower().replace(" ", "-")

@@ -152,18 +152,24 @@ class CatalogTests(unittest.TestCase):
         }
         self.assertEqual(groups, GROUPS)
 
+    def test_orc_route_index(self):
+        skill = (ROOT / "skills/orc/SKILL.md").read_text()
+        index = skill.partition("## Route index\n")[2].split("\n## ", 1)[0]
+        for title in WORKFLOWS:
+            filename = title.lower().replace(" ", "-") + ".md"
+            self.assertIn((title, "../../playbooks/" + filename), LINK.findall(index))
+
     def test_example_sequences(self):
-        source = (ROOT / "playbooks/README.md").read_text(encoding="utf-8")
-        actual = workflow_paths(source)
+        actual = workflow_paths(ROOT)
         self.assertEqual(actual, {k: v.split() for k, v in WORKFLOWS.items()})
 
     def test_workflow_diagrams(self):
         for skill in (ROOT / "skills").glob("*/SKILL.md"):
             with self.subTest(skill=skill.parent.name):
                 self.assertRegex(skill.read_text(), r"```mermaid\nflowchart TD\n[^`]+-->[^`]+\n```")
-        source = (ROOT / "playbooks/README.md").read_text()
-        for section in source.split("\n## ")[1:]:
-            title, _, body = section.partition("\n")
+        for title in WORKFLOWS:
+            filename = title.lower().replace(" ", "-") + ".md"
+            body = (ROOT / "playbooks" / filename).read_text()
             with self.subTest(route=title):
                 chart = body.split("```mermaid\n", 1)[1].split("```", 1)[0]
                 labels = re.findall(r'\["([^"]+)"\]', chart)
@@ -219,7 +225,7 @@ class BrokenCopyTests(unittest.TestCase):
         self.assertIn("verify — Verification checklist", errors[0])
 
     def test_broken_template_reference(self):
-        self.change("playbooks/README.md", "../skills/specify/references/spec.md", "../templates/gone.md")
+        self.change("playbooks/new-feature.md", "../skills/specify/references/spec.md", "../templates/gone.md")
         self.assert_problem("broken local link")
 
     def test_skill_links_allow_prose_but_reject_another_skill_name(self):
@@ -260,11 +266,15 @@ class BrokenCopyTests(unittest.TestCase):
                     "[orc](../orc/SKILL.md)\n\n**Start with**")
         self.assert_problem("iterate must compose its mandatory gates")
 
+    def test_missing_playbook(self):
+        (self.root / "playbooks/new-feature.md").unlink()
+        self.assert_problem("Unsafe or missing playbook")
+
     def test_route_requires_review_and_verify(self):
-        self.change("playbooks/README.md", " → [review](../skills/review/SKILL.md)", "")
+        self.change("playbooks/bug-fix.md", " → [review](../skills/review/SKILL.md)", "")
         self.assert_problem("must enter orc and include mandatory verify and review gates")
 
     def test_unknown_workflow_step(self):
-        self.change("playbooks/README.md", "[explore](../skills/explore/",
+        self.change("playbooks/bug-fix.md", "[explore](../skills/explore/",
                     "[unknown](../skills/unknown/")
         self.assert_problem("references an unknown skill")

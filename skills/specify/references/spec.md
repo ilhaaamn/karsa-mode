@@ -13,3 +13,7 @@
 **Constraints** — Units, thresholds, permissions, compatibility and source of each requirement.
 
 **Open decisions** — Owner, options, blocked criteria and evidence needed.
+
+**Recommendations** — Proposals awaiting an operator decision. Exclude them from accepted criteria.
+
+**Operator approval** — Identify the exact revision and scope. Leave pending until the operator approves this version separately from clarification or explicitly waives this checkpoint.

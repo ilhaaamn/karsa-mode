@@ -35,7 +35,7 @@ state and exit conditions, not the truth of claims or whether tests actually ran
 ## Stage records
 
 Append to `workflow` in order. Use `contract`, `baseline`, each skill name from
-the bound row, then `verify` and `iterate`. Review has its own required record.
+the selected playbook, then `verify` and `iterate`. Review has its own required record.
 For example, `{"stage":"debug","revision":"candidate-id","evidence":"Retry after a lost reply wrote two rows. A distinct ID wrote one."}`.
 Use the candidate being assessed as revision. Preserve the original baseline
 in the evidence. Revalidate retained observations before associating them

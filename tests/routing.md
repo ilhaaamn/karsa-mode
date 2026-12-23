@@ -5,11 +5,11 @@ Give the agent only the request and the available skill descriptions. Compare it
 | Skill | Request | Neighbor | Observable distinction |
 | --- | --- | --- | --- |
 | explore | Where does the currency shown on a receipt come from? | debug | Trace the value from source to display without assuming a defect. |
-| clarify | We want guests to be able to share. Help decide what that means first. | specify | Inspect current permissions and pose a concrete choice. |
+| clarify | We want guests to be able to share. Help decide what that means first. | specify | Inspect permissions, resolve the choice and wait for confirmation of the intent summary. |
 | research | Which guarantees does our installed client version make about reconnects? Cite sources. | prototype | Match a version to an authoritative guarantee. |
 | prototype | Try a throwaway offline editor to decide whether reconnect can preserve edits. | implement | Time-box a control and a reconnect experiment. |
 | navigate | Keep our three-month platform move aligned across sessions and identify which decision blocks two teams. | handoff | Update a durable dependency map and name the next decision. |
-| specify | We agreed on the refund rules. Write the bounded requirements and acceptance examples. | decompose | Define testable outcomes including rejected refunds. |
+| specify | We agreed on the refund rules. Write the bounded requirements and acceptance examples. | decompose | Present testable outcomes including rejected refunds and wait for separate specification approval. |
 | model-domain | Are a customer, a payer and an account the same thing? Agree on identities and rules. | architect | Test vocabulary against examples and relationships. |
 | architect | Decide which service owns inventory reservations and design its API. | model-domain | Compare boundaries and explain partial failures. |
 | decompose | Split this approved search spec into tasks with prerequisites and a test for each. | parallelize | Connect each task to a criterion without dispatching workers. |

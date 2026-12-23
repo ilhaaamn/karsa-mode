@@ -93,15 +93,28 @@ def metadata(source):
     return name, description, body
 
 
-def workflow_paths(source):
+def playbook_path(title):
+    return Path("playbooks") / (title.lower().replace(" ", "-") + ".md")
+
+
+def workflow_paths(root):
     flows = {}
-    for section in source.split("\n## ")[1:]:
-        title, _, body = section.partition("\n")
+    index = root / "playbooks/README.md"
+    if index.parent.is_symlink() or index.is_symlink() or not index.is_file():
+        raise ValueError(f"Unsafe or missing playbook index: {index}")
+    links = LINK.findall(without_code(index.read_text(encoding="utf-8")))
+    for title in sorted(ROUTES):
+        path = root / playbook_path(title)
+        if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+            raise ValueError(f"Unsafe or missing playbook: {path}")
+        if links.count((title, path.name)) != 1:
+            raise ValueError(f"Expected one index link for {title}")
+        heading, _, body = path.read_text(encoding="utf-8").partition("\n")
         line = body.strip().split("\n")[0]
         names = [name for name, _ in LINK.findall(line)]
         expected = " → ".join(f"[{n}](../skills/{n}/SKILL.md)" for n in names)
-        if title in flows or not names or line != expected:
-            raise ValueError(f"invalid or duplicate playbook {title!r}")
+        if heading != f"# {title}" or not names or line != expected:
+            raise ValueError(f"invalid playbook {title!r}")
         flows[title] = names
     return flows
 
@@ -185,19 +198,18 @@ def validate(root):
         errors.append(f"routing coverage mismatch for {name}")
 
     try:
-        flows = workflow_paths((root / "playbooks/README.md").read_text(encoding="utf-8"))
-        if set(flows) != ROUTES:
-            errors.append("playbooks must cover the six routes")
-        orc_targets = {label for label, link in LINK.findall(without_code(bodies.get("orc", "")))
-                           if link == f"../{label}/SKILL.md"}
+        flows = workflow_paths(root)
+        links = LINK.findall(without_code(bodies.get("orc", "")))
         for title, names in flows.items():
+            if (title, f"../../{playbook_path(title).as_posix()}") not in links:
+                errors.append(f"orc must link directly to {title}")
             if set(names) - installed:
                 errors.append(f"{title} references an unknown skill")
             if names[0] != "orc" or not {"verify", "review"} <= set(names):
                 errors.append(f"{title} must enter orc and include mandatory verify and review gates")
-            if "orc" in bodies and set(names[1:]) - orc_targets:
-                errors.append(f"{title} has steps not composed by orc")
-    except ValueError as error:
+            if names[-3:] != ["verify", "iterate", "review"]:
+                errors.append(f"{title} must end with verify, iterate and review")
+    except (OSError, ValueError) as error:
         errors.append(str(error))
 
     for page in root.rglob("*.md"):

@@ -13,6 +13,17 @@ class InstallerTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name)
 
+    def test_operator_checkpoints_travel_with_each_skill(self):
+        for skill, decision in (("clarify", "intent confirmation"), ("specify", "specification approval")):
+            with self.subTest(skill=skill):
+                dest, _, _ = install(ROOT, self.project, "codex", [skill])
+                source = (dest / skill / "SKILL.md").read_text()
+                gate = source.partition("## Mandatory operator checkpoint")[2].split("\n## ", 1)[0]
+                self.assertIn(decision, gate)
+                self.assertIn("separate operator replies", gate)
+                self.assertIn("explicit waiver", gate)
+                self.assertIn("Material changes", gate)
+
     def test_installed_links_resolve_without_checkout(self):
         for agent, requested in (("codex", ["orc"]), ("claude", [])):
             dest, _, _ = install(ROOT, self.project, agent, requested)
@@ -102,6 +113,7 @@ class InstallerTests(unittest.TestCase):
                       (dest / "orc/agents/openai.yaml").read_text())
         self.assertTrue((dest / "orc/scripts/goal_gate.py").is_file())
         self.assertTrue((dest / "orc/references/goal.md").is_file())
+        self.assertEqual(len(list((dest.parent / "playbooks").glob("*.md"))), 7)
         self.assertTrue((dest / "iterate/scripts/loop_gate.py").is_file())
 
     def test_orc_transitive_dependency_collision_blocks_install(self):
