@@ -14,6 +14,30 @@ HEADER = re.compile(
 )
 
 
+def check_instructions(body):
+    sections = {}
+    for section in body.split("\n## ")[1:]:
+        title, _, content = section.partition("\n")
+        if title in sections:
+            raise ValueError(f"duplicate section {title}")
+        sections[title] = [line.strip() for line in content.splitlines() if line.strip()]
+
+    steps = sections.get("Procedure", [])
+    if len(steps) < 2 or any(
+        not re.fullmatch(rf"{number}\. \S.*", step)
+        for number, step in enumerate(steps, 1)
+    ):
+        raise ValueError("Procedure needs consecutive numbered steps starting at 1")
+    flags = sections.get("Red flags", [])
+    if not flags or any(not re.fullmatch(r"- \*\*[^*]+\*\* \S.*", line) for line in flags):
+        raise ValueError("Red flags need a bold warning followed by a corrective action")
+    items = sections.get("Verification checklist", [])
+    if not items or any(not re.fullmatch(r"- \[ \] \S.*", line) for line in items):
+        raise ValueError("Verification checklist needs unchecked items with text")
+    if list(sections)[-1] != "Verification checklist":
+        raise ValueError("Verification checklist must follow the instructions")
+
+
 def metadata(source):
     match = HEADER.fullmatch(source)
     if not match:
@@ -26,6 +50,7 @@ def metadata(source):
         "**Start with**", "## Worked example", "**Finish with**"
     )):
         raise ValueError("expected inputs, a worked example and completion criteria")
+    check_instructions(body)
     return name, description, body
 
 
@@ -65,11 +90,13 @@ def validate(root):
             catalog[name] = group
 
     descriptions, bodies = {}, {}
+    installed = set()
     for folder in sorted((root / "skills").iterdir()):
         path = folder / "SKILL.md"
         if folder.is_symlink() or path.is_symlink() or not path.is_file():
             errors.append(f"{folder.name} needs an ordinary SKILL.md file")
             continue
+        installed.add(folder.name)
         try:
             name, description, body = metadata(path.read_text(encoding="utf-8"))
         except ValueError as error:
@@ -84,7 +111,7 @@ def validate(root):
             if not targets or any(catalog.get(t) in (None, "Playground") for t in targets):
                 errors.append(f"{name} must compose engineering skills directly")
 
-    for name in sorted(set(catalog) ^ set(descriptions)):
+    for name in sorted(set(catalog) ^ installed):
         errors.append(f"catalog and skill directories disagree on {name}")
     for entries in (descriptions, bodies):
         errors.extend(overlaps(entries))
@@ -110,7 +137,7 @@ def validate(root):
         if not flows:
             errors.append("no playbooks found")
         for title, names in flows.items():
-            if set(names) - set(descriptions):
+            if set(names) - installed:
                 errors.append(f"{title} references an unknown skill")
     except ValueError as error:
         errors.append(str(error))

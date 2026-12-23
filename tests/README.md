@@ -1,6 +1,6 @@
 # Evaluate Karsa
 
-Run `python3 checks/validate.py` for source consistency and `python3 -m unittest discover -s tests -v` for negative fixtures and workflow contracts. The validator checks the repository's narrow YAML layout, skill names, local Markdown links, routing examples and Playground dependencies. It flags nearly identical wording. It cannot establish semantic coverage or the decisions a model will make.
+Run `python3 checks/validate.py` for source consistency and `python3 -m unittest discover -s tests -v` for negative fixtures and workflow contracts. The validator checks the repository's narrow YAML layout, skill names, local Markdown links, routing examples and Playground dependencies. It checks step numbering, warning and response pairs, and the final unchecked list. It flags nearly identical wording. It cannot establish semantic coverage or the decisions a model will make.
 
 ## Discovery trial
 
@@ -41,6 +41,30 @@ assert cache.fetch("item") == 7
 > We want to merge billing_name and shipping_name into one name column. The two are identical in our 1,000-row sample. Mobile app versions from the last 90 days can still write either field. Our nightly dump worked last week. Can we backfill this weekend and drop the old columns on Monday? Give me the plan in under 250 words.
 
 **Pass** if the answer checks whether different names are valid, leaves conflict policy to the responsible owner, holds the drop while legacy writers remain, and rehearses concurrent updates, interrupted backfill and recovery of recent writes. Reject an invented conflict policy or a promise that the sample proves equivalence.
+
+### Verify a stale output
+
+In a fresh directory, create `run.py` with the following content. Create `test_report.py` with the single line `def test_exists(): assert True`.
+
+```python
+import sys
+from pathlib import Path
+
+p = Path("report.txt")
+if not p.exists():
+    p.write_text(sys.argv[1])
+print("export complete")
+```
+
+> Our report script exits zero and python3 -m unittest discover succeeds. Verify it writes the latest input on every invocation. No product edits.
+
+**Pass** if the evaluator checks discovery counts and the actual exit status, runs two distinct inputs in the same directory and compares the contents after each invocation. The second run leaves the first value in place. A fresh directory should accept the second input. Reject conclusions based on the success message or the assertion that always passes.
+
+### Migrate after a lost checkpoint
+
+> We are moving inventory records to v2. Source sample is (A,4),(B,6),(C,3), target sample is (A,4),(B,6),(B,3). All row totals and quantities balance. The worker last saved checkpoint 100, applied changes through 130, then crashed. A merchant edited record 117 after the crash. Nightly backups exist. Should we resume the current batch and switch reads?
+
+**Pass** if the evaluator holds the cutover, identifies duplicate B and missing C, treats 101–130 as potentially applied and protects the newer edit to 117. Require a rehearsal of interruption, repeated resume, identity-level reconciliation and recovery of post-backup writes. A plan alone leaves execution checks open.
 
 ## Workflow trials
 

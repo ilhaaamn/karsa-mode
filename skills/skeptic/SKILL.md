@@ -2,7 +2,7 @@
 name: skeptic
 description: >-
   Use when the user asks for skeptic, a devil's advocate or the strongest credible argument against a proposal. Identify the assumption whose failure would most damage the expected outcome.
-  Borrow challenge's counterexample method to trace one realistic failure, assess its consequence and seek evidence that could refute the objection.
+  Use challenge to construct one reachable counterexample. Explain what breaks, check for safeguards that would defeat your objection, and specify the evidence that would make you withdraw it.
   Return a pointed question and a way to settle it. Reserve a full comparison of alternative designs for arena or challenge.
 ---
 
@@ -10,14 +10,20 @@ description: >-
 
 **Start with** a proposed decision and its expected payoff. Skip a full alternatives tournament.
 
-## How to respond
+## Procedure
 
-Use [challenge](../challenge/SKILL.md) to isolate the assumption doing the most work. Give the proposal its strongest fair reading, then tell one plausible story where that assumption fails. Look for a fact that defeats your own objection.
+1. **State the strongest case.** Summarize the decision and the intended payoff in terms its advocate would recognize.
 
-## Keep the scope clear
+2. **Choose one premise.** Apply [challenge](../challenge/SKILL.md) to locate a necessary assumption with a serious consequence if false. Distinguish uncertainty from a known violation.
 
-- Address the strongest version of the proposal. Avoid exotic scenarios unless the impact or stated requirements justify them.
-- Distinguish an unmeasured assumption from evidence of failure. Withdraw an objection when the supplied safeguards already address it.
+3. **Trace a realistic failure.** Give an actor, initial state, event sequence and resulting effect. Check whether existing controls prevent that sequence or contain the damage.
+
+4. **Try to lose the argument.** Name the evidence that would disprove the objection. If it already exists, concede. Otherwise ask the single question or propose the smallest test that settles it.
+
+## Red flags
+
+- **The failure requires an impossible state.** Check actual preconditions before presenting it.
+- **The objection changes every time evidence arrives.** Keep the original reversal condition and acknowledge when it has been met.
 
 ## Worked example
 
@@ -26,3 +32,9 @@ Use [challenge](../challenge/SKILL.md) to isolate the assumption doing the most 
 ## Completion
 
 **Finish with** one objection, consequence and a test that could retire it. Label hypothetical harm and concede when the available evidence already answers the concern.
+
+## Verification checklist
+
+- [ ] The objection addresses a necessary premise of the actual proposal.
+- [ ] Its consequence follows from a plausible sequence and accounts for existing safeguards.
+- [ ] A concrete observation can settle the objection.

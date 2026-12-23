@@ -2,7 +2,7 @@
 name: decompose
 description: >-
   Turn an accepted specification into small, dependency-aware implementation tasks. Use when a feature is too broad for one change, a team needs a safe delivery order or independent contributions need clear ownership.
-  Map acceptance criteria to observable slices, prerequisites, shared contracts, likely files and checks that can run as each slice lands.
+  Map acceptance IDs to small working increments, identify the actual prerequisite artifact for each dependency and attach a runnable or observable check to every task. Detect cycles, shared write surfaces and milestones that cannot be tested until later.
   Deliver an ordered plan with coverage gaps and safe parallel candidates. Leave delegation and integration to parallelize.
 ---
 
@@ -14,15 +14,29 @@ Produce a work plan. Assigning workers and integrating changes belong to executi
 
 ## Procedure
 
-1. Start with the thinnest end-to-end result that exercises a real boundary. Cut subsequent tasks by added behavior or risk retired.
-2. Give each task an identifier, intended effect, likely write surface, prerequisites and a runnable check or observable acceptance example. Mark shared contracts and integration points.
-3. Order by actual dependencies. If two tasks require each other, extract the contract or a characterization test first. Mark safe parallel work only after accounting for shared fixtures and state.
+1. **Index the outcomes.** Extract acceptance IDs, constraints, affected callers and evidence obligations. Mark decisions still open. Avoid building a task around an invented answer.
+
+2. **Choose the first observable increment.** Find the smallest behavior that traverses a real boundary. If that requires a contract or fixture first, define how the prerequisite itself can be validated.
+
+3. **Write each task.** Give it an ID, intended effect, scope exclusions, likely files, inputs, acceptance IDs, expected result and check. Describe how a reviewer can tell the work is complete without waiting for a future task.
+
+4. **Order by evidence dependencies.** Connect tasks only when one consumes another's output. Start with tasks with no unmet prerequisites and repeatedly remove ready tasks. If work remains with nothing ready, trace and break the cycle.
+
+5. **Mark integration hazards.** Compare shared contracts, schemas, generated files, configuration and test resources. Identify what must land together, what can safely ship first and when an integration check becomes possible.
+
+6. **Audit the plan.** Trace each criterion to a task and each task back to a criterion or material risk. Rehearse the delivery order from an unchanged checkout and identify the first independently runnable check.
 
 ## Decision points
 
 - **Define done locally.** A task should leave a usable behavior, validated contract or retired risk. If its only check is that a later task eventually works, change the cut or supply a contract fixture.
 - **Expose dependencies.** Name the exact artifact one task needs from another. Remove ordering based on preference alone. Account for shared data setup and backward compatibility at intermediate revisions.
 - **Check coverage both ways.** Map every criterion to a check and every task to an outcome. Question tasks justified only by possible future work.
+
+## Red flags
+
+- **Tasks are just layers such as backend and frontend.** Re-cut around an observable result or validated interface so each increment can fail meaningfully.
+- **A task is ready only when a later task exists.** Move the dependency earlier, supply a contract fixture or combine the pair.
+- **Parallel candidates both regenerate one artifact.** Assign that artifact to one integration step and serialize other writers.
 
 ## Worked example
 
@@ -31,3 +45,11 @@ For CSV export, start with one authorized record through the public endpoint and
 ## Completion
 
 **Finish with** an ordered task list with acceptance coverage and the first unblocked slice. Verify that each task can be checked when its prerequisites land. Return untestable or uncovered criteria for clarification.
+
+## Verification checklist
+
+- [ ] Every criterion maps to a task and a concrete observation.
+- [ ] Each dependency names an actual deliverable with a preceding producer.
+- [ ] A valid execution order exists and each task can be tested when scheduled.
+- [ ] Shared files and test state have explicit ownership or sequencing.
+- [ ] The first unblocked task and final integration check are clear.

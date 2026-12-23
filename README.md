@@ -55,6 +55,14 @@ Use the native picker, mention a skill by name or ask in ordinary language. For 
 
 The [routing exercises](tests/routing.md) give an example request and a close alternative for every skill. Playground changes the tone or focus of an existing skill. Ask for it by name, for example “Use receipts on the claim that exports are twice as fast.”
 
+## Follow a skill
+
+Read the inputs and choose the steps relevant to the requested outcome. Each numbered step describes an action and what to look for before moving on. A **red flag** pairs a warning sign with a response. When one appears, address it before relying on the affected result.
+
+For example, [migrate](skills/migrate/SKILL.md) separates a safe rehearsal from live work. A matching row count can hide one missing record and one duplicate. Compare the identities, explain the discrepancy and keep reads on the known-good version until reconciliation succeeds.
+
+Use the final **verification checklist** to audit the work. For each applicable item, identify the observation that supports it. Leave missing evidence open and explain its effect on the conclusion. A planning request can finish with execution checks still pending. Keep the source boxes unchecked and the response proportionate to the task.
+
 ## Compose by risk
 
 - For a small change, use the nearest skill and run a check that would catch a mistake.
@@ -65,7 +73,12 @@ The [six playbooks](playbooks/README.md) show what to carry between steps and wh
 
 ## Contribute
 
-Edit the source directories directly. Give a new skill a distinct decision or deliverable, a specific trigger and an example where its closest neighbor would be the wrong choice. Follow the [clarify source](skills/clarify/SKILL.md) for the two-field YAML layout. Use a folded description (`>-` with two-space indentation) so the picker explains when to use the skill, what it does and what it returns. Include decision points, a worked example and a completion check in the body. Update this catalog, the [evaluation cases](tests/routing.md) and affected playbooks together.
+Edit the source directories directly. Give a new skill a distinct decision or deliverable, a specific trigger and an example where its closest neighbor would be the wrong choice. Follow the [clarify source](skills/clarify/SKILL.md) for the two-field YAML layout. Use a folded description (`>-` with two-space indentation) so the picker explains when to use the skill, what it does and what it returns.
+
+1. State the inputs under **Start with**. Write the **Procedure** as consecutive numbered steps, one Markdown source line per item. Put decisions where they change the next step.
+2. Write **Red flags** as bullets with a bold, recognizable symptom followed by the corrective action. Include a **Worked example** that exposes an easy mistake.
+3. State the deliverable under **Finish with**. End with a **Verification checklist** of unchecked, observable conditions specific to that skill. Give each warning and check its own source line.
+4. Update this catalog, the [evaluation cases](tests/routing.md), affected playbooks and [catalog tests](tests/test_validate.py) together.
 
 Run from the repository root with Python 3.10 or newer and its standard library.
 

@@ -2,7 +2,7 @@
 name: recall
 description: >-
   Reconstruct the state of previous work when returning to an unfamiliar branch, stale handoff or interrupted session. Use available project artifacts, authorized history, decisions and current runtime evidence to determine what actually happened.
-  Separate proposals from approvals, committed changes from local edits and completed work from unverified claims. Resolve contradictions with the relevant source.
+  Reconcile the latest handoff with the current revision, workspace changes, decision records and authoritative job or deployment status. Distinguish proposals, approvals, implementation and verification before recommending a safe resume point.
   Return a grounded resume point with confirmed facts, assumptions, unknowns and the next safe check.
 ---
 
@@ -14,15 +14,29 @@ Establish what remains true today. Avoid making changes or diagnosing team perfo
 
 ## Procedure
 
-1. Start from the current branch, diff, artifacts and checks. Locate the most recent relevant handoff or decision. Use only history needed for this objective.
-2. Order important events by revision or timestamp. Distinguish a proposal, an approved choice, an implemented change and a verified outcome. Resolve discrepancies against the appropriate source for each.
-3. Recheck stale claims with read-only observations or safe local tests. Never repeat an external operation to discover whether it ran.
+1. **Bound the reconstruction.** Identify the task, time span and claim that matters for resuming. Start from the current checkout or supplied artifact. Limit historical retrieval to authorized material relevant to that objective.
+
+2. **Record current state first.** Inspect branch, revision, uncommitted changes and visible running work without mutating them. Note what is local, shared or inaccessible and the time of the observation.
+
+3. **Collect prior anchors.** Find the closest handoff, accepted decision, related commits and check or deployment records. Link each claim to a revision, date, environment or job identity. Treat earlier summaries as leads.
+
+4. **Rebuild the timeline.** Order proposals, approvals, edits, tests and external actions. Mark later changes that invalidate earlier results. Separate intent from what actually reached the target environment.
+
+5. **Resolve conflicts.** Use the authoritative source for each question. Compare current files for implementation, a matching run for verification and live status for deployment. Run safe local checks only where they settle a relevant gap.
+
+6. **Report the resume point.** Group facts, superseded items, assumptions and unknowns. Identify the next action safe under all remaining interpretations. If a side effect is uncertain, give a lookup instead of replaying it.
 
 ## Decision points
 
 - **Use the right clock.** A note may be newer than a commit while describing an older build. Match dates, revision identifiers and deployment destinations before resolving a contradiction.
 - **Separate absence from failure.** Missing local changes might have moved to another branch. Missing output from a remote task may mean access was lost. Check authoritative status where permitted.
 - **Limit retrieval.** Start with the active objective and nearest relevant record. Do not import unrelated conversations or preserve private material in the reconstructed brief.
+
+## Red flags
+
+- **A note says done but names no revision.** Find the corresponding artifact and result before treating it as current.
+- **A local branch lacks a change seen in history.** Check other relevant revisions and reversions before concluding it was lost.
+- **A remote job cannot be found from this account.** Mark access or outcome unknown. Never repeat the operation to find out whether it ran.
 
 ## Worked example
 
@@ -31,3 +45,11 @@ A handoff says a feature shipped. The branch contains the implementation but the
 ## Completion
 
 **Finish with** confirmed facts with anchors, assumptions, superseded items and the next safe action. If evidence conflicts on an irreversible operation, identify the authoritative record or owner needed before resuming.
+
+## Verification checklist
+
+- [ ] Every material fact has an applicable source, date or revision.
+- [ ] Proposals, approvals, implementation and verified effects are distinguished.
+- [ ] Conflicting evidence was reconciled or remains explicitly unresolved.
+- [ ] No external operation was replayed during reconstruction.
+- [ ] The next action follows from the confirmed state and respects remaining uncertainty.

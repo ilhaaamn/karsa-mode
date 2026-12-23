@@ -2,7 +2,7 @@
 name: architect
 description: >-
   Design or revise module boundaries, APIs, data ownership and integration contracts when a change crosses components or commits the project to a difficult-to-reverse choice.
-  Use current callers and failure scenarios to compare a minimal extension with alternatives, including compatibility, retries and operating cost.
+  Trace the existing owners of reads, writes and retries. Compare an in-place extension with another boundary using the same workload, then define request and response examples, failure semantics, mixed-version behavior and tests for the chosen contract.
   Return a decision record with example interactions, rejected options, consequences and contract checks. Implementation and rollout remain separate.
 ---
 
@@ -14,16 +14,31 @@ Decide how parts cooperate. Leave product scope and implementation sequencing to
 
 ## Procedure
 
-1. Trace one normal interaction and one failure through today's boundaries. Locate where a business rule or piece of data changes hands.
-2. Compare the smallest extension with a credible alternative. Weigh change frequency, coupling, failure containment, compatibility and operating cost against the constraints.
-3. Describe the chosen interface with example inputs, outputs, error semantics and ownership of validation, writes and retries. Include version transitions where existing callers remain live.
-4. Walk a partial failure and a future rule change through the design. Identify the contract test that exposes a broken assumption.
+1. **Identify the decision.** Write the required behavior, invariant at risk, scale, supported versions and what would be costly to undo. Separate known constraints from assumptions needing evidence.
+
+2. **Map the current interaction.** Trace a request to its durable effect and back to the caller. Record who validates, authorizes, writes, retries, serves reads and owns errors. Mark process and transaction boundaries.
+
+3. **Develop alternatives.** Sketch the smallest in-place extension and a credible competing design. For each, show where the rule lives, how callers change, which dependencies are added and what fails together.
+
+4. **Compare against constraints.** Walk the same request, outage and likely future requirement through both options. Identify hard failures before comparing maintenance cost, latency, operational load or ease of reversal.
+
+5. **Specify the selected contract.** Give example inputs, successful outputs and typed failure cases. Define ownership of retries, duplicate handling, ordering and timeouts. State which component owns durable state and how callers observe completion.
+
+6. **Rehearse coexistence.** Pair old and new consumers with the proposed producer. Trace a lost response after a successful write, a retry and a rollback. Specify what protects the invariant at each intermediate version.
+
+7. **Record and test the decision.** Name the rejected alternative and the fact that would justify revisiting it. Provide a contract check for the riskiest assumption. If the assumption is unproven, bound a validation experiment before committing.
 
 ## Decision points
 
 - **Look for the rule that must stay together.** Trace who can violate it. A new interface earns its cost when it hides a volatile dependency or prevents competing owners from making inconsistent writes.
 - **Describe ambiguous outcomes.** For remote calls distinguish rejection, accepted work and unknown completion. Specify how callers recover or discover prior results after losing a reply.
 - **Budget compatibility.** Identify independently deployed consumers and the period when both contracts must work. Say which observation would make a chosen boundary worth revisiting.
+
+## Red flags
+
+- **Two components both believe they own the same write.** Name one authoritative owner or document the coordination protocol and conflict policy.
+- **A diagram ends at a network request.** Trace timeout, unknown completion and the caller's recovery path.
+- **An extra service has no named operational benefit.** Compare the in-process alternative including deployment, monitoring and support costs.
 
 ## Worked example
 
@@ -32,3 +47,11 @@ A client must submit a long report. Compare holding a connection open with retur
 ## Completion
 
 **Finish with** a boundary sketch, decision rationale, rejected option and testable contracts. Escalate unresolved ownership, irreversible changes or a dependency whose actual guarantees are unknown.
+
+## Verification checklist
+
+- [ ] Every material constraint is addressed by the design or marked unresolved.
+- [ ] A normal request and partial failure have complete paths with accountable owners.
+- [ ] Example contracts cover success, rejection and ambiguous completion.
+- [ ] Old callers and recovery were checked against intermediate states.
+- [ ] The decision records rejected alternatives, contract tests and a reopening condition.

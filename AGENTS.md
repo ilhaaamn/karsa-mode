@@ -5,5 +5,6 @@
 - Use [playbooks](playbooks/README.md) as optional starting points. Skip answered questions, pass concrete results between steps and pause only the work that depends on a missing decision.
 - Preserve unrelated changes. Skill selection grants no additional permissions. Confirm authority for external writes, destructive actions and delegation. Keep evidence free of credentials and private histories.
 - Report what ran, what happened and what remains unverified. Turn repeated, confirmed failures into a narrow executable check where practical.
+- Treat each skill's red flags as reasons to investigate. Before finishing, compare the result with its verification checklist. Leave unsupported items open, explain material gaps and keep the source checkboxes unchanged.
 
 When editing this toolkit, keep framework guidance in [adapters](adapters/README.md). Run `python3 checks/validate.py` and `python3 -m unittest discover -s tests -v`. Exercise changed behavior with [the evaluation guide](tests/README.md).

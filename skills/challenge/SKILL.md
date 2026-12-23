@@ -2,7 +2,7 @@
 name: challenge
 description: >-
   Pressure-test a proposed design, plan or architectural choice while it is still cheap to change. Use when a recommendation rests on uncertain assumptions, an expensive dependency or an unexplored failure mode.
-  Compare alternatives against the same constraints, seek counterexamples and assess what could disprove each concern.
+  Name the premise that could reverse a proposed decision, test it with a realistic counterexample and compare the proposal, current approach and one alternative under identical constraints. Separate demonstrated blockers from risks that still need measurement.
   Return a retain, revise or defer decision with trade-offs, decisive evidence and a test for unresolved risks. Use review for an existing change.
 ---
 
@@ -14,15 +14,29 @@ Examine a proposal on its merits. Review of an implemented diff is separate.
 
 ## Procedure
 
-1. Restate the strongest case for the proposal. Identify which premise would reverse the decision if false.
-2. Compare the proposal, keeping the current approach and a plausible alternative under the same criteria. Name the evidence behind each comparison.
-3. Construct a realistic counterexample at the weakest boundary. Trace its impact and seek evidence that would dismiss it. Separate fatal flaws from mitigable costs.
+1. **Reconstruct the case for change.** State the desired outcome and strongest reason for this proposal. Identify which requirement would remain unsatisfied if nothing changed.
+
+2. **Fix evaluation criteria.** List hard constraints, preferences, supported scale and failure modes. Give each criterion its evidence source. Establish what result would change the recommendation.
+
+3. **Expose the assumptions.** Trace the proposal from input to outcome. Mark each unsupported transition, who controls it and what happens if it fails. Select the premise with the largest effect on the decision.
+
+4. **Construct a counterexample.** Choose a plausible user, starting state and event order. Walk through the resulting behavior and identify the exact requirement it violates. Check existing safeguards that might disprove the objection.
+
+5. **Compare on equal terms.** Run the same case through the status quo and a credible alternative. Include transition cost, steady-state operation, recovery and the cost of leaving the original problem unsolved.
+
+6. **Decide what follows.** Recommend retain, revise or defer. Tie each serious objection to a mitigation or a bounded test with a threshold that would resolve it. Identify the residual cost after mitigation.
 
 ## Decision points
 
 - **Write the reversal condition early.** Name the observation that would make you change your recommendation. If no plausible observation could do so, check whether the decision is already fixed by a requirement.
 - **Keep alternatives fair.** Include the costs of maintaining the status quo and of operating the replacement. Apply the same scale, failure assumptions and staffing constraints to every option.
 - **Rank objections.** Distinguish a violated requirement from an unmeasured concern and a matter of taste. Tie mitigations to a specific failure.
+
+## Red flags
+
+- **Only the preferred plan gets ideal conditions.** Use the same traffic, failure assumptions and staffing for all candidates.
+- **A dramatic failure depends on an impossible state.** Validate the preconditions against the project and remove unsupported objections.
+- **The recommendation survives every possible result.** Name the fixed requirement or identify a real reversal condition before calling this a comparison.
 
 ## Worked example
 
@@ -31,3 +45,11 @@ A proposal caches permissions for ten minutes. Ask how soon access revocation mu
 ## Completion
 
 **Finish with** a retain, revise or defer recommendation with decisive evidence, residual risk and a reversal condition. When a critical assumption is untested, propose a bounded experiment instead of declaring a winner.
+
+## Verification checklist
+
+- [ ] The proposal's strongest argument and the cost of doing nothing are represented fairly.
+- [ ] Hard requirements and preferences are evaluated separately.
+- [ ] The strongest counterexample has a reachable trigger, consequence and evidence.
+- [ ] Alternative designs face the same scenario and constraints.
+- [ ] The verdict states what would change it and how to resolve remaining uncertainty.

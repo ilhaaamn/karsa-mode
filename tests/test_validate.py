@@ -52,16 +52,34 @@ class CatalogTests(unittest.TestCase):
                 body = source.split("---", 2)[2]
                 metadata(f"---\nname: debug\ndescription: >-\n{description}\n---{body}")
 
+    def test_procedure_requires_ordered_steps_and_actionable_safeguards(self):
+        source = (ROOT / "skills/verify/SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(metadata(source)[0], "verify")
+        for heading, invalid in (
+            ("Procedure", "1. Check it.\n3. Skip ahead."),
+            ("Red flags", "- **Tests were skipped.**"),
+            ("Verification checklist", "- [x] Everything works."),
+            ("Verification checklist", "- [ ] "),
+        ):
+            with self.subTest(heading=heading, invalid=invalid):
+                start, section = source.split("## " + heading + "\n", 1)
+                _, separator, rest = section.partition("\n## ")
+                broken = start + "## " + heading + "\n\n" + invalid + separator + rest
+                with self.assertRaisesRegex(ValueError, heading):
+                    metadata(broken)
+
 
 class BrokenCopyTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
-        for path in ROOT.rglob("*.md"):
+        for path in ROOT.rglob("*"):
             relative = path.relative_to(ROOT)
-            if relative.parts[0] in ("skills", "tests", "templates", "playbooks",
-                                     "adapters", "AGENTS.md", "README.md"):
+            if path.suffix in (".md", ".py") and relative.parts[0] in (
+                "skills", "tests", "templates", "playbooks", "checks",
+                "adapters", "AGENTS.md", "README.md"
+            ):
                 target = self.root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, target)
@@ -79,6 +97,12 @@ class BrokenCopyTests(unittest.TestCase):
     def test_name_disagrees_with_directory(self):
         self.change("skills/recall/SKILL.md", "name: recall", "name: resume")
         self.assert_problem("mismatched or duplicate name")
+
+    def test_missing_checklist_reports_only_the_affected_skill(self):
+        self.change("skills/verify/SKILL.md", "## Verification checklist", "## Notes")
+        errors = validate(self.root)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("verify — Verification checklist", errors[0])
 
     def test_broken_template_reference(self):
         self.change("playbooks/README.md", "../templates/spec.md", "../templates/gone.md")

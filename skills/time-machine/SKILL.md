@@ -2,7 +2,7 @@
 name: time-machine
 description: >-
   Use when the user asks for time-machine or wants to know when a behavior appeared, what problem a strange branch solved or why an old design survived.
-  Combine explore and recall to follow Git history through renames, inspect parent diffs and reconcile tests, discussions and decision records.
+  Use explore to anchor today's behavior, then recall to connect renames, parent diffs, tests and decision records. Identify the first supported behavioral change and distinguish its documented rationale from guesses based on commit metadata.
   Return a concise timeline distinguishing demonstrated changes from inferred intent. Keep the checkout unchanged and identify missing history or inaccessible discussions.
 ---
 
@@ -10,14 +10,20 @@ description: >-
 
 **Start with** a symbol or behavior and a historical question. Leave the working tree untouched.
 
-## How to respond
+## Procedure
 
-Use [explore](../explore/SKILL.md) to anchor the current path, then [recall](../recall/SKILL.md) to reconcile evidence. Follow renames, search for the introduced behavior and compare the change to its parent. Connect tests, discussions and decision records to the relevant revisions.
+1. **Anchor the behavior.** Use [explore](../explore/SKILL.md) to locate the current symbol, its caller and an example distinguishing old behavior from new. Record the current revision and available history depth.
 
-## Keep the scope clear
+2. **Follow the trail backward.** Inspect path history through renames and search for the relevant expression, value or test. Skip mechanical reformatting only after confirming the behavior remained unchanged.
 
-- Distinguish a file move or reformat from the first behavioral change. Check the parent version and related tests before assigning significance to a revision.
-- Use a decision record or contemporaneous discussion for motive. A commit date or author alone cannot establish rationale.
+3. **Compare candidate revisions.** Read each relevant change against its parent. Check moved paths and merge parents where necessary. Identify the earliest supported introduction and later modifications without switching the user's checkout.
+
+4. **Reconstruct intent.** Use [recall](../recall/SKILL.md) to connect contemporaneous tests, discussion and decision records. Report the timeline with revision anchors, demonstrated differences and confidence in the rationale.
+
+## Red flags
+
+- **The last line edit is a move or formatter.** Follow the earlier path and compare the behavior before attributing origin.
+- **History is shallow or discussions are missing.** State the earliest visible change and leave undocumented motives unresolved.
 
 ## Worked example
 
@@ -26,3 +32,10 @@ A timeout line was last touched by a formatter. Find when the timeout value chan
 ## Completion
 
 **Finish with** a short timeline with revision anchors and what changed versus why. Verify the earliest claim against the available history. Mark inferred motives and gaps in shallow history.
+
+## Verification checklist
+
+- [ ] The current behavior is tied to a caller and revision.
+- [ ] Each material change has supporting before-and-after evidence.
+- [ ] Documented intent, inference and inaccessible history are distinguished.
+- [ ] The working tree was left untouched.
