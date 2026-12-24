@@ -15,3 +15,8 @@ CREATE TABLE IF NOT EXISTS events (
  created TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(task_id,run_id,sequence)
 );
 CREATE TABLE IF NOT EXISTS contexts(id TEXT PRIMARY KEY,token TEXT NOT NULL);
+
+-- Membership is independent of completion status and the task event sequence.
+CREATE TABLE IF NOT EXISTS archived_tasks (
+ task_id TEXT PRIMARY KEY REFERENCES tasks(id)
+);

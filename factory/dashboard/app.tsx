@@ -3,16 +3,17 @@ import {createRoot} from 'react-dom/client'
 import {ProjectFilter} from './ProjectFilter'
 import {loadProjects,saveProjects} from './projects'
 import {SpecDocument} from './SpecDocument'
+import {TaskActions} from './TaskActions'
 import './style.css'
 
 type Entry={type:string,created:string,candidate:string,spec_version:number,skill:string,event_id:string,payload:Record<string,unknown>}
-type Task={spec_version:number,integration_path:string,id:string,title:string,status:string,stage:string,agent:string,repo:string,detail:string,
+type Task={archived:boolean,spec_version:number,integration_path:string,id:string,title:string,status:string,stage:string,agent:string,repo:string,detail:string,
   base_branch:string,base_commit:string,branch:string,worktree:string,candidate:string,integration:string,updated:string,created:string,events:Entry[]}
 const lanes:Record<string,string[]>={
   Running:['Allocated','Running'],Waiting:['Blocked','Waiting','Interrupted'],Review:['Review'],
   Integration:['Queued','Preparing','Integrating','Promoting'],Done:['Done'],Cancelled:['Cancelled']}
 const tabs:Record<string,string[]>={Overview:[],Spec:['spec'],Decisions:['decision'],Reviews:['review','finding'],Evidence:['gate','evidence'],Git:[],Timeline:[]}
-const pages=['Overview','Board','Projects','Decisions','Reviews','Worktrees','Merge queue','Inbox']
+const pages=['Overview','Board','Projects','Decisions','Reviews','Worktrees','Merge queue','Inbox','Archived']
 const project=(t:Task)=>t.repo.split('/').pop()||t.repo
 const count=(n:number)=>n+' task'+(n===1?'':'s')
 const time=(value:string)=>new Date(value.replace(' ','T')+'Z').toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
@@ -21,6 +22,9 @@ const entries=(t:Task,tab:string)=>t.events.filter(e=>!tabs[tab]?.length||tabs[t
 const unique=(s:string[])=>[...new Set(s)]
 function App(){
  const [tasks,set]=useState<Task[]>([]),[page,go]=useState('Board'),[live,online]=useState(false)
+ const [message,notify]=useState('')
+ const [revision,refresh]=useState(0)
+ const archived=page==='Archived'
  const [status,byStatus]=useState('')
  const [selected,setSelected]=useState(loadProjects)
  const repo=selected.length>0
@@ -32,13 +36,16 @@ function App(){
    let n=0
    feed.onmessage=async()=>{
      const i=++n
-     try{const data=await (await fetch('/api/tasks')).json()
+     try{
+       const response=await fetch('/api/tasks?archived='+archived)
+       if(!response.ok) throw new Error()
+       const data=await response.json()
        if(n===i){set(data);online(true)}
      }catch{online(false)}
    }
    feed.onerror=()=>online(false)
-   return ()=>feed.close()
- },[])
+   return ()=>{n++;feed.close()}
+ },[archived,revision])
  const active=tasks.find(t=>t.id===key)
  useEffect(()=>{
    function close(e:KeyboardEvent){if(e.key==='Escape')select('')}
@@ -65,8 +72,11 @@ function App(){
  return <>
   <header className="flex items-center gap-3"><b className="logo">K</b>Karsa Factory
    <small className="ml-auto">{live?'● Live':'○ Reconnecting'}　/　Local</small></header>
-  <nav>{pages.map(p=><button key={p} aria-pressed={p===page} onClick={()=>go(p)}>{p}</button>)}</nav>
+  <nav>{pages.map(p=><button key={p} aria-pressed={p===page} onClick={()=>{if((p==='Archived')!==archived){set([]);online(false)};go(p);notify('')}}>{p}</button>)}</nav>
   <main>
+   {message&&<div role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 break-words">
+     <button className="float-right" onClick={()=>notify('')}>Dismiss</button>{message}
+   </div>}
    <div className="flex flex-wrap gap-3 items-center mb-7"><h1 className="mr-auto">{page} <small>{count(rows.length)}</small></h1>
     <input type="search" aria-label="Search tasks and reports" placeholder="Search tasks and reports" value={search} onChange={e=>query(e.target.value)}/>
     <ProjectFilter tasks={tasks} selected={selected} change={filter}/>
@@ -75,8 +85,8 @@ function App(){
     {(repo||agent||search||status)&&<button onClick={clear}>Clear filters</button>}
    </div>
    {page==='Overview'&&<p className="mb-5">{unique(list.map(t=>t.repo)).length} projects · {unique(list.map(t=>t.agent)).length} agents · {list.filter(t=>lanes.Waiting.includes(t.status)).length} waiting</p>}
-   {!rows.length?<div className="empty"><strong>{!tasks.length&&!live?'Connecting to the local factory…':!tasks.length?'No tasks yet':repo||agent||search||status?'No matching tasks':'No tasks in '+page}</strong>
-     {!tasks.length&&live&&<p>Start an <code>/orc</code> task to see its progress here.</p>}
+   {!rows.length?<div className="empty"><strong>{!tasks.length&&!live?'Connecting to the local factory…':!tasks.length?(archived?'No archived tasks':'No tasks yet'):repo||agent||search||status?'No matching tasks':'No tasks in '+page}</strong>
+     {!archived&&!tasks.length&&live&&<p>Start an <code>/orc</code> task to see its progress here.</p>}
      {!!tasks.length&&(repo||agent||search||status)&&<button onClick={clear}>Show all tasks in this view</button>}</div>:
     page==='Projects'?projects.map(path=>{
       const group=rows.filter(t=>t.repo===path)
@@ -96,6 +106,8 @@ function App(){
   </main>
   {active&&<div className="overlay" onClick={()=>select('')}><aside className={tab==='Spec'?'spec-drawer':''} role="dialog"  aria-label="Task details" onClick={e=>e.stopPropagation()}>
     <button className="float-right" onClick={()=>select('')}>Close ×</button><small>{active.id} · {active.status}</small><h1>{active.title}</h1>
+    {['Done','Cancelled'].includes(active.status)&&<TaskActions key={active.id} id={active.id} archived={active.archived}
+      done={text=>{select('');notify(text);refresh(v=>v+1)}}/>}
     <nav>{Object.keys(tabs).map(p=><button key={p} aria-pressed={tab===p} onClick={()=>show(p)}>{p}</button>)}</nav>
     {tab==='Overview'?<pre>{[active.repo,'Agent · '+active.agent,'Stage · '+(active.stage||'—'),active.detail,'Started '+time(active.created),'Updated '+time(active.updated),...active.events.filter(e=>e.type.startsWith('stage.')).reverse().map(e=>time(e.created)+' · '+e.skill+' · '+e.type.split('.')[1])].join('\n')}</pre>:
     tab==='Spec'?<Specifications task={active}/>:

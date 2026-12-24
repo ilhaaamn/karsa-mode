@@ -19,11 +19,15 @@ def connect():
     return db
 
 
+TASKS = """SELECT t.*, a.task_id IS NOT NULL AS archived
+           FROM tasks t LEFT JOIN archived_tasks a ON a.task_id=t.id"""
+
+
 def task(db, key):
-    row = db.execute("SELECT * FROM tasks WHERE id=?", (key,)).fetchone()
+    row = db.execute(TASKS + " WHERE t.id=?", (key,)).fetchone()
     if not row:
         raise ValueError("Unknown task")
-    return dict(row)
+    return dict(row, archived=bool(row["archived"]))
 
 
 def history(db, key):
@@ -35,10 +39,12 @@ def history(db, key):
     ]
 
 
-def snapshot(db):
+def snapshot(db, archived=False):
+    where = "" if archived is None else " WHERE (a.task_id IS NOT NULL)=?"
+    args = () if archived is None else (archived,)
     return [
-        dict(dict(t), events=history(db, t["id"]))
-        for t in db.execute("SELECT * FROM tasks ORDER BY updated DESC, rowid DESC")
+        dict(dict(t), archived=bool(t["archived"]), events=history(db, t["id"]))
+        for t in db.execute(TASKS + where + " ORDER BY t.updated DESC, t.rowid DESC", args)
     ]
 
 

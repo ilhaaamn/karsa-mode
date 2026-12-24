@@ -186,6 +186,23 @@ See the [orc protocol](skills/orc/references/factory.md) for native Git commands
 
 The CLI trusts the local account and agent instructions. Entry and context variables prevent accidental activation, but cannot authenticate the original chat command or operator identity. The loopback dashboard exposes the recorded content to local clients. Use only on a trusted machine. No background worker is installed. Active orc runs drive the queue. Coordinate external Git users during promotion. Git locks alone cannot exclude every checkout change between inspection and fast-forward.
 
+### Manage closed Factory tasks
+
+Use a task ID from `karsa task list`. These commands run as the local user without a run token. Only **Done** and **Cancelled** tasks can be archived. Finish or cancel active work through its original run first.
+
+```text
+karsa task archive KSF-0123456789ab
+karsa task list --archived
+karsa task list --all
+karsa task restore KSF-0123456789ab
+```
+
+Archive hides a task from normal lists, dashboard pages and totals. Restore brings it back with the same status, events and ID. You can still inspect an archived task with `karsa task show ID`. The first connection adds an archive table to existing journals without changing task rows.
+
+To permanently delete an **archived** task, run `karsa task delete ID --confirm`. This removes the journal entry, events, run context and Markdown identical to the current generated output. It reports edited, unknown and linked items left in place. Git branches, worktrees, project files and backups remain. Finish any desired merge cleanup before deleting the record. If a file operation fails, the task remains archived. Close busy files and retry deletion, or regenerate missing exports with `karsa task export ID` after protecting local edits. If a reply was lost, check `karsa task list --all` before retrying.
+
+For dashboard actions, open the private management link printed by `karsa dashboard`. Keep it private. It grants management access for that server session. A fresh tab at the ordinary URL is read-only. Open a closed task to archive it. Under **Archived**, open a task to restore it or type its full ID to confirm deletion. Restarting the server invalidates old links.
+
 ### Task Markdown
 
 Factory automatically refreshes a private folder under `~/.karsa/tasks/<task-id>/` (or `$KARSA_HOME/tasks/<task-id>/`) when the CLI records a task change. Open `TASK.md` for status, repository and links to `SPEC.md`, `DECISIONS.md`, `REVIEWS.md`, `EVIDENCE.md` and `TIMELINE.md`. Individual revisions and reviews live in `specs/v1.md`, `reviews/R-001.md` and subsequent numbered files. These records survive Git worktree cleanup.
