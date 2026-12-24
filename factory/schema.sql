@@ -20,3 +20,9 @@ CREATE TABLE IF NOT EXISTS contexts(id TEXT PRIMARY KEY,token TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS archived_tasks (
  task_id TEXT PRIMARY KEY REFERENCES tasks(id)
 );
+
+-- Only explicitly managed runs may use checkout-based resolution.
+CREATE TABLE IF NOT EXISTS managed_runs (
+ task_id TEXT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
+ run_id TEXT NOT NULL, git_common TEXT NOT NULL, git_dir TEXT NOT NULL, git_identity TEXT NOT NULL
+);

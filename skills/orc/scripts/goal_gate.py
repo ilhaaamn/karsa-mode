@@ -109,10 +109,11 @@ def verdict(state):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("state", type=Path)
+    parser.add_argument("state", type=Path, help="JSON file or - for standard input")
     args = parser.parse_args()
     try:
-        result, code = verdict(json.loads(args.state.read_text(encoding="utf-8")))
+        source = sys.stdin.read() if args.state == Path("-") else args.state.read_text(encoding="utf-8")
+        result, code = verdict(json.loads(source))
     except (ValueError, OSError) as error:
         print(f"invalid: {error}", file=sys.stderr)
         return 3

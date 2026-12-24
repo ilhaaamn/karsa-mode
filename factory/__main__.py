@@ -9,6 +9,7 @@ import sys
 import uuid
 from pathlib import Path
 
+from .context import authorize, bind
 from .integration import advance, cleanup, gate, git, workspace
 from .lifecycle import manage
 from .markdown import export_task
@@ -19,12 +20,13 @@ from .store import HOME, ROOT, connect, history, record, snapshot, task, update
 def start(db, a):
     if os.getenv("KARSA_ENTRY") != "orc" or not a.title:
         raise ValueError("Only explicit /orc may register a titled run")
+    if a.managed and ("KARSA_TASK" in os.environ or "KARSA_CONTEXT" in os.environ):
+        raise ValueError("Start a managed run outside an existing legacy context")
     key = "KSF-" + uuid.uuid4().hex[:12]
     repo = git(".", "rev-parse", "--show-toplevel")
     branch = git(repo, "symbolic-ref", "--short", "HEAD")
     sha = git(repo, "rev-parse", "HEAD")
     path = None if a.plan else str(HOME / "worktrees" / key)
-    token = secrets.token_hex(24)
     db.execute(
         """INSERT INTO tasks(id,title,repo,base_branch,base_commit,branch,worktree,
         run_id,agent,status,mode) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
@@ -42,9 +44,13 @@ def start(db, a):
             "plan" if a.plan else "write",
         ),
     )
-    db.execute("INSERT INTO contexts VALUES (?,?)", (key, token))
     t = task(db, key)
     record(db, t, "registered", {})
+    if a.managed:
+        bind(db, t)
+        return t
+    token = secrets.token_hex(24)
+    db.execute("INSERT INTO contexts VALUES (?,?)", (key, token))
     return dict(t, context=token)
 
 
@@ -260,15 +266,19 @@ def run(db, a):
             if cmd != "merge queue"
             or t["status"] in ("Queued", "Preparing", "Integrating", "Promoting")
         ]
-    key = a.key or os.getenv("KARSA_TASK")
-    t = task(db, key)
     if a.action in ("show", "history", "list", "status"):
-        return dict(t, events=history(db, key))
-    ctx = os.getenv("KARSA_CONTEXT", "")
-    if not secrets.compare_digest(
-        ctx, db.execute("SELECT token FROM contexts WHERE id=?", (key,)).fetchone()[0]
-    ):
-        raise ValueError("Missing or invalid scoped run context")
+        key = a.key or os.getenv("KARSA_TASK")
+        t = task(db, key) if key else authorize(db, key)
+        return dict(t, events=history(db, t["id"]))
+    if cmd == "run resume" and not a.key:
+        raise ValueError("Provide a task ID to resume a run")
+    t = authorize(db, a.key, cleanup=cmd == "merge cleanup")
+    key = t["id"]
+    a.export_key = key
+    if cmd in ("run current", "run resume"):
+        if t["archived"] or t["status"] in ("Done", "Cancelled"):
+            raise ValueError("Task closed")
+        return t
     if cmd == "merge cleanup":
         cleanup(t)
         record(db, t, "cleanup", {})
@@ -324,6 +334,7 @@ def main():
         epilog=(
             "Inspection: doctor, dashboard, status, task list/show/history/export (ID or --all), merge queue. "
             "Local: task list [--archived | --all], task archive ID, task restore ID, task delete ID --confirm. "
+            "Managed: run start --managed, run current, run resume ID. Supply an ID after the action to disambiguate. "
             "Scoped: task cancel/resume, run start/workspace-ready/heartbeat/progress/wait/block/interrupt/complete, "
             "stage start/complete, spec submit/approve, decision record, review submit, finding update, "
             "event submit, evidence attach, merge enqueue/prepare/promote/recover/cleanup."
@@ -341,9 +352,12 @@ def main():
         parser.add_argument("--" + flag, action="store_true")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--archived", action="store_true")
+    parser.add_argument("--managed", action="store_true", help="Bind a new run to this Git checkout")
     parser.add_argument("--confirm", action="store_true")
     a = parser.parse_args()
     cmd = (a.group, a.action)
+    if a.managed and cmd != ("run", "start"):
+        parser.error("--managed requires run start")
     if a.archived and (cmd != ("task", "list") or a.all):
         parser.error("Use --archived only with task list and without --all")
     if a.confirm and cmd != ("task", "delete"):
@@ -360,7 +374,7 @@ def main():
             keys = (
                 [r[0] for r in db.execute("SELECT id FROM tasks")]
                 if a.all
-                else [a.key or os.getenv("KARSA_TASK")]
+                else [a.key or os.getenv("KARSA_TASK") or authorize(db, None)["id"]]
             )
             print(json.dumps({"files": [export_task(db, k) for k in keys]}))
             return
@@ -375,15 +389,16 @@ def main():
         if a.group == "task" and a.action in ("archive", "restore", "delete"):
             print(json.dumps(manage(db, a.key, a.action, a.confirm)))
             return
-        key = a.key or os.getenv("KARSA_TASK")
+        a.export_key = None
         try:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 result = run(db, a)
                 if (a.group, a.action) == ("run", "start"):
-                    key = result["id"]
+                    a.export_key = result["id"]
         finally:
             # Git preparation can commit a blocked status before raising.
+            key = a.export_key
             if db.total_changes and key:
                 try:
                     export_task(db, key)

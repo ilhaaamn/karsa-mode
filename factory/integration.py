@@ -4,7 +4,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from .store import HOME, ROOT, history, record, task, update
@@ -93,17 +92,15 @@ def gate(db, t, state, sha):
     if state["candidate"] != sha or not sha:
         raise ValueError("Wrong candidate")
     reviewed(db, t, sha)
-    with tempfile.NamedTemporaryFile(mode="w") as f:
-        json.dump(state, f)
-        f.flush()
-        result = subprocess.run(
-            [sys.executable, ROOT.parent / "skills/orc/scripts/goal_gate.py", f.name],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode:
-            raise ValueError("Goal gate failed: " + result.stdout + result.stderr)
+    result = subprocess.run(
+        [sys.executable, ROOT.parent / "skills/orc/scripts/goal_gate.py", "-"],
+        input=json.dumps(state),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        raise ValueError("Goal gate failed: " + result.stdout + result.stderr)
     record(db, t, "gate.passed", state, candidate=sha)
 
 
