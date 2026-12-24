@@ -1,5 +1,7 @@
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
+import {ProjectFilter} from './ProjectFilter'
+import {loadProjects,saveProjects} from './projects'
 import './style.css'
 
 type Entry={type:string,created:string,candidate:string,spec_version:number,skill:string,event_id:string,payload:Record<string,unknown>}
@@ -19,7 +21,10 @@ const unique=(s:string[])=>[...new Set(s)]
 function App(){
  const [tasks,set]=useState<Task[]>([]),[page,go]=useState('Board'),[live,online]=useState(false)
  const [status,byStatus]=useState('')
- const [repo,filter]=useState(''),[agent,who]=useState(''),[search,query]=useState('')
+ const [selected,setSelected]=useState(loadProjects)
+ const repo=selected.length>0
+ function filter(paths:string[]){setSelected(paths);saveProjects(paths)}
+ const [agent,who]=useState(''),[search,query]=useState('')
  const [key,select]=useState(''),[tab,show]=useState('Overview')
  useEffect(()=>{
    const feed=new EventSource('/api/events')
@@ -39,7 +44,7 @@ function App(){
    window.addEventListener('keydown',close)
    return ()=>window.removeEventListener('keydown',close)
  },[])
- const list=tasks.filter(t=>(!status||t.status===status)&&(!repo||t.repo===repo)&&(!agent||t.agent===agent)&&JSON.stringify(t).toLowerCase().includes(search.trim().toLowerCase()))
+ const list=tasks.filter(t=>(!status||t.status===status)&&(!repo||selected.includes(t.repo))&&(!agent||t.agent===agent)&&JSON.stringify(t).toLowerCase().includes(search.trim().toLowerCase()))
  function card(t:Task){
    return <button className="card" key={t.id} onClick={()=>{select(t.id);show(page in tabs?page:['Worktrees','Merge queue'].includes(page)?'Git':'Overview')}}>
     <small title={t.repo}>{project(t)} · {t.id.slice(-6)}</small>
@@ -53,7 +58,7 @@ function App(){
  }
  const rows=list.filter(t=>page==='Inbox'?lanes.Waiting.includes(t.status):page==='Merge queue'?lanes.Integration.includes(t.status):page==='Worktrees'?t.worktree||t.integration_path:!isReport(page)||entries(t,page).length)
  const projects=unique(rows.map(t=>t.repo)).sort()
- const clear=()=>{query('');filter('');who('');byStatus('')}
+ const clear=()=>{query('');filter([]);who('');byStatus('')}
  const extra=unique(rows.map(t=>t.status)).filter(s=>!Object.values(lanes).flat().includes(s))
  const columns:Record<string,string[]>=extra.length?{...lanes,Other:extra}:lanes
  return <>
@@ -63,7 +68,7 @@ function App(){
   <main>
    <div className="flex flex-wrap gap-3 items-center mb-7"><h1 className="mr-auto">{page} <small>{count(rows.length)}</small></h1>
     <input type="search" aria-label="Search tasks and reports" placeholder="Search tasks and reports" value={search} onChange={e=>query(e.target.value)}/>
-    <select value={repo} aria-label="Project" onChange={e=>filter(e.target.value)}><option value="">All projects</option>{unique(tasks.map(t=>t.repo)).map(p=><option key={p}>{p}</option>)}</select>
+    <ProjectFilter tasks={tasks} selected={selected} change={filter}/>
     <select value={agent} aria-label="Agent" onChange={e=>who(e.target.value)}><option value="">All agents</option>{unique(tasks.map(t=>t.agent)).map(p=><option key={p}>{p}</option>)}</select>
     <select value={status} aria-label="Status" onChange={e=>byStatus(e.target.value)}><option value="">All statuses</option>{unique(tasks.map(t=>t.status)).sort().map(s=><option key={s}>{s}</option>)}</select>
     {(repo||agent||search||status)&&<button onClick={clear}>Clear filters</button>}
