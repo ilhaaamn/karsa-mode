@@ -25,3 +25,22 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m unittest discover -s tests -p test_markdown_lock.py -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Factory and resolve karsa from PowerShell
+        shell: pwsh
+        run: |
+          $project = Join-Path $env:RUNNER_TEMP 'Factory test'
+          New-Item -ItemType Directory -Path $project | Out-Null
+          $env:KARSA_HOME = Join-Path $project '.karsa'
+          & ./checks/install-factory.ps1 -Project $project
+          Set-Location $project
+          $expected = Join-Path $project '.karsa\bin\karsa.cmd'
+          if ((Get-Command karsa).Source -ne $expected) { throw 'Wrong launcher' }
+          if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains (Split-Path $expected)) {
+            throw 'Missing user PATH entry'
+          }
+          $health = karsa doctor | ConvertFrom-Json
+          if (!$health.api -or !$health.dashboard -or $health.sqlite -ne 'ok') { throw 'Factory unhealthy' }
+          karsa task list

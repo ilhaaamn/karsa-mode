@@ -146,7 +146,24 @@ Released under the [MIT License](LICENSE).
 
 ## Optional local Factory
 
-Factory adds a per-user Kanban board, execution history and a local integration queue to explicit orc runs. Existing skill-only installs do not need it. Build with Node 22.12+ and use Python 3.10+ with Git on macOS or Linux.
+Factory adds a per-user Kanban board, execution history and a local integration queue to explicit orc runs. Existing skill-only installs do not need it. Build with Node 22.12+ and use Python 3.10+ with Git.
+
+### Windows (PowerShell)
+
+From the repository root, check that `python`, `npm.cmd` and `git` are available. Run the following in your current PowerShell session.
+
+```powershell
+.\checks\install-factory.ps1
+Get-Command karsa
+karsa doctor
+karsa dashboard
+```
+
+The script builds the dashboard, creates or reuses `$HOME\.karsa\venv`, installs the runtime and Codex orc skills, and checks the launcher before appending `$HOME\.karsa\bin` to your session and user PATH. The launcher uses the virtual environment directly. You can rerun the script if only the venv exists. Resolve any reported file conflicts first.
+
+Restart other terminals and agent hosts to pick up the change. If they still inherit an old PATH, sign out and back in. Use `Get-Command karsa -All` to check for another launcher. To bypass PATH, run `& "$HOME\.karsa\bin\karsa.cmd" doctor`.
+
+### macOS and Linux
 
 ```sh
 (cd factory/dashboard && npm ci && npm run build)
