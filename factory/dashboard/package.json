@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"tsc --noEmit && vite build"},"dependencies":{"react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"@types/react":"^19","@types/react-dom":"^19","vite":"^7","typescript":"^5","tailwindcss":"^4","@tailwindcss/vite":"^4"}}
