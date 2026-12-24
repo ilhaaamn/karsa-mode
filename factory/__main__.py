@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 from .integration import advance, cleanup, gate, git, workspace
+from .lifecycle import manage
 from .markdown import export_task
 from .specification import validate_spec
 from .store import HOME, ROOT, connect, history, record, snapshot, task, update
@@ -252,7 +253,7 @@ def run(db, a):
         }
     if cmd == "run start":
         return start(db, a)
-    if cmd in ("task list", "merge queue") or a.group == "status":
+    if cmd == "merge queue" or a.group == "status":
         return [
             t
             for t in snapshot(db)
@@ -318,9 +319,11 @@ def run(db, a):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description=__doc__,
         epilog=(
             "Inspection: doctor, dashboard, status, task list/show/history/export (ID or --all), merge queue. "
+            "Local: task list [--archived | --all], task archive ID, task restore ID, task delete ID --confirm. "
             "Scoped: task cancel/resume, run start/workspace-ready/heartbeat/progress/wait/block/interrupt/complete, "
             "stage start/complete, spec submit/approve, decision record, review submit, finding update, "
             "event submit, evidence attach, merge enqueue/prepare/promote/recover/cleanup."
@@ -337,7 +340,14 @@ def main():
     for flag in ("plan", "json"):
         parser.add_argument("--" + flag, action="store_true")
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--archived", action="store_true")
+    parser.add_argument("--confirm", action="store_true")
     a = parser.parse_args()
+    cmd = (a.group, a.action)
+    if a.archived and (cmd != ("task", "list") or a.all):
+        parser.error("Use --archived only with task list and without --all")
+    if a.confirm and cmd != ("task", "delete"):
+        parser.error("--confirm requires task delete")
     try:
         if a.group == "dashboard":
             from .server import serve
@@ -354,8 +364,17 @@ def main():
             )
             print(json.dumps({"files": [export_task(db, k) for k in keys]}))
             return
+        if cmd == ("task", "list"):
+            if a.key:
+                parser.error("task list does not accept a task ID")
+            db.execute("BEGIN")
+            print(json.dumps(snapshot(db, None if a.all else a.archived)))
+            return
         if a.all:
-            parser.error("--all requires task export")
+            parser.error("--all requires task export or task list")
+        if a.group == "task" and a.action in ("archive", "restore", "delete"):
+            print(json.dumps(manage(db, a.key, a.action, a.confirm)))
+            return
         key = a.key or os.getenv("KARSA_TASK")
         try:
             with db:

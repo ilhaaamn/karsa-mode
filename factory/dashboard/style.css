@@ -89,3 +89,10 @@ select{flex:1;min-width:110px}
 .spec-table td:first-child{white-space:nowrap;font-weight:650;color:#146349}
 .spec-drawer details{margin-top:18px;border-top:1px solid #dde3ec;padding:14px 0}
 .spec-drawer summary{cursor:pointer;font-weight:600;color:#146349}
+.task-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0}
+.task-actions button{border:1px solid #c7d4df;border-radius:8px;padding:7px 14px;font-weight:600}
+.task-actions button:hover{background:#eff6f4}
+.task-actions .danger{color:#a41e26;border-color:#eab1b4}
+.task-actions .danger:hover{background:#fff1f2}
+.task-actions button:disabled{opacity:.48;cursor:not-allowed}
+.task-actions input{display:block;margin-top:5px}

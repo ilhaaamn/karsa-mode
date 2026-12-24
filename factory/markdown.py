@@ -136,9 +136,13 @@ def directory(path):
     return path
 
 
+def rendered_bytes(body):
+    return (NOTICE + body.rstrip() + "\n").encode()
+
+
 def publish(path, body):
     directory(path.parent)
-    data = (NOTICE + body.rstrip() + "\n").encode()
+    data = rendered_bytes(body)
     if path.is_symlink():
         raise ValueError(f"Refusing linked file {path}")
     if path.exists():
