@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .integration import advance, cleanup, gate, git, workspace
 from .markdown import export_task
+from .specification import validate_spec
 from .store import HOME, ROOT, connect, history, record, snapshot, task, update
 
 
@@ -171,8 +172,7 @@ def report(db, t, a, data):
                 detail=f"Review requires changes to {candidate}",
             )
     elif kind == "spec.submitted":
-        if not payload.get("text"):
-            raise ValueError("Empty spec")
+        validate_spec(payload.get("text"))
         if version != t["spec_version"]:
             raise ValueError("Stale specification base")
         version = t["spec_version"] + 1

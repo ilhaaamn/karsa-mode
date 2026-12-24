@@ -35,6 +35,11 @@ def documents(t, events):
     specs, decisions, reviews, evidence, timeline = [], [], [], [], []
     latest = None
     review_count = 0
+    restored = {
+        e["spec_version"]: e["payload"]["text"]
+        for e in events
+        if e["type"] == "spec.reconstructed"
+    }
     approved = {e["spec_version"] for e in events if e["type"] == "spec.approved"}
     for e in events:
         kind = e["type"]
@@ -46,7 +51,15 @@ def documents(t, events):
             ref = f"[{label}]({path})"
             specs.append(ref)
             approval = "Approved" if version in approved else "No approval recorded"
-            latest = f"# {label}\n\n{approval}\n\n{entry(e)}"
+            source = e["payload"]["text"]
+            if version in restored:
+                source = (
+                    restored[version] + "\n\n## Original recorded summary\n\n" + source
+                )
+            latest = (
+                source
+                + f"\n\n---\n\nFactory record · {label} · {e['created']} UTC · {approval}"
+            )
             yield path, latest
         elif kind == "spec.approved":
             specs.append(f"Approved v{e['spec_version']} · {e['created']} UTC")

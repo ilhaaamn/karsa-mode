@@ -10,6 +10,7 @@ def setup(root, project, dry):
     for pattern in (
         "factory/*.py",
         "factory/schema.sql",
+        "skills/specify/references/spec.md",
         "factory/dashboard/dist/**/*",
         "skills/orc/scripts/goal_gate.py",
         "skills/iterate/scripts/loop_gate.py",

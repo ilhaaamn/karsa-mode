@@ -9,6 +9,34 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def spec(title):
+    return f"""# {title} for operators
+
+**Outcome** — **Retry safely**.
+
+**Scope** — Local dashboard only.
+
+| ID | Starting state | Action | Observable outcome and unchanged state | Check |
+| --- | --- | --- | --- | --- |
+| AC1 | Empty board | Create a task | One card, no change to other projects | Reload |
+| AC2 | One task | Retry | Same card and count | Compare IDs |
+| AC3 | Interrupted | Resume | One result and no duplicate | Inspect history |
+
+**Constraints** — Local only, as requested.
+
+- Keep the original ID.
+- Preserve **all** evidence.
+
+**Open decisions** — None.
+
+**Recommendations** —
+
+None.
+
+**Operator approval** — Pending for this revision.
+"""
+
+
 class Factory(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -132,13 +160,18 @@ class Factory(unittest.TestCase):
         self.cli("merge", "cleanup")
         self.assertFalse(Path(t["worktree"]).exists())
 
+    def spec_file(self, title):
+        path = self.root / "SPEC.md"
+        path.write_text(spec(title))
+        return str(path)
+
     def test_scope_and_history(self):
         self.cli("run", "start", "--title", "Manual", fail=True)
         self.assertEqual(self.cli("status"), [])
         t, sha = self.start()
-        self.cli("spec", "submit", "--file", self.file("one"))
+        self.cli("spec", "submit", "--file", self.spec_file("one"))
         self.cli("spec", "approve", "--version", "1", "--text", "yes")
-        self.cli("spec", "submit", "--file", self.file("two"))
+        self.cli("spec", "submit", "--file", self.spec_file("two"))
         self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
         self.cli("task", "cancel")
         self.cli("task", "resume", fail=True)
@@ -314,7 +347,7 @@ class Factory(unittest.TestCase):
             "type": "spec.submitted",
             "spec_version": 0,
             "event_id": "spec-1",
-            "payload": {"text": "original"},
+            "payload": {"text": spec("original")},
         }
 
         def submit(fail=False):
@@ -322,7 +355,7 @@ class Factory(unittest.TestCase):
 
         self.assertEqual(submit()["spec_version"], 1)
         self.assertEqual(submit()["duplicate"], "spec-1")
-        self.cli("spec", "submit", "--text", "revision")
+        self.cli("spec", "submit", "--text", spec("revision"))
         self.assertEqual(submit()["duplicate"], "spec-1")
         event["payload"]["text"] = "collision"
         self.assertIn("collision", submit(fail=True)["error"])
@@ -368,9 +401,9 @@ class Factory(unittest.TestCase):
                 "TIMELINE.md",
             },
         )
-        self.cli("spec", "submit", "--text", "First draft")
+        self.cli("spec", "submit", "--text", spec("First draft"))
         self.cli("spec", "approve", "--version", "1", "--text", "Confirmed")
-        self.cli("spec", "submit", "--text", "Second draft")
+        self.cli("spec", "submit", "--text", spec("Second draft"))
         self.cli("decision", "record", "--text", "ADR-1 · Use SQLite")
         self.cli("evidence", "attach", "--text", "Example passed")
         self.approve(sha)
@@ -398,7 +431,7 @@ class Factory(unittest.TestCase):
         folder = self.root / "home/tasks" / t["id"]
         path = folder / "SPEC.md"
         path.write_text("operator note")
-        self.cli("spec", "submit", "--text", "durable")
+        self.cli("spec", "submit", "--text", spec("durable"))
         self.assertEqual(self.cli("task", "show")["spec_version"], 1)
         self.assertEqual(path.read_text(), "operator note")
         self.cli("task", "export", t["id"], fail=True)
@@ -411,3 +444,58 @@ class Factory(unittest.TestCase):
         folder.symlink_to(outside)
         self.cli("task", "export", t["id"], fail=True)
         self.assertEqual(list(outside.iterdir()), [])
+
+    def test_specify_reference_roundtrip(self):
+        t, _ = self.start()
+        source = spec("Payments")
+        template = (ROOT / "skills/specify/references/spec.md").read_text()
+        for line in template.splitlines():
+            if line.startswith(("**", "| ID ")):
+                self.assertIn(line.split(" — ")[0], source)
+        self.cli("spec", "submit", "--file", self.spec_file("Payments"))
+        folder = self.root / "home/tasks" / t["id"]
+        for path in ("SPEC.md", "specs/v1.md"):
+            page = (folder / path).read_text()
+            self.assertIn(source, page)
+            self.assertEqual(page.count("\n# "), 1)
+        before = self.cli("task", "show")
+        for invalid in (
+            "brief summary",
+            template,
+            source.replace("**Constraints**", ""),
+            source.replace("| Reload |", "| |"),
+            source.replace("| AC3 ", "| AC2 "),
+        ):
+            self.cli("spec", "submit", "--text", invalid, fail=True)
+        event = {
+            "type": "spec.submitted",
+            "task_id": t["id"],
+            "run_id": t["run_id"],
+            "sequence": 100,
+            "schema_version": 1,
+            "event_id": "incomplete",
+            "payload": {"text": "summary"},
+        }
+        self.cli("event", "submit", "--file", self.file(event), fail=True)
+        self.assertEqual(before, self.cli("task", "show"))
+
+    def test_legacy_spec_reconstruction_keeps_original(self):
+        from factory.markdown import documents
+
+        event = {
+            "type": "spec.submitted",
+            "spec_version": 1,
+            "created": "fixture",
+            "skill": "specify",
+            "payload": {"text": "old summary"},
+        }
+        t, _ = self.start()
+        self.assertIn("old summary", dict(documents(t, [event]))["SPEC.md"])
+        restored = dict(
+            event, type="spec.reconstructed", payload={"text": spec("Historical")}
+        )
+        pages = dict(documents(t, [event, restored]))
+        for name in ("SPEC.md", "specs/v1.md"):
+            self.assertIn(spec("Historical"), pages[name])
+            self.assertIn("old summary", pages[name])
+            self.assertIn("No approval recorded", pages[name])

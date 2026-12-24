@@ -181,3 +181,9 @@ karsa task export --all
 ```
 
 Use the second command after upgrading to backfill existing tasks. Both commands print the paths to the generated task summaries as JSON. The exports contain submitted reports, so keep the directory private.
+
+### Recording a specification
+
+For Factory tasks, complete the [Specify template](skills/specify/references/spec.md) and pass the entire document to `karsa spec submit --file SPEC.md`. Include the original title, outcome, scope, complete acceptance table, constraints, open decisions, recommendations and revision-specific operator approval section. Use explicit “None” entries where applicable. Keep the source file separate from generated files. Both CLI and event ingestion check the structure before saving a version. The checks cannot establish that a requirement is correct or that the operator approved it.
+
+The current and numbered pages retain the submitted Markdown. Factory appends the recorded approval status separately so the submitted text remains intact. Older summaries remain readable. A labeled historical reconstruction, where available, accompanies the original summary and grants no new approval.
