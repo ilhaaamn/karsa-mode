@@ -30,6 +30,8 @@ flowchart TD
 
 Run **contract → baseline → every stage in the selected playbook, in order → verify → iterate → review → goal gate**. Read and apply each named skill. Before acting, show the stages and the actual outcome each must establish for this request. Revalidate prior evidence and record its relevance at that stage. Never omit a stage for simplicity, prior success or a green first pass.
 
+For explicit operator invocation only, check for the installed `karsa` CLI before starting the contract. When installed, follow the [Factory protocol](references/factory.md) throughout this workflow. If absent, retain standalone behavior. Never fall back to the original checkout after a Factory failure. Child stages report to their parent task.
+
 ## Route index
 
 Choose by the requested outcome. If several triggers apply, handle active harm first, preserve migration safeguards for transitions and give each initiative deliverable its own contract. Honor an explicit route while retaining applicable safety requirements.

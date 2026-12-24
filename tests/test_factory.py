@@ -1,0 +1,355 @@
+import json
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Factory(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.repo = self.root / "repo"
+        self.repo.mkdir()
+        self.env = dict(
+            os.environ,
+            PYTHONPATH=str(ROOT),
+            KARSA_HOME=str(self.root / "home"),
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_AUTHOR_NAME="test",
+            GIT_AUTHOR_EMAIL="test@example.org",
+            GIT_COMMITTER_NAME="test",
+            GIT_COMMITTER_EMAIL="test@example.org",
+        )
+        for name in ("KARSA_TASK", "KARSA_CONTEXT", "KARSA_ENTRY"):
+            self.env.pop(name, None)
+        self.git("init", "-b", "develop")
+        self.git("commit", "--allow-empty", "-m", "start")
+
+    def git(self, *args, path=None):
+        return subprocess.check_output(
+            ["git", *args],
+            cwd=path or self.repo,
+            env=self.env,
+            text=True,
+            stderr=subprocess.PIPE,
+        ).strip()
+
+    def cli(self, *args, fail=False):
+        p = subprocess.run(
+            [sys.executable, "-m", "factory", *args],
+            cwd=self.repo,
+            env=self.env,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(p.returncode, int(fail), p.stderr + p.stdout)
+        return json.loads(p.stderr if fail else p.stdout)
+
+    def start(self):
+        self.env["KARSA_ENTRY"] = "orc"
+        t = self.cli("run", "start", "--title", "Demo")
+        self.env.pop("KARSA_ENTRY")
+        self.env.update(KARSA_TASK=t["id"], KARSA_CONTEXT=t["context"])
+        p = Path(t["worktree"])
+        self.git("worktree", "add", "-b", t["branch"], p, t["base_commit"])
+        self.cli("run", "workspace-ready")
+        (p / t["id"]).write_text("hello")
+        self.git("add", t["id"], path=p)
+        self.git("commit", "-m", "test", path=p)
+        return t, self.git("rev-parse", "HEAD", path=p)
+
+    def file(self, data):
+        f = self.root / "payload"
+        f.write_text(json.dumps(data))
+        return str(f)
+
+    def approve(self, sha):
+        self.cli(
+            "review",
+            "submit",
+            "--version",
+            str(self.cli("task", "show")["spec_version"]),
+            "--candidate",
+            sha,
+            "--file",
+            self.file(
+                {"reviewer": "test", "report": "checked fixture", "verdict": "approved"}
+            ),
+        )
+        evidence = {"revision": sha, "evidence": "fixture", "status": "verified"}
+        stages = [
+            "contract",
+            "baseline",
+            "explore",
+            "debug",
+            "implement",
+            "verify",
+            "iterate",
+        ]
+        return self.file(
+            {
+                "objective": "fixture",
+                "route": "bug-fix",
+                "candidate": sha,
+                "workflow": [dict(evidence, stage=s) for s in stages],
+                "criteria": [dict(evidence, id="AC")],
+                "rounds": ["pass"],
+                "max_rounds": 5,
+                "stall_limit": 2,
+                "route_gate": evidence,
+                "blocker": "",
+                "review": dict(
+                    evidence, independent_required=False, mode="self", status="passed"
+                ),
+            }
+        )
+
+    def test_promotion(self):
+        t, sha = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        c = self.cli("merge", "prepare")["integration"]
+        self.cli("stage", "start", "--skill", "verify")
+        self.cli("run", "heartbeat")
+        self.cli("stage", "complete", "--skill", "verify")
+        self.assertEqual(self.cli("task", "show")["status"], "Integrating")
+        state = self.approve(c)
+        dirty = self.repo / "mine"
+        dirty.write_text("keep")
+        self.cli("merge", "promote", "--file", state, fail=True)
+        self.assertEqual(dirty.read_text(), "keep")
+        dirty.unlink()
+        self.cli("merge", "promote", "--file", state)
+        self.assertEqual(self.git("rev-parse", "HEAD"), c)
+        self.assertTrue((self.repo / t["id"]).exists())
+        self.cli("merge", "cleanup")
+        self.assertFalse(Path(t["worktree"]).exists())
+
+    def test_scope_and_history(self):
+        self.cli("run", "start", "--title", "Manual", fail=True)
+        self.assertEqual(self.cli("status"), [])
+        t, sha = self.start()
+        self.cli("spec", "submit", "--file", self.file("one"))
+        self.cli("spec", "approve", "--version", "1", "--text", "yes")
+        self.cli("spec", "submit", "--file", self.file("two"))
+        self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
+        self.cli("task", "cancel")
+        self.cli("task", "resume", fail=True)
+        self.assertTrue(Path(t["worktree"]).exists())
+        self.assertEqual(len(self.cli("task", "show")["events"]), 7)
+
+    def test_concurrent(self):
+        _a, sha = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        first = self.env.copy()
+        _b, second = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(second))
+        self.cli("merge", "prepare", fail=True)
+        self.env = first
+        c = self.cli("merge", "prepare")["integration"]
+        self.git("commit", "--allow-empty", "-m", "another task")
+        self.cli("merge", "promote", "--file", self.approve(c), fail=True)
+        self.assertNotEqual(self.git("rev-parse", "HEAD"), c)
+
+    def test_reconcile_partial_promotion(self):
+        import sqlite3
+
+        _t, sha = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        c = self.cli("merge", "prepare")["integration"]
+        self.cli("merge", "promote", "--file", self.approve(c))
+        # Reproduce a lost final database transaction after Git advanced.
+        with sqlite3.connect(self.root / "home/factory.db") as db:
+            db.execute("delete from events where type in ('merged','merge promote')")
+            db.execute("update tasks set status='Promoting'")
+        self.cli("merge", "recover")
+        self.cli("merge", "recover", fail=True)
+        self.assertEqual(self.git("rev-parse", "HEAD"), c)
+        self.assertEqual(
+            [e["type"] for e in self.cli("task", "show")["events"]].count("merged"), 1
+        )
+
+    def test_lost_reply(self):
+        t, sha = self.start()
+        event = {
+            "schema_version": 1,
+            "task_id": t["id"],
+            "run_id": t["run_id"],
+            "sequence": 12,
+            "type": "review.completed",
+            "candidate": sha,
+            "event_id": "stable",
+            "payload": {
+                "reviewer": "QA",
+                "report": "finding",
+                "verdict": "changes_requested",
+            },
+        }
+        for _ in range(2):
+            self.cli("event", "submit", "--file", self.file(event))
+        self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
+        self.assertEqual(
+            len(
+                [
+                    e
+                    for e in self.cli("task", "show")["events"]
+                    if e["type"] == "review.completed"
+                ]
+            ),
+            2,
+        )
+
+    def test_future_review_and_raw_stage(self):
+        t, sha = self.start()
+        self.cli(
+            "review",
+            "submit",
+            "--version",
+            "1",
+            "--candidate",
+            sha,
+            "--file",
+            self.file({"reviewer": "QA", "report": "ahead", "verdict": "approved"}),
+            fail=True,
+        )
+        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        e = {
+            "schema_version": 1,
+            "task_id": t["id"],
+            "run_id": t["run_id"],
+            "sequence": 30,
+            "type": "stage.started",
+            "skill": "verify",
+            "event_id": "stage",
+            "payload": {},
+        }
+        self.cli("event", "submit", "--file", self.file(e), fail=True)
+        self.cli("merge", "prepare")
+        self.cli("event", "submit", "--file", self.file(e))
+        self.assertEqual(self.cli("task", "show")["status"], "Integrating")
+
+    def test_install_symlink(self):
+        from factory.install import setup
+
+        fixture = self.root / "fixture"
+        dist = fixture / "factory/dashboard/dist"
+        dist.mkdir(parents=True)
+        (dist / "index.html").write_text("built")
+        (self.repo / ".local").symlink_to(self.root)
+        with self.assertRaisesRegex(ValueError, "Unsafe Factory"):
+            setup(fixture, self.repo, False)
+        self.assertFalse((self.repo / ".karsa").exists())
+
+    def test_conflict_and_isolated_projects(self):
+        t, sha = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        original = self.repo
+        self.repo = self.root / "other"
+        self.repo.mkdir()
+        self.git("init", "-b", "main")
+        self.git("commit", "--allow-empty", "-m", "start")
+        _other, tip = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(tip))
+        self.cli("merge", "prepare")
+        self.assertEqual(
+            {row["repo"] for row in self.cli("task", "list")},
+            {str(original), str(self.repo)},
+        )
+        self.repo = original
+        self.env.update(KARSA_TASK=t["id"], KARSA_CONTEXT=t["context"])
+        (original / t["id"]).write_text("operator")
+        self.git("add", t["id"])
+        self.git("commit", "-m", "overlap")
+        before = self.git("rev-parse", "HEAD")
+        self.cli("merge", "prepare", fail=True)
+        self.assertEqual(self.cli("task", "show")["status"], "Blocked")
+        self.assertEqual(self.git("rev-parse", "HEAD"), before)
+        self.assertEqual((original / t["id"]).read_text(), "operator")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_plan_and_history(self):
+        self.env["KARSA_ENTRY"] = "orc"
+        t = self.cli("run", "start", "--title", "Evaluate", "--plan")
+        self.env.update(KARSA_TASK=t["id"])
+        self.cli("run", "heartbeat", fail=True)
+        self.env.update(KARSA_CONTEXT=t["context"])
+        self.assertIsNone(t["worktree"])
+        self.cli("decision", "record", "--text", "ADR-1")
+        self.cli("decision", "record", "--text", "ADR-2 supersedes ADR-1")
+        self.cli(
+            "finding", "update", "--file", self.file({"id": "F1", "status": "open"})
+        )
+        self.cli(
+            "finding", "update", "--file", self.file({"id": "F1", "status": "verified"})
+        )
+        self.cli("run", "interrupt")
+        self.cli("task", "resume")
+        self.cli("run", "complete", "--file", self.approve("snapshot-1"))
+        result = self.cli("task", "history")
+        self.assertEqual(result["status"], "Done")
+        self.assertEqual(
+            [
+                e["payload"]["status"]
+                for e in result["events"]
+                if e["type"] == "finding.updated"
+            ],
+            ["open", "verified"],
+        )
+        self.assertEqual(len(self.git("worktree", "list").splitlines()), 1)
+
+    def test_spec_retry_after_revision(self):
+        t, _ = self.start()
+        event = {
+            "schema_version": 1,
+            "task_id": t["id"],
+            "run_id": t["run_id"],
+            "sequence": 10,
+            "type": "spec.submitted",
+            "spec_version": 0,
+            "event_id": "spec-1",
+            "payload": {"text": "original"},
+        }
+
+        def submit(fail=False):
+            return self.cli("event", "submit", "--file", self.file(event), fail=fail)
+
+        self.assertEqual(submit()["spec_version"], 1)
+        self.assertEqual(submit()["duplicate"], "spec-1")
+        self.cli("spec", "submit", "--text", "revision")
+        self.assertEqual(submit()["duplicate"], "spec-1")
+        event["payload"]["text"] = "collision"
+        self.assertIn("collision", submit(fail=True)["error"])
+        self.assertEqual(self.cli("task", "show")["spec_version"], 2)
+
+    def test_late_review_releases_queue(self):
+        _, sha = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        first = self.env.copy()
+        _, second = self.start()
+        self.cli("merge", "enqueue", "--file", self.approve(second))
+        other = self.env.copy()
+        self.env = first
+        for candidate, status in [("old", "Queued"), (sha, "Blocked")]:
+            self.cli(
+                "review",
+                "submit",
+                "--candidate",
+                candidate,
+                "--file",
+                self.file(
+                    {"reviewer": "QA", "report": "fix", "verdict": "changes_requested"}
+                ),
+            )
+            self.assertEqual(self.cli("task", "show")["status"], status)
+        self.cli("merge", "prepare", fail=True)
+        self.cli("task", "resume")
+        self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
+        self.env = other
+        self.assertEqual(self.cli("merge", "prepare")["status"], "Integrating")

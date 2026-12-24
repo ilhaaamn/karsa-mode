@@ -169,10 +169,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--agent", choices=AGENT_DIR, default="codex")
+    parser.add_argument("--factory", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("skills", nargs="*", help="skill names; default: all")
     args = parser.parse_args()
     try:
+        if args.factory:
+            sys.path.insert(0, str(ROOT))
+            from factory.install import setup
+            plan(ROOT, args.project, args.agent, args.skills)
+            setup(ROOT, args.project, args.dry_run)
         dest, added, unchanged = install(ROOT, args.project, args.agent, args.skills, args.dry_run)
     except (OSError, ValueError) as exc:
         print(f"Install stopped: {exc}", file=sys.stderr)

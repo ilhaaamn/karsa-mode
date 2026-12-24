@@ -143,3 +143,28 @@ See [evaluation instructions](tests/README.md) for behavioral trials and the lim
 Karsa draws on [Addy Osmani's engineering discipline](https://github.com/addyosmani/agent-skills), [Matt Pocock's approach to software design workflows](https://github.com/mattpocock/skills/tree/main/skills) and [Lauren Tan's (Poteto) emphasis on verification](https://github.com/cursor/plugins/tree/main/pstack). The skill text, workflows and checks are original to Karsa. No third-party skill definitions or bundled code are included.
 
 Released under the [MIT License](LICENSE).
+
+## Optional local Factory
+
+Factory adds a per-user Kanban board, execution history and a local integration queue to explicit orc runs. Existing skill-only installs do not need it. Build with Node 22.12+ and use Python 3.10+ with Git on macOS or Linux.
+
+```sh
+(cd factory/dashboard && npm ci && npm run build)
+python3 -m venv "$HOME/.karsa/venv"
+"$HOME/.karsa/venv/bin/python" -m pip install -r factory/requirements.txt
+python3 checks/install.py --project "$HOME" --agent codex --factory orc
+export PATH="$HOME/.local/bin:$PATH"
+export KARSA_PYTHON="$HOME/.karsa/venv/bin/python"
+karsa doctor
+karsa dashboard
+```
+
+Open [the local board](http://127.0.0.1:8765). Make the environment available to your agent and reload skill discovery. The installer refuses conflicting files. Use a clean project prefix to evaluate alongside an older installation. The CLI runs independently of the server. Its JSON records live in SQLite under `~/.karsa` or a private `KARSA_HOME`. Use one shared home for all cooperating agents. Back up the database with SQLite's backup command. Keep pending worktrees and private run contexts until recovery is complete.
+
+See the [orc protocol](skills/orc/references/factory.md) for native Git commands, stage and review reporting, cancellation and promotion. `karsa task list`, `karsa task show ID` and `karsa merge queue` are read-only inspection commands. For reliable retries submit a JSON file with `karsa event submit --file PATH`. Reuse its event ID on lost replies. Allocate the next sequence after the highest sequence in task history.
+
+```json
+{"schema_version":1,"task_id":"KSF-example","run_id":"example","sequence":12,"event_id":"example-12","type":"review.completed","skill":"review","candidate":"full-sha","spec_version":1,"payload":{"reviewer":"QA","report":"Checked retry","verdict":"approved","findings":[]}}
+```
+
+The CLI trusts the local account and agent instructions. Entry and context variables prevent accidental activation, but cannot authenticate the original chat command or operator identity. The loopback dashboard exposes the recorded content to local clients. Use only on a trusted machine. No background worker is installed. Active orc runs drive the queue. Coordinate external Git users during promotion. Git locks alone cannot exclude every checkout change between inspection and fast-forward.

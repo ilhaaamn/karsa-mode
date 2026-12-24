@@ -213,6 +213,8 @@ def validate(root):
         errors.append(str(error))
 
     for page in root.rglob("*.md"):
+        if page.is_relative_to(root / "factory/dashboard/node_modules"):
+            continue
         if any(part.startswith(".") for part in page.relative_to(root).parts):
             continue
         for label, href in LINK.findall(without_code(page.read_text(encoding="utf-8"))):

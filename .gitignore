@@ -8,3 +8,6 @@ __pycache__/
 *.tar.gz
 *.tgz
 .slim/deepwork/
+
+factory/dashboard/node_modules/
+factory/dashboard/dist/
