@@ -1,11 +1,12 @@
 """Install a self-contained copy without replacing an existing runtime."""
 
+import os
 import shlex
 
 
 def setup(root, project, dry):
     dest = project.resolve() / ".karsa/runtime"
-    command = project.resolve() / ".local/bin/karsa"
+    command = project.resolve() / (".karsa/bin/karsa.cmd" if os.name == "nt" else ".local/bin/karsa")
     files = {}
     for pattern in (
         "factory/*.py",
@@ -20,12 +21,20 @@ def setup(root, project, dry):
                 files[dest / path.relative_to(root)] = path.read_bytes()
     if dest / "factory/dashboard/dist/index.html" not in files:
         raise ValueError("Build factory/dashboard first with npm ci && npm run build")
-    files[command] = (
-        """#!/bin/sh
+    if os.name == "nt":
+        files[command] = (
+            "@echo off\r\nsetlocal DisableDelayedExpansion\r\n"
+            r'"%~dp0..\venv\Scripts\python.exe" -I -c "import runpy,sys; '
+            "sys.path.insert(0,sys.argv.pop(1)); runpy.run_module('factory',run_name='__main__')"
+            r'" "%~dp0..\runtime" %*' "\r\n"
+        ).encode("ascii")
+    else:
+        files[command] = (
+            """#!/bin/sh
 exec "${KARSA_PYTHON:-python3}" -I -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("factory",run_name="__main__")' """
-        + shlex.quote(str(dest))
-        + ' "$@"\n'
-    ).encode()
+            + shlex.quote(str(dest))
+            + ' "$@"\n'
+        ).encode()
     for target, data in files.items():
         for ancestor in target.parents:
             if ancestor == project.resolve():
