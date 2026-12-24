@@ -198,6 +198,22 @@ See the [orc protocol](skills/orc/references/factory.md) for native Git commands
 
 The CLI trusts the local account and agent instructions. Entry and context variables prevent accidental activation, but cannot authenticate the original chat command or operator identity. The loopback dashboard exposes the recorded content to local clients. Use only on a trusted machine. No background worker is installed. Active orc runs drive the queue. Coordinate external Git users during promotion. Git locks alone cannot exclude every checkout change between inspection and fast-forward.
 
+### Resume a Factory run across shells
+
+On explicit orc invocations the [Factory protocol](skills/orc/references/factory.md) uses `karsa run start --managed` with the existing `KARSA_ENTRY=orc` registration guard. The CLI stores the binding in SQLite and returns task metadata without a token. No registration file, persistent shell, or manual credential export is needed. Keep the same Factory home across sessions.
+
+From the original checkout on its registered branch, the task worktree, or the verified integration checkout:
+
+```text
+karsa run current
+karsa run resume KSF-0123456789ab
+karsa stage start KSF-0123456789ab --skill clarify
+```
+
+Use the actual ID from registration or `karsa task list`. With one eligible run the ID is optional on stage commands. When several runs share a checkout, pass the ID on each command. Plan-only runs use the original checkout. `run resume ID` validates and returns the binding without changing status or setting a shared default. Use `task resume ID` separately to continue paused work. After promotion use `merge cleanup ID` from the original checkout.
+
+Managed mode trusts the local OS account. Git directory identity, branch and worktree checks help prevent accidental cross-task writes. They cannot isolate hostile processes running as the same user. A different clone or a replaced Git directory requires a new binding. Existing runs and clients using `run start` without `--managed` keep their token protocol. Invalid or incomplete legacy credentials block automatic resolution. Deleting an archived task removes its managed binding.
+
 ### Manage closed Factory tasks
 
 Use a task ID from `karsa task list`. These commands run as the local user without a run token. Only **Done** and **Cancelled** tasks can be archived. Finish or cancel active work through its original run first.

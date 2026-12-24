@@ -1,26 +1,23 @@
 # Factory protocol for explicit orc runs
 
-Use only from the operator's explicit orc request. No other skill starts a run. Keep task context private and scoped to the worker. A missing dependency, failed registration or denied workspace is a blocker. Never print the context token in progress or copy it into evidence. Use a private temporary file for the registration response. Retain it for recovery.
+Use only from the operator's explicit orc request. No other skill starts a run. Keep task context private and scoped to the worker. A missing dependency, failed registration or denied workspace is a blocker. Use managed registration. Do not create a registration file, request tokens, or read temporary JSON to recover a managed run. If the installed CLI lacks `--managed`, stop and report that the runtime needs updating.
 
-From the original checkout, use a fresh private path for RUN. Add `--plan` for read-only work. Substitute the actual agent and a sanitized title.
+Start once from the original checkout with a named branch. Keep the returned task ID for recovery. Add `--plan` for read-only work. Substitute the actual agent and a sanitized title.
 
 ### Windows PowerShell 5.1 and PowerShell 7
 
-Use the Windows launcher, including in IntelliJ Copilot. Never pass the Unix launcher to PowerShell. For Python helper scripts such as the goal gate, use `& "$HOME\.karsa\venv\Scripts\python.exe"` followed by the script path and arguments. For a custom installation adjust the prefix. Keep the same shell context for subsequent commands.
+Use the Windows launcher, including in IntelliJ Copilot. Never pass the Unix launcher to PowerShell. For Python helper scripts such as the goal gate, use `& "$HOME\.karsa\venv\Scripts\python.exe"` followed by the script path and arguments. For a custom installation adjust the prefix. In a fresh shell, re-establish the launcher path and the working directory.
 
 ```powershell
 $cli = Join-Path $HOME '.karsa\bin\karsa.cmd'
 if (!(Test-Path -LiteralPath $cli)) { throw 'Windows Factory launcher missing' }
-$runFile = [IO.Path]::GetTempFileName()
 $previousEntry = $env:KARSA_ENTRY
 try {
     $env:KARSA_ENTRY = 'orc'
-    $response = & $cli run start --agent copilot --title $title
+    $response = & $cli run start --managed --agent copilot --title $title
     if ($LASTEXITCODE) { throw 'Factory registration failed' }
-    [IO.File]::WriteAllText($runFile, ($response -join "`n"))
     $task = $response | ConvertFrom-Json
-    $env:KARSA_TASK = $task.id
-    $env:KARSA_CONTEXT = $task.context
+    $task.id
 } finally {
     $env:KARSA_ENTRY = $previousEntry
 }
@@ -31,7 +28,7 @@ For an authorized write only, first perform the checkout checks below. Stop on a
 ```powershell
 git worktree add -b $task.branch $task.worktree $task.base_commit
 if ($LASTEXITCODE) { throw 'Worktree creation failed' }
-& $cli run workspace-ready
+& $cli run workspace-ready $task.id
 if ($LASTEXITCODE) { throw 'Workspace registration failed' }
 Set-Location -LiteralPath $task.worktree -ErrorAction Stop
 ```
@@ -41,25 +38,28 @@ Use `& $cli` in place of `karsa` for subsequent commands. Continue with **Record
 ### Unix shells
 
 ```sh
-umask 077
-RUN=$(mktemp)
-KARSA_ENTRY=orc karsa run start --agent codex --title "$TITLE" > "$RUN"
+registration=$(KARSA_ENTRY=orc karsa run start --managed --agent codex --title "$TITLE") || exit 1
 PY=${KARSA_PYTHON:-"$HOME/.karsa/venv/bin/python"}
 if [ ! -x "$PY" ]; then PY=$(command -v python3 || command -v python); fi
-field() { "$PY" -c 'import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$RUN" "$1"; }
-export KARSA_TASK=$(field id)
-export KARSA_CONTEXT=$(field context)
+field() { printf '%s' "$registration" | "$PY" -c 'import json,sys;print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
+field id
 ```
 
 For an authorized write, first inspect status, staged and unstaged changes, untracked dependencies and active operations as in git-workflow. Stop for missing inputs. Use Git directly from the captured checkout. Stop on any error.
 
 ```sh
 git worktree add -b "$(field branch)" "$(field worktree)" "$(field base_commit)"
-karsa run workspace-ready
+karsa run workspace-ready "$(field id)"
 cd "$(field worktree)"
 ```
 
 Keep all task edits there. For parallel writers allocate distinct native child branches and worktrees off the parent task commit, record each path and SHA as evidence, and integrate into the task branch before parent verification. Serialize overlapping edits. Never change the operator checkout to resolve conflicts.
+
+## Recover in a new process
+
+Run `karsa run current` in the registered checkout or task worktree. Check the returned ID against the intended task before writing. Use `karsa run resume ID` to re-read the registration safely, including the branch and worktree for an allocated task. This does not change task status or select a default. In PowerShell, capture the result with `$task = & $cli run resume $id | ConvertFrom-Json` and check the exit code. In Unix shells, use `registration=$(karsa run resume "$id") || exit 1` and the field helper above.
+
+If multiple runs share the checkout, supply the intended ID after each action, for example `karsa stage start ID --skill clarify`, or enter its registered worktree. Never guess the latest task. If registration may already have succeeded, inspect `karsa task list` before starting another. Do not retry a denied token-based command through managed resolution. Legacy runs retain their original scoped credentials.
 
 ## Record actual progress
 
@@ -75,6 +75,6 @@ Run `karsa stage start --skill NAME` and `karsa stage complete --skill NAME` aro
 Commit only authorized task paths before final verification. Bind all final records to the full commit SHA. For plans use the reproducible snapshot ID with `karsa run complete --file STATE.json` after review and the goal gate. For writes run these in order, stopping at each failure.
 
 1. Run `karsa merge enqueue --file STATE.json` after successful task review and goal gate. Run `karsa merge prepare` to build a detached integration candidate. The response identifies the integration SHA and directory in detail.
-2. Verify the combined result there. Revalidate the mandatory workflow, iterate, repeat review on the exact integration SHA, submit the review, and run the gate on the updated state. Preserve the original budget. Only promote while the original checkout is exclusively available. Use `karsa merge promote --file INTEGRATED.json` then `karsa merge cleanup`. Never push.
+2. Verify the combined result there. Revalidate the mandatory workflow, iterate, repeat review on the exact integration SHA, submit the review, and run the gate on the updated state. Preserve the original budget. Only promote while the original checkout is exclusively available. Use `karsa merge promote --file INTEGRATED.json` then `karsa merge cleanup ID` from the original checkout. Never push.
 3. For a moved base requeue and repeat integration. Preserve conflicted trees. Resolve on the task branch within authority and repeat checks. Do not bypass blocking reviews. Use `karsa task cancel` to stop before promotion. Never discard work.
-4. After interruption restore the private RUN context and inspect `karsa task show` and `git worktree list --porcelain`. For an allocated task reconcile the original path, branch and base before workspace-ready. Use `karsa task resume` for a paused run and `karsa merge recover` for uncertain promotion. Pause on ambiguous Git state. Confirm the resulting base SHA before reporting success.
+4. After interruption verify the managed run with `karsa run resume ID` and inspect `karsa task show` and `git worktree list --porcelain`. For an allocated task reconcile the original path, branch and base before workspace-ready. Use `karsa task resume` for a paused run and `karsa merge recover` for uncertain promotion. Pause on ambiguous Git state. Confirm the resulting base SHA before reporting success.

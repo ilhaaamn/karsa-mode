@@ -23,3 +23,14 @@ $response = & $expected run start --agent copilot --title 'PowerShell check' --p
 if ($LASTEXITCODE) { throw 'Registration failed' }
 $task = $response | ConvertFrom-Json
 if (!$task.id -or !$task.context -or $task.agent -ne 'copilot') { throw 'Invalid registration' }
+
+$managed = & $expected run start --managed --agent copilot --title 'Fresh shell' --plan | ConvertFrom-Json
+if ($LASTEXITCODE -or !$managed.id -or $managed.PSObject.Properties['context']) { throw 'Unsafe managed registration' }
+Remove-Item Env:KARSA_ENTRY
+$shell = (Get-Process -Id $PID).Path
+$current = & $shell -NoProfile -NonInteractive -Command 'karsa run current' | ConvertFrom-Json
+if ($LASTEXITCODE -or $current.id -ne $managed.id) { throw 'Fresh shell did not resolve the managed run' }
+& $shell -NoProfile -NonInteractive -Command 'karsa stage start --skill clarify'
+if ($LASTEXITCODE) { throw 'Fresh shell could not report progress' }
+$recovered = karsa run resume $managed.id | ConvertFrom-Json
+if ($LASTEXITCODE -or $recovered.stage -ne 'clarify') { throw 'Missing managed progress' }
