@@ -1,6 +1,5 @@
 """Rebuild readable task records from committed Factory state."""
 
-import fcntl
 import json
 import os
 import re
@@ -160,18 +159,13 @@ def publish(path, body):
 def export_task(db, key):
     if not re.fullmatch(r"KSF-[a-zA-Z0-9-]+", key or ""):
         raise ValueError("Invalid task ID")
-    task(db, key)
-    folder = directory(directory(HOME / "tasks") / key)
-    # Lock before reading so an older writer cannot publish over a newer snapshot.
-    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        with db:
-            db.execute("BEGIN")
-            t = task(db, key)
-            events = history(db, key)
+    # Reserve the SQLite writer before reading and through the last replace.
+    # Otherwise a slow export could overwrite a newer snapshot.
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        t = task(db, key)
+        events = history(db, key)
+        folder = directory(directory(HOME / "tasks") / key)
         for name, body in documents(t, events):
             publish(folder / name, body)
-    finally:
-        os.close(fd)
     return str(folder / "TASK.md")
