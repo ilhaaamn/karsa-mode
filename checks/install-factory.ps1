@@ -18,15 +18,16 @@ try {
     if (!(Test-Path -LiteralPath $python -PathType Leaf)) {
         $found = $false
         foreach ($name in 'python.exe', 'py.exe', 'python3.exe') {
-            $exe = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue
-            if (!$exe) { continue }
             $options = @()
             if ($name -eq 'py.exe') { $options = @('-3') }
-            & $exe.Source @options -I -c 'import sys; sys.exit(sys.version_info < (3, 10))'
-            if ($LASTEXITCODE -eq 0) {
-                $found = $true
-                break
+            foreach ($exe in (Get-Command $name -CommandType Application -ErrorAction SilentlyContinue)) {
+                & $exe.Source @options -I -c 'import sys; sys.exit(sys.version_info < (3, 10))'
+                if ($LASTEXITCODE -eq 0) {
+                    $found = $true
+                    break
+                }
             }
+            if ($found) { break }
         }
         if (!$found) { throw 'Install Python 3.10+ with python, py or python3 on PATH.' }
         & $exe.Source @options -m venv (Join-Path $base 'venv')

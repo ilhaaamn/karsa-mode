@@ -9,7 +9,7 @@ if ((Get-Command karsa).Source -ne $expected) { throw 'Wrong launcher' }
 if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains (Split-Path $expected)) {
   throw 'Missing user PATH entry'
 }
-$gitBin = Split-Path (Get-Command git.exe).Source
+$gitBin = Split-Path (Get-Command git.exe | Select-Object -First 1).Source
 $env:Path = "$(Split-Path $expected);$gitBin;$env:SystemRoot\System32"
 $health = karsa doctor | ConvertFrom-Json
 if (!$health.api -or !$health.dashboard -or $health.sqlite -ne 'ok') { throw 'Factory unhealthy' }
