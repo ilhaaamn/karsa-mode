@@ -16,6 +16,8 @@ if (!$health.api -or !$health.dashboard -or $health.sqlite -ne 'ok') { throw 'Fa
 karsa task list
 if ($LASTEXITCODE) { throw 'Task list failed' }
 Set-Location $env:GITHUB_WORKSPACE
+git switch -c factory-registration-test
+if ($LASTEXITCODE) { throw "Could not create test branch" }
 $env:KARSA_ENTRY = 'orc'
 $response = & $expected run start --agent copilot --title 'PowerShell check' --plan
 if ($LASTEXITCODE) { throw 'Registration failed' }
