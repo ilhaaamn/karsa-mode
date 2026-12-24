@@ -59,3 +59,33 @@ select{flex:1;min-width:110px}
 .project-options p {padding:12px;color:#657389}
 .overlay {z-index:3}
 @media(max-width:900px){.project-menu{left:0;right:auto}.project-picker{width:100%}.project-button{width:100%}}
+
+/* Give acceptance cases room without widening the other task tabs. */
+.spec-drawer{width:min(1040px,100%)}
+.spec-drawer nav{z-index:1}
+.spec-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0;color:#526379}
+.spec-meta small{margin-left:auto}
+.spec-document{font-size:15px;line-height:1.68;color:#304156;overflow-wrap:anywhere}
+.spec-document :is(h1,h2,h3,h4,h5,h6){display:block;font-weight:650;line-height:1.3;color:#172535;margin:1.3em 0 .6em}
+.spec-document h1{font-size:23px;margin-top:12px}
+.spec-document h2{font-size:19px}
+.spec-document h3{font-size:17px}
+.spec-document strong{display:inline;font-size:inherit;color:#172535;margin:0;font-weight:650}
+.spec-document p,.spec-document ul,.spec-document ol{margin:12px 0}
+.spec-document ul,.spec-document ol{list-style:disc;padding-left:24px}
+.spec-document ol{list-style:decimal}
+.spec-document blockquote,.spec-approval{padding:10px 16px;margin:16px 0;background:#f1f6fb;border-left:3px solid #89a5c2}
+.spec-document blockquote p{margin:0}
+.spec-approval{background:#edf8f3;border-color:#308768}
+.spec-document a{color:#126d58;text-decoration:underline}
+.spec-document code{font:13px/1.6 ui-monospace,monospace;background:#edf2f7;padding:2px 4px;border-radius:4px}
+.spec-document pre{background:#edf2f7;overflow:auto;white-space:pre;padding:12px}
+.spec-table{overflow:auto;border-radius:9px;border:1px solid #d8e1ea;margin:22px 0}
+.spec-table table{border-collapse:collapse;width:100%;min-width:790px;font-size:14px;line-height:1.5}
+.spec-table th,.spec-table td{text-align:left;vertical-align:top;padding:13px 12px}
+.spec-table th{background:#eaf0f6;color:#334860;font-weight:650}
+.spec-table td{border-top:1px solid #dbe3ec}
+.spec-table tr:nth-child(even){background:#f8fafc}
+.spec-table td:first-child{white-space:nowrap;font-weight:650;color:#146349}
+.spec-drawer details{margin-top:18px;border-top:1px solid #dde3ec;padding:14px 0}
+.spec-drawer summary{cursor:pointer;font-weight:600;color:#146349}

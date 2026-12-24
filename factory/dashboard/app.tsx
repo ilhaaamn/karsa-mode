@@ -2,6 +2,7 @@ import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ProjectFilter} from './ProjectFilter'
 import {loadProjects,saveProjects} from './projects'
+import {SpecDocument} from './SpecDocument'
 import './style.css'
 
 type Entry={type:string,created:string,candidate:string,spec_version:number,skill:string,event_id:string,payload:Record<string,unknown>}
@@ -93,21 +94,56 @@ function App(){
      {isReport(page)&&entries(t,page).reverse().map(e=><Report key={e.event_id} task={t} e={e}/>)}</div></article>)}
 
   </main>
-  {active&&<div className="overlay" onClick={()=>select('')}><aside role="dialog" aria-label="Task details" onClick={e=>e.stopPropagation()}>
+  {active&&<div className="overlay" onClick={()=>select('')}><aside className={tab==='Spec'?'spec-drawer':''} role="dialog"  aria-label="Task details" onClick={e=>e.stopPropagation()}>
     <button className="float-right" onClick={()=>select('')}>Close ×</button><small>{active.id} · {active.status}</small><h1>{active.title}</h1>
     <nav>{Object.keys(tabs).map(p=><button key={p} aria-pressed={tab===p} onClick={()=>show(p)}>{p}</button>)}</nav>
     {tab==='Overview'?<pre>{[active.repo,'Agent · '+active.agent,'Stage · '+(active.stage||'—'),active.detail,'Started '+time(active.created),'Updated '+time(active.updated),...active.events.filter(e=>e.type.startsWith('stage.')).reverse().map(e=>time(e.created)+' · '+e.skill+' · '+e.type.split('.')[1])].join('\n')}</pre>:
+    tab==='Spec'?<Specifications task={active}/>:
     tab==='Git'?<pre>{['base_branch','base_commit','branch','worktree','candidate','integration_path','integration'].map(k=>k+'   '+(active[k as keyof Task]||'—')).join('\n')}</pre>:
     entries(active,tab).length?entries(active,tab).slice().reverse().map(e=><Report key={e.event_id} task={active} e={e}/>):<p>No records yet.</p>}
   </aside></div>}
  </>
 }
+function Specifications({task}: {task: Task}) {
+ const events = entries(task, 'Spec')
+ const versions = unique(events.map(e => String(e.spec_version))).sort((a,b) => Number(b)-Number(a))
+ if (!versions.length) return <p>No specification recorded.</p>
+ return <div key={task.id}>{versions.map((version, index) => {
+   const records = events.filter(e => String(e.spec_version) === version)
+   const submitted = records.find(e => e.type === 'spec.submitted')
+   const restored = records.find(e => e.type === 'spec.reconstructed')
+   const approvals = records.filter(e => e.type === 'spec.approved')
+   const document = restored || submitted
+   const content = <>
+     <div className="spec-meta">
+       <b>Specification v{version}</b>
+       <span className={approvals.length ? 'pill' : ''}>
+         {approvals.length ? (restored ? 'Original scope approved' : 'Approved') : 'No approval recorded'}
+       </span>
+       {document && <small>{time(document.created)}</small>}
+     </div>
+     {document && <SpecDocument source={String(document.payload.text ?? '')}/>}
+     {restored && submitted && <details><summary>Original recorded submission</summary>
+       <SpecDocument source={String(submitted.payload.text ?? '')}/>
+     </details>}
+     {approvals.map(e => <div key={e.event_id} className="spec-approval">
+       <b>Approval recorded · {time(e.created)}</b>
+       <p>{String(e.payload.text ?? '')}</p>
+     </div>)}
+   </>
+   return index === 0 ? <div key={version}>{content}</div>
+     : <details key={version}><summary>Earlier specification v{version}</summary>{content}</details>
+ })}</div>
+}
+
 function Report({e,task}:{e:Entry,task:Task}){
  const previous=e.spec_version<task.spec_version
  const other=e.candidate&&task.candidate&&e.candidate!==task.candidate&&e.candidate!==task.integration
  return <section className="report"><strong>{e.type==='review.completed'?String(e.payload.reviewer)+' · '+String(e.payload.verdict):e.type.replace('.',' ')} {e.skill&&' · '+e.skill}</strong>
  <small title={e.created+' UTC'}>{time(e.created)} · {e.spec_version?'Spec v'+e.spec_version:'No spec'} {previous&&' · Earlier spec'} {other&&' · Other candidate'}</small>
  {e.candidate&&<code className="block">{e.candidate}</code>}
- {Object.entries(e.payload).map(([k,v])=><pre key={k}><b>{k} </b>{typeof v==='string'?v:JSON.stringify(v,null,2)}</pre>)}</section>
+ {Object.entries(e.payload).map(([k,v])=>e.type.startsWith('spec.')&&k==='text'&&typeof v==='string'
+   ? <SpecDocument key={k} source={v}/>
+   : <pre key={k}><b>{k} </b>{typeof v==='string'?v:JSON.stringify(v,null,2)}</pre>)}</section>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
