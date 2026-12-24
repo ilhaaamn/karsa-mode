@@ -31,28 +31,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install Factory and resolve karsa from PowerShell
-        shell: ${{ matrix.shell }}
-        run: |
-          $project = Join-Path $env:RUNNER_TEMP 'Factory test'
-          New-Item -ItemType Directory -Path $project | Out-Null
-          $env:KARSA_HOME = Join-Path $project '.karsa'
-          & ./checks/install-factory.ps1 -Project $project
-          Set-Location $project
-          $expected = Join-Path $project '.karsa\bin\karsa.cmd'
-          if ((Get-Command karsa).Source -ne $expected) { throw 'Wrong launcher' }
-          if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains (Split-Path $expected)) {
-            throw 'Missing user PATH entry'
-          }
-          $gitBin = Split-Path (Get-Command git.exe).Source
-          $env:Path = "$(Split-Path $expected);$gitBin;$env:SystemRoot\System32"
-          $health = karsa doctor | ConvertFrom-Json
-          if (!$health.api -or !$health.dashboard -or $health.sqlite -ne 'ok') { throw 'Factory unhealthy' }
-          karsa task list
-          if ($LASTEXITCODE) { throw 'Task list failed' }
-          Set-Location $env:GITHUB_WORKSPACE
-          $env:KARSA_ENTRY = 'orc'
-          $response = & $expected run start --agent copilot --title 'PowerShell check' --plan
-          if ($LASTEXITCODE) { throw 'Registration failed' }
-          $task = $response | ConvertFrom-Json
-          if (!$task.id -or !$task.context -or $task.agent -ne 'copilot') { throw 'Invalid registration' }
+      - name: Test Factory in Windows PowerShell 5.1
+        if: matrix.shell == 'powershell'
+        shell: powershell
+        run: ./checks/test-factory-install.ps1
+      - name: Test Factory in PowerShell 7
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
+        run: ./checks/test-factory-install.ps1

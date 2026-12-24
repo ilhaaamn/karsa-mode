@@ -1,0 +1,23 @@
+$ErrorActionPreference = 'Stop'
+$project = Join-Path $env:RUNNER_TEMP 'Factory test'
+New-Item -ItemType Directory -Path $project | Out-Null
+$env:KARSA_HOME = Join-Path $project '.karsa'
+& ./checks/install-factory.ps1 -Project $project
+Set-Location $project
+$expected = Join-Path $project '.karsa\bin\karsa.cmd'
+if ((Get-Command karsa).Source -ne $expected) { throw 'Wrong launcher' }
+if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains (Split-Path $expected)) {
+  throw 'Missing user PATH entry'
+}
+$gitBin = Split-Path (Get-Command git.exe).Source
+$env:Path = "$(Split-Path $expected);$gitBin;$env:SystemRoot\System32"
+$health = karsa doctor | ConvertFrom-Json
+if (!$health.api -or !$health.dashboard -or $health.sqlite -ne 'ok') { throw 'Factory unhealthy' }
+karsa task list
+if ($LASTEXITCODE) { throw 'Task list failed' }
+Set-Location $env:GITHUB_WORKSPACE
+$env:KARSA_ENTRY = 'orc'
+$response = & $expected run start --agent copilot --title 'PowerShell check' --plan
+if ($LASTEXITCODE) { throw 'Registration failed' }
+$task = $response | ConvertFrom-Json
+if (!$task.id -or !$task.context -or $task.agent -ne 'copilot') { throw 'Invalid registration' }
