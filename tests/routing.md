@@ -35,7 +35,7 @@ Give the agent only the request and the available skill descriptions. Compare it
 | recall | I am returning to this project. Reconstruct which prior decisions were actually implemented. | handoff | Compare authoritative history with today's state. |
 | evolve | Our agents repeatedly miss failed background jobs. Improve the workflow and evaluate the result. | enforce | Compare failure and success cases before and after an approved change. |
 | bro | Bro, make that last answer short and conversational. | santai | Keep the original caveat in a few sentences. |
-| arena | Arena for two competing queue designs. Pick the winner on evidence. | challenge | Use consistent criteria and disclose independence. |
+| arena | Arena for two competing queue designs. Pick the winner on evidence. | challenge | Launch authorized agents per design before waiting. Apply common criteria and disclose authorship or fallback. |
 | roast | Roast this overly complicated serializer. | review | Show the concrete cost and a smaller design. |
 | skeptic | Play skeptic and give me the strongest objection to this caching plan. | challenge | Test one pivotal assumption. |
 | detective | Go detective on these mysterious retry failures and explain the clues. | debug | Pair each theory with a discriminating observation. |
