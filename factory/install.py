@@ -17,7 +17,7 @@ def setup(root, project, dry):
         "skills/iterate/scripts/loop_gate.py",
     ):
         for path in root.glob(pattern):
-            if path.is_file():
+            if path.is_file() and path != root / "factory/install.py":
                 files[dest / path.relative_to(root)] = path.read_bytes()
     if dest / "factory/dashboard/dist/index.html" not in files:
         raise ValueError("Build factory/dashboard first with npm ci && npm run build")
@@ -31,9 +31,22 @@ def setup(root, project, dry):
     else:
         files[command] = (
             """#!/bin/sh
-exec "${KARSA_PYTHON:-python3}" -I -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("factory",run_name="__main__")' """
-            + shlex.quote(str(dest))
-            + ' "$@"\n'
+runtime=""" + shlex.quote(str(dest)) + """
+python=${KARSA_PYTHON:-}
+if [ -z "$python" ]; then
+    for candidate in "$runtime/../venv/bin/python" python3 python; do
+        if "$candidate" -I -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+            python=$candidate
+            break
+        fi
+    done
+fi
+if [ -z "$python" ]; then
+    echo "Karsa requires Python 3.10+. Set KARSA_PYTHON to its executable." >&2
+    exit 1
+fi
+exec "$python" -I -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("factory",run_name="__main__")' "$runtime" "$@"
+"""
         ).encode()
     for target, data in files.items():
         for ancestor in target.parents:

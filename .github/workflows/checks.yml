@@ -19,6 +19,9 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
   windows-export:
     runs-on: windows-latest
+    strategy:
+      matrix:
+        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +32,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install Factory and resolve karsa from PowerShell
-        shell: pwsh
+        shell: ${{ matrix.shell }}
         run: |
           $project = Join-Path $env:RUNNER_TEMP 'Factory test'
           New-Item -ItemType Directory -Path $project | Out-Null
@@ -41,6 +44,15 @@ jobs:
           if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains (Split-Path $expected)) {
             throw 'Missing user PATH entry'
           }
+          $gitBin = Split-Path (Get-Command git.exe).Source
+          $env:Path = "$(Split-Path $expected);$gitBin;$env:SystemRoot\System32"
           $health = karsa doctor | ConvertFrom-Json
           if (!$health.api -or !$health.dashboard -or $health.sqlite -ne 'ok') { throw 'Factory unhealthy' }
           karsa task list
+          if ($LASTEXITCODE) { throw 'Task list failed' }
+          Set-Location $env:GITHUB_WORKSPACE
+          $env:KARSA_ENTRY = 'orc'
+          $response = & $expected run start --agent copilot --title 'PowerShell check' --plan
+          if ($LASTEXITCODE) { throw 'Registration failed' }
+          $task = $response | ConvertFrom-Json
+          if (!$task.id -or !$task.context -or $task.agent -ne 'copilot') { throw 'Invalid registration' }
