@@ -10,6 +10,7 @@ else:
 
 class LinkedIntegration(unittest.TestCase):
     setUp = test_factory.Factory.setUp
+    init_repo = test_factory.Factory.init_repo
     git = test_factory.Factory.git
     cli = test_factory.Factory.cli
     start = test_factory.Factory.start
