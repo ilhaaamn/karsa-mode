@@ -1,3 +1,4 @@
+import {Timeline,time} from './Timeline'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ProjectFilter} from './ProjectFilter'
@@ -6,8 +7,8 @@ import {SpecDocument} from './SpecDocument'
 import {TaskActions} from './TaskActions'
 import './style.css'
 
-type Entry={type:string,created:string,candidate:string,spec_version:number,skill:string,event_id:string,payload:Record<string,unknown>}
-type Task={archived:boolean,spec_version:number,integration_path:string,id:string,title:string,status:string,stage:string,agent:string,repo:string,detail:string,
+export type Entry={type:string,created:string,candidate:string,spec_version:number,skill:string,event_id:string,payload:Record<string,unknown>}
+export type Task={archived:boolean,spec_version:number,integration_path:string,id:string,title:string,status:string,stage:string,agent:string,repo:string,detail:string,
   base_branch:string,base_commit:string,branch:string,worktree:string,candidate:string,integration:string,updated:string,created:string,events:Entry[]}
 const lanes:Record<string,string[]>={
   Running:['Allocated','Running'],Waiting:['Blocked','Waiting','Interrupted'],Review:['Review'],
@@ -16,7 +17,6 @@ const tabs:Record<string,string[]>={Overview:[],Spec:['spec'],Decisions:['decisi
 const pages=['Overview','Board','Projects','Decisions','Reviews','Worktrees','Merge queue','Inbox','Archived']
 const project=(t:Task)=>t.repo.split('/').pop()||t.repo
 const count=(n:number)=>n+' task'+(n===1?'':'s')
-const time=(value:string)=>new Date(value.replace(' ','T')+'Z').toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
 const isReport=(page:string)=>page==='Reviews'||page==='Decisions'
 const entries=(t:Task,tab:string)=>t.events.filter(e=>!tabs[tab]?.length||tabs[tab].includes(e.type.split('.')[0]))
 const unique=(s:string[])=>[...new Set(s)]
@@ -101,7 +101,7 @@ function App(){
      })}
    </div>:rows.map(t=><article key={t.id}>{card(t)}<div>{t.repo} · {t.status}
      {page==='Worktrees'&&<pre>{[t.worktree,t.integration_path].filter(Boolean).join('\n')}</pre>}
-     {isReport(page)&&entries(t,page).reverse().map(e=><Report key={e.event_id} task={t} e={e}/>)}</div></article>)}
+     {isReport(page)&&<Timeline task={t} rows={entries(t,page)}/>}</div></article>)}
 
   </main>
   {active&&<div className="overlay" onClick={()=>select('')}><aside className={tab==='Spec'?'spec-drawer':''} role="dialog"  aria-label="Task details" onClick={e=>e.stopPropagation()}>
@@ -109,10 +109,11 @@ function App(){
     {['Done','Cancelled'].includes(active.status)&&<TaskActions key={active.id} id={active.id} archived={active.archived}
       done={text=>{select('');notify(text);refresh(v=>v+1)}}/>}
     <nav>{Object.keys(tabs).map(p=><button key={p} aria-pressed={tab===p} onClick={()=>show(p)}>{p}</button>)}</nav>
-    {tab==='Overview'?<pre>{[active.repo,'Agent · '+active.agent,'Stage · '+(active.stage||'—'),active.detail,'Started '+time(active.created),'Updated '+time(active.updated),...active.events.filter(e=>e.type.startsWith('stage.')).reverse().map(e=>time(e.created)+' · '+e.skill+' · '+e.type.split('.')[1])].join('\n')}</pre>:
+    {tab==='Overview'?<><pre>{[active.repo,'Agent · '+active.agent,'Stage · '+(active.stage||'—'),active.detail,'Started '+time(active.created),'Updated '+time(active.updated)].join('\n')}</pre>
+      <Timeline task={active} rows={active.events}/></>:
     tab==='Spec'?<Specifications task={active}/>:
     tab==='Git'?<pre>{['base_branch','base_commit','branch','worktree','candidate','integration_path','integration'].map(k=>k+'   '+(active[k as keyof Task]||'—')).join('\n')}</pre>:
-    entries(active,tab).length?entries(active,tab).slice().reverse().map(e=><Report key={e.event_id} task={active} e={e}/>):<p>No records yet.</p>}
+    <Timeline task={active} rows={entries(active,tab)}/>}
   </aside></div>}
  </>
 }
@@ -148,14 +149,4 @@ function Specifications({task}: {task: Task}) {
  })}</div>
 }
 
-function Report({e,task}:{e:Entry,task:Task}){
- const previous=e.spec_version<task.spec_version
- const other=e.candidate&&task.candidate&&e.candidate!==task.candidate&&e.candidate!==task.integration
- return <section className="report"><strong>{e.type==='review.completed'?String(e.payload.reviewer)+' · '+String(e.payload.verdict):e.type.replace('.',' ')} {e.skill&&' · '+e.skill}</strong>
- <small title={e.created+' UTC'}>{time(e.created)} · {e.spec_version?'Spec v'+e.spec_version:'No spec'} {previous&&' · Earlier spec'} {other&&' · Other candidate'}</small>
- {e.candidate&&<code className="block">{e.candidate}</code>}
- {Object.entries(e.payload).map(([k,v])=>e.type.startsWith('spec.')&&k==='text'&&typeof v==='string'
-   ? <SpecDocument key={k} source={v}/>
-   : <pre key={k}><b>{k} </b>{typeof v==='string'?v:JSON.stringify(v,null,2)}</pre>)}</section>
-}
 createRoot(document.getElementById('root')!).render(<App/>)
