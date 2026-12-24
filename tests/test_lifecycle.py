@@ -24,7 +24,7 @@ class Lifecycle(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.home = Path(tmp.name)
+        self.home = Path(tmp.name).resolve()
         for module in (store, markdown):
             override = patch.object(module, "HOME", self.home)
             override.start()
