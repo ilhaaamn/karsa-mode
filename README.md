@@ -168,3 +168,16 @@ See the [orc protocol](skills/orc/references/factory.md) for native Git commands
 ```
 
 The CLI trusts the local account and agent instructions. Entry and context variables prevent accidental activation, but cannot authenticate the original chat command or operator identity. The loopback dashboard exposes the recorded content to local clients. Use only on a trusted machine. No background worker is installed. Active orc runs drive the queue. Coordinate external Git users during promotion. Git locks alone cannot exclude every checkout change between inspection and fast-forward.
+
+### Task Markdown
+
+Factory automatically refreshes a private folder under `~/.karsa/tasks/<task-id>/` (or `$KARSA_HOME/tasks/<task-id>/`) when the CLI records a task change. Open `TASK.md` for status, repository and links to `SPEC.md`, `DECISIONS.md`, `REVIEWS.md`, `EVIDENCE.md` and `TIMELINE.md`. Individual revisions and reviews live in `specs/v1.md`, `reviews/R-001.md` and subsequent numbered files. These records survive Git worktree cleanup.
+
+SQLite remains authoritative. Keep personal notes in separate files. Generated pages are replaced on refresh. The exporter refuses to overwrite unmarked files or follow symlinks. If Markdown output fails, the CLI warns on stderr and preserves the database result. Resolve the file issue and rebuild from SQLite without replaying the original action.
+
+```sh
+karsa task export KSF-example
+karsa task export --all
+```
+
+Use the second command after upgrading to backfill existing tasks. Both commands print the paths to the generated task summaries as JSON. The exports contain submitted reports, so keep the directory private.

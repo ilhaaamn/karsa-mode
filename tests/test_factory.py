@@ -353,3 +353,61 @@ class Factory(unittest.TestCase):
         self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
         self.env = other
         self.assertEqual(self.cli("merge", "prepare")["status"], "Integrating")
+
+    def test_markdown_history_and_rebuild(self):
+        t, sha = self.start()
+        folder = self.root / "home/tasks" / t["id"]
+        self.assertEqual(
+            {p.name for p in folder.glob("*.md")},
+            {
+                "TASK.md",
+                "SPEC.md",
+                "REVIEWS.md",
+                "DECISIONS.md",
+                "EVIDENCE.md",
+                "TIMELINE.md",
+            },
+        )
+        self.cli("spec", "submit", "--text", "First draft")
+        self.cli("spec", "approve", "--version", "1", "--text", "Confirmed")
+        self.cli("spec", "submit", "--text", "Second draft")
+        self.cli("decision", "record", "--text", "ADR-1 · Use SQLite")
+        self.cli("evidence", "attach", "--text", "Example passed")
+        self.approve(sha)
+        self.approve(sha)
+        self.cli("task", "cancel")
+        self.assertIn("Cancelled", (folder / "TASK.md").read_text())
+        self.assertIn("Approved", (folder / "specs/v1.md").read_text())
+        self.assertIn("First draft", (folder / "specs/v1.md").read_text())
+        self.assertIn("Second draft", (folder / "specs/v2.md").read_text())
+        self.assertIn("No approval recorded", (folder / "SPEC.md").read_text())
+        self.assertIn("ADR-1 · Use SQLite", (folder / "DECISIONS.md").read_text())
+        self.assertIn("Example passed", (folder / "EVIDENCE.md").read_text())
+        self.assertIn("reviews/R-002.md", (folder / "REVIEWS.md").read_text())
+        self.assertIn(sha, (folder / "reviews/R-001.md").read_text())
+        self.assertIn("task cancel", (folder / "TIMELINE.md").read_text())
+        before = {p: p.read_text() for p in folder.rglob("*.md")}
+        self.assertNotIn(t["context"], "".join(before.values()))
+        for path in before:
+            path.unlink()
+        self.cli("task", "export", "--all")
+        self.assertEqual(before, {p: p.read_text() for p in folder.rglob("*.md")})
+
+    def test_markdown_write_failure_preserves_sqlite_and_unmanaged_files(self):
+        t, _ = self.start()
+        folder = self.root / "home/tasks" / t["id"]
+        path = folder / "SPEC.md"
+        path.write_text("operator note")
+        self.cli("spec", "submit", "--text", "durable")
+        self.assertEqual(self.cli("task", "show")["spec_version"], 1)
+        self.assertEqual(path.read_text(), "operator note")
+        self.cli("task", "export", t["id"], fail=True)
+        path.unlink()
+        self.cli("task", "export", t["id"])
+        self.assertIn("durable", path.read_text())
+        outside = self.root / "elsewhere"
+        outside.mkdir()
+        folder.rename(self.root / "saved")
+        folder.symlink_to(outside)
+        self.cli("task", "export", t["id"], fail=True)
+        self.assertEqual(list(outside.iterdir()), [])

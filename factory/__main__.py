@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 from .integration import advance, cleanup, gate, git, workspace
+from .markdown import export_task
 from .store import HOME, ROOT, connect, history, record, snapshot, task, update
 
 
@@ -319,7 +320,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog=(
-            "Inspection: doctor, dashboard, status, task list/show/history, merge queue. "
+            "Inspection: doctor, dashboard, status, task list/show/history/export (ID or --all), merge queue. "
             "Scoped: task cancel/resume, run start/workspace-ready/heartbeat/progress/wait/block/interrupt/complete, "
             "stage start/complete, spec submit/approve, decision record, review submit, finding update, "
             "event submit, evidence attach, merge enqueue/prepare/promote/recover/cleanup."
@@ -335,6 +336,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     for flag in ("plan", "json"):
         parser.add_argument("--" + flag, action="store_true")
+    parser.add_argument("--all", action="store_true")
     a = parser.parse_args()
     try:
         if a.group == "dashboard":
@@ -342,9 +344,35 @@ def main():
 
             return serve(a.port)
         db = connect()
-        with db:
-            db.execute("BEGIN IMMEDIATE")
-            result = run(db, a)
+        if (a.group, a.action) == ("task", "export"):
+            if a.all and a.key:
+                parser.error("Choose one task ID or --all")
+            keys = (
+                [r[0] for r in db.execute("SELECT id FROM tasks")]
+                if a.all
+                else [a.key or os.getenv("KARSA_TASK")]
+            )
+            print(json.dumps({"files": [export_task(db, k) for k in keys]}))
+            return
+        if a.all:
+            parser.error("--all requires task export")
+        key = a.key or os.getenv("KARSA_TASK")
+        try:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                result = run(db, a)
+                if (a.group, a.action) == ("run", "start"):
+                    key = result["id"]
+        finally:
+            # Git preparation can commit a blocked status before raising.
+            if db.total_changes and key:
+                try:
+                    export_task(db, key)
+                except (OSError, ValueError, sqlite3.Error) as exc:
+                    print(
+                        f"Markdown refresh failed ({exc}). Retry karsa task export {key}",
+                        file=sys.stderr,
+                    )
         print(json.dumps(result))
     except (
         ValueError,
