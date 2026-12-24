@@ -271,6 +271,37 @@ class Factory(unittest.TestCase):
         self.cli("event", "submit", "--file", self.file(e))
         self.assertEqual(self.cli("task", "show")["status"], "Integrating")
 
+    @unittest.skipUnless(os.name == "posix", "Unix launcher")
+    def test_launcher_with_only_python_on_path(self):
+        import shutil
+        from factory.install import setup
+
+        fixture = self.root / "fixture"
+        dist = fixture / "factory/dashboard/dist"
+        dist.mkdir(parents=True)
+        (dist / "index.html").write_text("built")
+        for path in (ROOT / "factory").glob("*.py"):
+            shutil.copy(path, fixture / "factory")
+        project = self.root / "home with spaces"
+        project.mkdir()
+        setup(fixture, project, False)
+        launcher = project / ".local/bin/karsa"
+        env = dict(self.env, PATH=str(launcher.parent))
+        env.pop("KARSA_PYTHON", None)
+        missing = subprocess.run(
+            ["karsa", "--help"], cwd=project, env=env, capture_output=True, text=True
+        )
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("KARSA_PYTHON", missing.stderr)
+        (launcher.parent / "python").symlink_to(sys.executable)
+        for executable in (None, sys.executable):
+            if executable:
+                env["KARSA_PYTHON"] = executable
+            help_text = subprocess.check_output(
+                ["karsa", "--help"], cwd=project, env=env, text=True
+            )
+            self.assertIn("dashboard", help_text)
+
     def test_install_symlink(self):
         from factory.install import setup
 

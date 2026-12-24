@@ -4,11 +4,49 @@ Use only from the operator's explicit orc request. No other skill starts a run. 
 
 From the original checkout, use a fresh private path for RUN. Add `--plan` for read-only work. Substitute the actual agent and a sanitized title.
 
+### Windows PowerShell 5.1 and PowerShell 7
+
+Use the Windows launcher, including in IntelliJ Copilot. Never pass the Unix launcher to PowerShell. For Python helper scripts such as the goal gate, use `& "$HOME\.karsa\venv\Scripts\python.exe"` followed by the script path and arguments. For a custom installation adjust the prefix. Keep the same shell context for subsequent commands.
+
+```powershell
+$cli = Join-Path $HOME '.karsa\bin\karsa.cmd'
+if (!(Test-Path -LiteralPath $cli)) { throw 'Windows Factory launcher missing' }
+$runFile = [IO.Path]::GetTempFileName()
+$previousEntry = $env:KARSA_ENTRY
+try {
+    $env:KARSA_ENTRY = 'orc'
+    $response = & $cli run start --agent copilot --title $title
+    if ($LASTEXITCODE) { throw 'Factory registration failed' }
+    [IO.File]::WriteAllText($runFile, ($response -join "`n"))
+    $task = $response | ConvertFrom-Json
+    $env:KARSA_TASK = $task.id
+    $env:KARSA_CONTEXT = $task.context
+} finally {
+    $env:KARSA_ENTRY = $previousEntry
+}
+```
+
+For an authorized write only, first perform the checkout checks below. Stop on any error.
+
+```powershell
+git worktree add -b $task.branch $task.worktree $task.base_commit
+if ($LASTEXITCODE) { throw 'Worktree creation failed' }
+& $cli run workspace-ready
+if ($LASTEXITCODE) { throw 'Workspace registration failed' }
+Set-Location -LiteralPath $task.worktree -ErrorAction Stop
+```
+
+Use `& $cli` in place of `karsa` for subsequent commands. Continue with **Record actual progress**.
+
+### Unix shells
+
 ```sh
 umask 077
 RUN=$(mktemp)
 KARSA_ENTRY=orc karsa run start --agent codex --title "$TITLE" > "$RUN"
-field() { python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$RUN" "$1"; }
+PY=${KARSA_PYTHON:-"$HOME/.karsa/venv/bin/python"}
+if [ ! -x "$PY" ]; then PY=$(command -v python3 || command -v python); fi
+field() { "$PY" -c 'import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$RUN" "$1"; }
 export KARSA_TASK=$(field id)
 export KARSA_CONTEXT=$(field context)
 ```

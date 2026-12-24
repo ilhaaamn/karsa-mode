@@ -15,8 +15,26 @@ try {
     if ($LASTEXITCODE) { throw 'Dashboard dependency installation failed.' }
     npm.cmd --prefix factory/dashboard run build
     if ($LASTEXITCODE) { throw 'Dashboard build failed.' }
-    python -m venv (Join-Path $base 'venv')
-    if ($LASTEXITCODE) { throw 'Python environment creation failed.' }
+    if (!(Test-Path -LiteralPath $python -PathType Leaf)) {
+        $found = $false
+        foreach ($name in 'python.exe', 'py.exe', 'python3.exe') {
+            $options = @()
+            if ($name -eq 'py.exe') { $options = @('-3') }
+            foreach ($exe in (Get-Command $name -CommandType Application -ErrorAction SilentlyContinue)) {
+                & $exe.Source @options -I -c 'import sys; sys.exit(sys.version_info < (3, 10))'
+                if ($LASTEXITCODE -eq 0) {
+                    $found = $true
+                    break
+                }
+            }
+            if ($found) { break }
+        }
+        if (!$found) { throw 'Install Python 3.10+ with python, py or python3 on PATH.' }
+        & $exe.Source @options -m venv (Join-Path $base 'venv')
+    } else {
+        & $python -I -c 'import sys; sys.exit(sys.version_info < (3, 10))'
+    }
+    if ($LASTEXITCODE) { throw 'Factory requires a working Python 3.10+ virtual environment.' }
     & $python -m pip install -r factory/requirements.txt
     if ($LASTEXITCODE) { throw 'Factory dependency installation failed.' }
     & $python checks/install.py --project $Project --agent codex --factory orc

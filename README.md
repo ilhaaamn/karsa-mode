@@ -150,7 +150,7 @@ Factory adds a per-user Kanban board, execution history and a local integration 
 
 ### Windows (PowerShell)
 
-From the repository root, check that `python`, `npm.cmd` and `git` are available. Run the following in your current PowerShell session.
+Windows PowerShell 5.1 and PowerShell 7 support the installer. From the repository root, check that Python 3.10+ (`python`, `py -3` or `python3`), `npm.cmd` and `git` are available. Run the following in your current PowerShell session.
 
 ```powershell
 .\checks\install-factory.ps1
@@ -163,13 +163,25 @@ The script builds the dashboard, creates or reuses `$HOME\.karsa\venv`, installs
 
 Restart other terminals and agent hosts to pick up the change. If they still inherit an old PATH, sign out and back in. Use `Get-Command karsa -All` to check for another launcher. To bypass PATH, run `& "$HOME\.karsa\bin\karsa.cmd" doctor`.
 
+For GitHub Copilot in IntelliJ, restart IntelliJ and its parent launcher after installation. In the PowerShell session used by Copilot, check which launcher resolves. If the session inherited an old PATH, use the Windows launcher directly or put its directory first for this session.
+
+```powershell
+Get-Command karsa -All
+& "$HOME\.karsa\bin\karsa.cmd" doctor
+$env:Path = "$HOME\.karsa\bin;$env:Path"
+karsa doctor
+```
+
+The Windows launcher calls the venv's `python.exe` directly. The extensionless `~/.local/bin/karsa` is for Unix shells.
+
 ### macOS and Linux
 
 ```sh
 (cd factory/dashboard && npm ci && npm run build)
-python3 -m venv "$HOME/.karsa/venv"
+PY=$(command -v python3 || command -v python)
+"$PY" -m venv "$HOME/.karsa/venv"
 "$HOME/.karsa/venv/bin/python" -m pip install -r factory/requirements.txt
-python3 checks/install.py --project "$HOME" --agent codex --factory orc
+"$HOME/.karsa/venv/bin/python" checks/install.py --project "$HOME" --agent codex --factory orc
 export PATH="$HOME/.local/bin:$PATH"
 export KARSA_PYTHON="$HOME/.karsa/venv/bin/python"
 karsa doctor
