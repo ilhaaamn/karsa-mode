@@ -50,14 +50,16 @@ class Factory(unittest.TestCase):
             KARSA_HOME=str(self.root / "home"),
             GIT_CONFIG_GLOBAL=os.devnull,
             GIT_CONFIG_NOSYSTEM="1",
-            GIT_AUTHOR_NAME="test",
-            GIT_AUTHOR_EMAIL="test@example.org",
-            GIT_COMMITTER_NAME="test",
-            GIT_COMMITTER_EMAIL="test@example.org",
         )
         for name in ("KARSA_TASK", "KARSA_CONTEXT", "KARSA_ENTRY"):
             self.env.pop(name, None)
-        self.git("init", "-b", "develop")
+        self.init_repo("develop")
+
+    def init_repo(self, branch):
+        self.git("init", "-b", branch)
+        # Factory strips GIT_* variables when merging in linked worktrees.
+        self.git("config", "--local", "user.name", "test")
+        self.git("config", "--local", "user.email", "test@example.org")
         self.git("commit", "--allow-empty", "-m", "start")
 
     def git(self, *args, path=None):
@@ -144,6 +146,7 @@ class Factory(unittest.TestCase):
         t, sha = self.start()
         self.cli("merge", "enqueue", "--file", self.approve(sha))
         c = self.cli("merge", "prepare")["integration"]
+        self.assertEqual(self.git("show", "-s", "--format=%cn <%ce>", c), "test <test@example.org>")
         self.cli("stage", "start", "--skill", "verify")
         self.cli("run", "heartbeat")
         self.cli("stage", "complete", "--skill", "verify")
@@ -286,8 +289,7 @@ class Factory(unittest.TestCase):
         original = self.repo
         self.repo = self.root / "other"
         self.repo.mkdir()
-        self.git("init", "-b", "main")
-        self.git("commit", "--allow-empty", "-m", "start")
+        self.init_repo("main")
         _other, tip = self.start()
         self.cli("merge", "enqueue", "--file", self.approve(tip))
         self.cli("merge", "prepare")
