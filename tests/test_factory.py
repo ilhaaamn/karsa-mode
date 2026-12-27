@@ -142,9 +142,83 @@ class Factory(unittest.TestCase):
             }
         )
 
+    def authorize_merge(self, sha):
+        state = self.approve(sha)
+        target = self.cli("task", "show")["base_branch"]
+        self.cli("merge", "approve", "--file", state, "--target", target, "--confirm")
+        return state
+
+    def test_merge_requires_separate_operator_approval(self):
+        t, sha = self.start()
+        self.cli("spec", "submit", "--file", self.spec_file("one"))
+        self.cli("spec", "approve", "--version", "1", "--text", "yes")
+        state = self.approve(sha)
+        self.cli("run", "progress", "--text", "approved")
+        error = self.cli("merge", "enqueue", "--file", state, fail=True)
+        self.assertIn("merge approval", error["error"])
+        self.assertEqual(self.cli("merge", "queue"), [])
+        self.assertEqual(self.git("rev-parse", "HEAD"), t["base_commit"])
+
+    def test_merge_binding_and_resume(self):
+        t, sha = self.start()
+        state = self.approve(sha)
+        self.cli("merge", "approve", "--file", state, "--target", "develop", fail=True)
+        self.cli("merge", "approve", "--file", state, "--target", "main", "--confirm", fail=True)
+        self.cli("merge", "enqueue", "--file", state, fail=True)
+        self.cli("run", "wait", "--text", "Awaiting merge approval")
+        self.cli("task", "resume")
+        self.cli("merge", "approve", "--file", state, "--target", "develop", "--confirm")
+        self.git("commit", "--allow-empty", "-m", "new work", path=t["worktree"])
+        tip = self.git("rev-parse", "HEAD", path=t["worktree"])
+        self.cli("merge", "approve", "--file", state, "--target", "develop", "--confirm", fail=True)
+        error = self.cli("merge", "enqueue", "--file", self.approve(tip), fail=True)
+        self.assertIn("stale operator merge approval", error["error"])
+
+    def test_new_spec_invalidates_approval_even_for_same_commit(self):
+        _, sha = self.start()
+        self.authorize_merge(sha)
+        self.cli("spec", "submit", "--file", self.spec_file("changed scope"))
+        self.cli("spec", "approve", "--version", "1", "--text", "yes")
+        error = self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
+        self.assertIn("stale operator merge approval", error["error"])
+
+    def test_upgrade_requires_approval_before_prepare_and_promote(self):
+        import sqlite3
+
+        t, sha = self.start()
+        state = self.authorize_merge(sha)
+        self.cli("merge", "enqueue", "--file", state)
+        # Simulate a pre-upgrade queue entry, then a pre-upgrade integration.
+        for action in ("prepare", "promote"):
+            with sqlite3.connect(self.root / "home/factory.db") as db:
+                db.execute("delete from events where type='merge.approved'")
+            if action == "prepare":
+                error = self.cli("merge", action, fail=True)
+            else:
+                error = self.cli("merge", action, "--file", self.approve(candidate), fail=True)
+            self.assertIn("merge approval", error["error"])
+            self.assertEqual(self.git("rev-parse", "HEAD"), t["base_commit"])
+            self.authorize_merge(sha)
+            if action == "prepare":
+                candidate = self.cli("merge", action)["integration"]
+        self.cli("merge", "promote", "--file", self.approve(candidate))
+        self.assertEqual(self.git("rev-parse", "HEAD"), candidate)
+
+    def test_revocation_stops_promotion(self):
+        t, sha = self.start()
+        state = self.authorize_merge(sha)
+        self.cli("merge", "enqueue", "--file", state)
+        candidate = self.cli("merge", "prepare")["integration"]
+        integration = self.approve(candidate)
+        self.cli("merge", "revoke")
+        self.cli("merge", "promote", "--file", integration, fail=True)
+        self.assertEqual(self.git("rev-parse", "HEAD"), t["base_commit"])
+        self.assertEqual(self.cli("merge", "queue"), [])
+        self.cli("merge", "enqueue", "--file", self.approve(sha), fail=True)
+
     def test_promotion(self):
         t, sha = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(sha))
         c = self.cli("merge", "prepare")["integration"]
         self.assertEqual(self.git("show", "-s", "--format=%cn <%ce>", c), "test <test@example.org>")
         self.cli("stage", "start", "--skill", "verify")
@@ -183,10 +257,10 @@ class Factory(unittest.TestCase):
 
     def test_concurrent(self):
         _a, sha = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(sha))
         first = self.env.copy()
         _b, second = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(second))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(second))
         self.cli("merge", "prepare", fail=True)
         self.env = first
         c = self.cli("merge", "prepare")["integration"]
@@ -198,7 +272,7 @@ class Factory(unittest.TestCase):
         import sqlite3
 
         _t, sha = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(sha))
         c = self.cli("merge", "prepare")["integration"]
         self.cli("merge", "promote", "--file", self.approve(c))
         # Reproduce a lost final database transaction after Git advanced.
@@ -255,7 +329,7 @@ class Factory(unittest.TestCase):
             self.file({"reviewer": "QA", "report": "ahead", "verdict": "approved"}),
             fail=True,
         )
-        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(sha))
         e = {
             "schema_version": 1,
             "task_id": t["id"],
@@ -316,13 +390,13 @@ class Factory(unittest.TestCase):
 
     def test_conflict_and_isolated_projects(self):
         t, sha = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(sha))
         original = self.repo
         self.repo = self.root / "other"
         self.repo.mkdir()
         self.init_repo("main")
         _other, tip = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(tip))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(tip))
         self.cli("merge", "prepare")
         self.assertEqual(
             {row["repo"] for row in self.cli("task", "list")},
@@ -396,10 +470,10 @@ class Factory(unittest.TestCase):
 
     def test_late_review_releases_queue(self):
         _, sha = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(sha))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(sha))
         first = self.env.copy()
         _, second = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(second))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(second))
         other = self.env.copy()
         self.env = first
         for candidate, status in [("old", "Queued"), (sha, "Blocked")]:

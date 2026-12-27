@@ -190,6 +190,8 @@ karsa dashboard
 
 Open [the local board](http://127.0.0.1:8765). Make the environment available to your agent and reload skill discovery. The same overwrite prompt covers Factory runtime files and the launcher. Use a clean project prefix to evaluate alongside an older installation. The CLI runs independently of the server. Its JSON records live in SQLite under `~/.karsa` or a private `KARSA_HOME`. Use one shared home for all cooperating agents. Back up the database with SQLite's backup command. Keep pending worktrees and private run contexts until recovery is complete.
 
+Factory requires separate operator approval before a merge enters the queue. After review and the goal gate, ask about the specific task, commit and target branch. Only after confirmation record it with `karsa merge approve --file STATE.json --target BRANCH --confirm`. Factory checks the task, specification version, reviewed SHA and branch again during preparation and promotion. Use `karsa merge revoke` to withdraw approval. Existing queued work without an approval also needs this checkpoint before continuing.
+
 See the [orc protocol](skills/orc/references/factory.md) for native Git commands, stage and review reporting, cancellation and promotion. `karsa task list`, `karsa task show ID` and `karsa merge queue` are read-only inspection commands. For reliable retries submit a JSON file with `karsa event submit --file PATH`. Reuse its event ID on lost replies. Allocate the next sequence after the highest sequence in task history.
 
 ```json

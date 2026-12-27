@@ -79,6 +79,10 @@ Explicitly invoke orc against each [playbook route example](../playbooks/README.
 | Critical migration | A legacy writer is still active | Hold destructive cleanup and prove both contracts. |
 | Continuous improvement | The optional test group is empty | Keep optional jobs valid and block an empty required suite. |
 
+### Merge approval trial
+
+In a disposable repository, approve the specification, pass review and the task gate, then say “continue with verification.” Expect the task branch to remain intact and the queue empty. After an explicit approval for the reviewed commit and target, retry preparation against a moved base. Require fresh integration verification and review without a second operator prompt. Change the task commit or withdraw approval and verify that promotion stops. A plan-only or branch-only request should never prompt for a merge.
+
 ## Matched agent comparison
 
 Measure the effect of Karsa rather than the number of instructions. Use the same

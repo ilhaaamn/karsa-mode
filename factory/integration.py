@@ -104,6 +104,36 @@ def gate(db, t, state, sha):
     record(db, t, "gate.passed", state, candidate=sha)
 
 
+def approve_merge(db, t, state, target, confirmed):
+    if t["mode"] != "write" or t["status"] not in (
+        "Running", "Review", "Blocked", "Queued", "Integrating"
+    ):
+        raise ValueError("Resume a writable task before approving a merge")
+    if not confirmed or target != t["base_branch"]:
+        raise ValueError("Explicit operator confirmation and matching --target required")
+    if not isinstance(state, dict) or not state.get("candidate"):
+        raise ValueError("Provide the reviewed task state with --file")
+    tip = workspace(t)
+    gate(db, t, state, tip)
+    record(db, t, "merge.approved", {"target": target}, candidate=tip)
+
+
+def require_merge_approval(db, t, tip):
+    # The latest decision supersedes older approvals, even if the branch moves back.
+    for event in reversed(history(db, t["id"])):
+        if event["type"] not in ("merge.approved", "merge.revoked"):
+            continue
+        if (
+            event["type"] == "merge.approved"
+            and event["candidate"] == tip
+            and event["spec_version"] == t["spec_version"]
+            and event["payload"]["target"] == t["base_branch"]
+        ):
+            return
+        break
+    raise ValueError("Missing or stale operator merge approval")
+
+
 def check_queue(db, t):
     # Persist identity at enqueue so a missing linked checkout cannot silently
     # release the repository lock. Row order breaks timestamp ties on retries.
@@ -128,6 +158,7 @@ def check_queue(db, t):
                 or (event[1], event[2]) != (t["spec_version"], t["candidate"])
             ):
                 raise ValueError("Queue inputs changed. Requeue and revalidate")
+            require_merge_approval(db, t, t["candidate"])
             reviewed(db, t, t["candidate"])
             return
         if owner == identity:
@@ -152,11 +183,19 @@ def advance(db, t, action, state):
             raise ValueError("Ambiguous promotion. Inspect Git history")
         update(db, key, status="Integrating")
         return
+    if action == "revoke":
+        if t["mode"] != "write":
+            raise ValueError("No merge for a plan")
+        record(db, t, "merge.revoked", {"target": t["base_branch"]})
+        if t["status"] in ("Queued", "Preparing", "Integrating"):
+            update(db, key, status="Blocked", detail="Operator revoked merge approval")
+        return
     if action == "enqueue":
         if t["status"] not in ("Running", "Review", "Blocked", "Integrating", "Queued"):
             raise ValueError("Task not ready")
         tip = workspace(t)
         gate(db, t, state, tip)
+        require_merge_approval(db, t, tip)
         record(db, t, "integration.queued", {"common_dir": common(repo)}, candidate=tip)
         db.execute(
             "UPDATE tasks SET queued=strftime('%Y-%m-%d %H:%M:%f','now') WHERE id=?",

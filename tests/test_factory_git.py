@@ -16,17 +16,18 @@ class LinkedIntegration(unittest.TestCase):
     start = test_factory.Factory.start
     file = test_factory.Factory.file
     approve = test_factory.Factory.approve
+    authorize_merge = test_factory.Factory.authorize_merge
 
     def test_linked_queue_and_retry(self):
         original = self.repo
         _, first = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(first))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(first))
         first_env = self.env.copy()
         linked = self.root / "linked"
         self.git("worktree", "add", "-b", "other", linked)
         self.repo = linked
         _, second = self.start()
-        self.cli("merge", "enqueue", "--file", self.approve(second))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(second))
         error = self.cli("merge", "prepare", fail=True)
         self.assertIn("Wait for", error["error"])
         self.cli("task", "cancel")

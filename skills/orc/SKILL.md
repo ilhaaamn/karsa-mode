@@ -77,7 +77,15 @@ If review identifies a blocking failure, return to iterate within the same itera
 
 Identify the exact candidate by commit plus a fingerprint of relevant uncommitted changes, or a reproducible snapshot ID for non-code evidence. Record the same candidate ID on each observed criterion, route gate and review; after a material edit re-run or explicitly reestablish applicable evidence against the new candidate. Maintain the goal state using the [example](references/goal-state.example.json). Follow the [stage record format](references/goal.md). Run `python3 scripts/goal_gate.py STATE.json` (script path relative to this skill). On continue, do the next missing work immediately and rerun the gate. Completion requires the full ordered workflow, at least one iteration, the chosen route gate, all criteria verified, actual review evidence (independent when required), and an exit 0 from the gate. Exit 1 means continue only within limits; exit 2 means blocked/stalled/exhausted; exit 3 means invalid state. If Python or execution is unavailable, report the mechanical gate unexecuted, not passed.
 
-This executable gate checks recorded evidence, the route gate, review mode, stall and budget; it cannot prove that evidence is truthful or run project tests. Report actual project evidence separately. Stop at success, blocker, budget, or stall; use [handoff](../handoff/SKILL.md) if continuation is requested. External actions and schedules remain subject to separate authority.
+This executable gate checks recorded evidence, the route gate, review mode, stall and budget; it cannot prove that evidence is truthful or run project tests. Report actual project evidence separately. Apply the merge approval checkpoint below before any merge. Stop at success, blocker, budget, or stall; use [handoff](../handoff/SKILL.md) if continuation is requested. External actions and schedules remain subject to separate authority.
+
+### 6. Obtain operator approval before merging
+
+For plans and branch-only delivery, stop without asking to merge. Otherwise, when a merge is the next step, pause after successful review and the task goal gate, before queueing, preparing or performing any merge. This applies to local merges too.
+
+Present the task ID, reviewed commit, target branch, verification results and outstanding risks. Ask “Do you approve merging [task ID] at [commit] into [target branch]?” Wait for an unambiguous operator reply to this question or an equivalent explicit merge instruction for the reviewed candidate. Intent confirmation, specification approval, reviewer approval, a passing gate and generic instructions to continue do not authorize a merge.
+
+Record the decision with the task, reviewed commit and target. On resume, reuse matching approval once for that merge, including preparation and promotion. A different task, specification version, reviewed commit or target branch requires fresh approval. Honor withdrawals immediately. A detached integration SHA alone does not require a second prompt. Always revalidate integration checks. If approval is missing or declined, preserve the work and report it as unmerged. Merge approval does not authorize a push or deployment.
 
 ## Red flags
 
@@ -103,4 +111,5 @@ For duplicate imports, select Bug fix because a retry violates the existing one-
 - [ ] Verification and at least one iterate round used a real observer, and retries share one bounded budget.
 - [ ] Review passed and independence is established where required.
 - [ ] The goal-state gate executed or its unavailability is disclosed.
+- [ ] Any merge has separate operator approval for this task, specification, commit and target.
 - [ ] No unapproved external actions, automatic schedules or widened scope.

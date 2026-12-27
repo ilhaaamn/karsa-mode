@@ -40,6 +40,7 @@ class Managed(unittest.TestCase):
 
     file = test_factory.Factory.file
     approve = test_factory.Factory.approve
+    authorize_merge = test_factory.Factory.authorize_merge
 
     def checkout(self, task):
         self.git("worktree", "add", "-b", task["branch"], task["worktree"], task["base_commit"])
@@ -113,7 +114,7 @@ class Managed(unittest.TestCase):
         self.repo = self.checkout(t)
         self.git("commit", "--allow-empty", "-m", "managed change")
         tip = self.git("rev-parse", "HEAD")
-        self.cli("merge", "enqueue", "--file", self.approve(tip))
+        self.cli("merge", "enqueue", "--file", self.authorize_merge(tip))
         ready = self.cli("merge", "prepare")
         self.repo = Path(ready["integration_path"])
         state = self.approve(ready["integration"])

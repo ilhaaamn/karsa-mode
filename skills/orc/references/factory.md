@@ -72,9 +72,17 @@ Run `karsa stage start --skill NAME` and `karsa stage complete --skill NAME` aro
 
 ## Finish or recover
 
-Commit only authorized task paths before final verification. Bind all final records to the full commit SHA. For plans use the reproducible snapshot ID with `karsa run complete --file STATE.json` after review and the goal gate. For writes run these in order, stopping at each failure.
+Commit only authorized task paths before final verification. Bind all final records to the full commit SHA. For plans use the reproducible snapshot ID with `karsa run complete --file STATE.json` after review and the goal gate. For writes, follow the [orc](../SKILL.md) merge approval checkpoint after successful review and the task goal gate. For branch-only delivery preserve the branch and stop. Otherwise follow these steps in order, stopping at each failure.
 
-1. Run `karsa merge enqueue --file STATE.json` after successful task review and goal gate. Run `karsa merge prepare` to build a detached integration candidate. The response identifies the integration SHA and directory in detail.
-2. Verify the combined result there. Revalidate the mandatory workflow, iterate, repeat review on the exact integration SHA, submit the review, and run the gate on the updated state. Preserve the original budget. Only promote while the original checkout is exclusively available. Use `karsa merge promote --file INTEGRATED.json` then `karsa merge cleanup ID` from the original checkout. Never push.
+### Operator checkpoint before enqueue
+
+- Present the task ID, reviewed SHA, specification version, target branch, evidence and risks. Ask for explicit merge approval. Run `karsa run wait --text "Awaiting operator merge approval"` and end the turn without enqueueing if the decision is pending.
+- Only after the operator approves this merge, resume a waiting task with `karsa task resume`. Check the task ID, specification version and target against `karsa task show` and the approved SHA against the candidate in `STATE.json`. Record the decision with `karsa merge approve --file STATE.json --target BRANCH --confirm`. Use the actual branch name. Never infer confirmation from a review, specification, gate result or progress note.
+- Reuse the recorded approval on retries with unchanged inputs. On withdrawal run `karsa merge revoke` and stop. This releases queued work and preserves the worktrees. For a changed task, specification version, reviewed commit or target, repeat the applicable checks and obtain fresh approval. An integration SHA alone does not change the approved task commit.
+
+### Integrate an approved task
+
+1. Run `karsa merge enqueue --file STATE.json` only with a matching operator merge approval. Run `karsa merge prepare` to build a detached integration candidate. The response identifies the integration SHA and directory in detail.
+2. Verify the combined result there. Revalidate the mandatory workflow, iterate, repeat review on the exact integration SHA, submit the review, and run the gate on the updated state. Preserve the original budget. Verify the same approval still applies and the original checkout is exclusively available before promotion. Use `karsa merge promote --file INTEGRATED.json` then `karsa merge cleanup ID` from the original checkout. Never push.
 3. For a moved base requeue and repeat integration. Preserve conflicted trees. Resolve on the task branch within authority and repeat checks. Do not bypass blocking reviews. Use `karsa task cancel` to stop before promotion. Never discard work.
 4. After interruption verify the managed run with `karsa run resume ID` and inspect `karsa task show` and `git worktree list --porcelain`. For an allocated task reconcile the original path, branch and base before workspace-ready. Use `karsa task resume` for a paused run and `karsa merge recover` for uncertain promotion. Pause on ambiguous Git state. Confirm the resulting base SHA before reporting success.

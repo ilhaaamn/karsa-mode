@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 
 from .context import authorize, bind
-from .integration import advance, cleanup, gate, git, workspace
+from .integration import advance, approve_merge, cleanup, gate, git, workspace
 from .lifecycle import manage
 from .markdown import export_task
 from .specification import validate_spec
@@ -318,6 +318,8 @@ def run(db, a):
     elif cmd == "run complete" and t["mode"] == "plan":
         gate(db, t, data, data["candidate"])
         update(db, key, status="Done")
+    elif cmd == "merge approve":
+        approve_merge(db, t, data, a.target, a.confirm)
     elif a.group == "merge":
         advance(db, t, a.action, data)
     else:
@@ -337,7 +339,7 @@ def main():
             "Managed: run start --managed, run current, run resume ID. Supply an ID after the action to disambiguate. "
             "Scoped: task cancel/resume, run start/workspace-ready/heartbeat/progress/wait/block/interrupt/complete, "
             "stage start/complete, spec submit/approve, decision record, review submit, finding update, "
-            "event submit, evidence attach, merge enqueue/prepare/promote/recover/cleanup."
+            "event submit, evidence attach, merge approve/revoke/enqueue/prepare/promote/recover/cleanup."
         ),
     )
     parser.add_argument("group")
@@ -354,14 +356,17 @@ def main():
     parser.add_argument("--archived", action="store_true")
     parser.add_argument("--managed", action="store_true", help="Bind a new run to this Git checkout")
     parser.add_argument("--confirm", action="store_true")
+    parser.add_argument("--target", help="Operator-approved target branch for merge approve")
     a = parser.parse_args()
     cmd = (a.group, a.action)
     if a.managed and cmd != ("run", "start"):
         parser.error("--managed requires run start")
     if a.archived and (cmd != ("task", "list") or a.all):
         parser.error("Use --archived only with task list and without --all")
-    if a.confirm and cmd != ("task", "delete"):
-        parser.error("--confirm requires task delete")
+    if a.target is not None and cmd != ("merge", "approve"):
+        parser.error("--target requires merge approve")
+    if a.confirm and cmd not in (("task", "delete"), ("merge", "approve")):
+        parser.error("--confirm requires task delete or merge approve")
     try:
         if a.group == "dashboard":
             from .server import serve
