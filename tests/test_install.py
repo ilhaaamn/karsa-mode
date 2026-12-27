@@ -2,8 +2,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from checks.install import install, MANUAL
+from checks.install import install, main, MANUAL
 from checks.validate import LINK, ROOT, without_code
 
 
@@ -12,6 +13,60 @@ class InstallerTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name)
+
+    def test_prompt_covers_skill_shared_and_factory_conflicts(self):
+        dest, _, _ = install(ROOT, self.project, "codex", ["verify"])
+        skill = dest / "verify/SKILL.md"
+        shared = dest.parent / "adapters/README.md"
+        extra = dest / "verify/local.md"
+        runtime = self.project.resolve() / ".karsa/runtime/example.py"
+        runtime.parent.mkdir(parents=True)
+        for path in (skill, shared, extra, runtime):
+            path.write_text("local")
+        args = ["install.py", "--project", str(self.project), "--factory", "receipts"]
+        command = self.project / "launcher"
+        with patch("sys.argv", args), patch("sys.stdin.isatty", return_value=True), \
+                patch("factory.install.plan_runtime", return_value=({runtime: b"new"}, command)), \
+                patch("builtins.input", side_effect=["", "m", "o"]) as prompt:
+            for _ in range(2):
+                self.assertEqual(main(), 1)
+                self.assertFalse((dest / "receipts").exists())
+                for path in (skill, shared, runtime):
+                    self.assertEqual(path.read_text(), "local")
+            self.assertEqual(main(), 0)
+            self.assertEqual(main(), 0)
+            self.assertEqual(prompt.call_count, 3)
+        self.assertEqual(skill.read_bytes(), (ROOT / "skills/verify/SKILL.md").read_bytes())
+        self.assertEqual(shared.read_bytes(), (ROOT / "adapters/README.md").read_bytes())
+        self.assertEqual(runtime.read_bytes(), b"new")
+        self.assertEqual(extra.read_text(), "local")
+
+    def test_no_prompt_on_dry_run_or_redirected_input(self):
+        dest, _, _ = install(ROOT, self.project, "claude", ["verify"])
+        path = dest / "verify/SKILL.md"
+        path.write_text("local")
+        args = ["install.py", "--project", str(self.project), "--agent", "claude", "verify"]
+        for tty, flags in [(True, ["--dry-run"]), (False, [])]:
+            with patch("sys.argv", args + flags), patch("sys.stdin.isatty", return_value=tty), \
+                    patch("builtins.input") as prompt:
+                self.assertEqual(main(), 1)
+                prompt.assert_not_called()
+                self.assertEqual(path.read_text(), "local")
+
+    def test_edit_during_prompt_aborts_before_copy(self):
+        dest, _, _ = install(ROOT, self.project, "codex", ["verify"])
+        path = dest / "verify/SKILL.md"
+        path.write_text("local")
+
+        def approve(paths):
+            self.assertEqual(paths, [path])
+            path.write_text("newer")
+            return True
+
+        with self.assertRaisesRegex(ValueError, "changed during confirmation"):
+            install(ROOT, self.project, "codex", ["receipts"], confirm=approve)
+        self.assertFalse((dest / "receipts").exists())
+        self.assertEqual(path.read_text(), "newer")
 
     def test_operator_checkpoints_travel_with_each_skill(self):
         for skill, decision in (("clarify", "intent confirmation"), ("specify", "specification approval")):

@@ -27,7 +27,7 @@ python3 checks/install.py --project /absolute/path/to/project --agent claude
 
 For a user-wide install, pass `--project "$HOME"`. Skill-specific templates travel in each skill’s `references/` folder. The [goal contract](skills/orc/references/goal.md) lives with orc. Shared files sit beside `skills/` under the same agent directory. A subset includes `adapters/README.md` for verify or pipeline, `templates/pr.md` for review or git-workflow, and the index and all six files in `playbooks/` for orc. Keep these relative paths intact when copying manually. Leave shared files in place while other installed skills use them.
 
-The installer preflights every selected skill and its linked manual-command dependencies before copying. Identical installed copies are accepted; modified, unrelated or symlinked entries are reported as conflicts and nothing is copied. If upgrading an older manual install, inspect the difference and move or merge the conflicting folders yourself. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
+The installer checks selected skills, dependencies, shared resources and optional Factory files before writing. In a terminal it lists conflicting files and prompts once. Type `o` or `overwrite` to replace all listed files. Press Enter or type `m` to stop without copying anything, resolve conflicts manually and rerun. Back up local edits you want to keep before approving replacement. Identical files and extra local files stay untouched. Dry runs and noninteractive installs report conflicts and stop. Symlinks and incompatible file or directory types require manual resolution. An IO error during copying may leave an explicit partial installation; inspect it before retrying. Never run simultaneous installs into the same project.
 
 It targets [Codex](https://developers.openai.com/codex/skills/) at `.agents/skills/` or [Claude Code](https://code.claude.com/docs/en/skills) at `.claude/skills/`, configuring Playground and both workflow skills as explicitly invoked on those agents without changing portable source. Other agents may use native manual invocation or ordinary text instructions. Direct copies of the portable source do not set agent-specific discovery controls.
 
@@ -159,7 +159,7 @@ karsa doctor
 karsa dashboard
 ```
 
-The script builds the dashboard, creates or reuses `$HOME\.karsa\venv`, installs the runtime and Codex orc skills, and checks the launcher before appending `$HOME\.karsa\bin` to your session and user PATH. The launcher uses the virtual environment directly. You can rerun the script if only the venv exists. Resolve any reported file conflicts first.
+The script builds the dashboard, creates or reuses `$HOME\.karsa\venv`, installs the runtime and Codex orc skills, and checks the launcher before appending `$HOME\.karsa\bin` to your session and user PATH. The launcher uses the virtual environment directly. You can rerun the script if only the venv exists. Review any file conflicts at the installer prompt.
 
 Restart other terminals and agent hosts to pick up the change. If they still inherit an old PATH, sign out and back in. Use `Get-Command karsa -All` to check for another launcher. To bypass PATH, run `& "$HOME\.karsa\bin\karsa.cmd" doctor`.
 
@@ -188,7 +188,7 @@ karsa doctor
 karsa dashboard
 ```
 
-Open [the local board](http://127.0.0.1:8765). Make the environment available to your agent and reload skill discovery. The installer refuses conflicting files. Use a clean project prefix to evaluate alongside an older installation. The CLI runs independently of the server. Its JSON records live in SQLite under `~/.karsa` or a private `KARSA_HOME`. Use one shared home for all cooperating agents. Back up the database with SQLite's backup command. Keep pending worktrees and private run contexts until recovery is complete.
+Open [the local board](http://127.0.0.1:8765). Make the environment available to your agent and reload skill discovery. The same overwrite prompt covers Factory runtime files and the launcher. Use a clean project prefix to evaluate alongside an older installation. The CLI runs independently of the server. Its JSON records live in SQLite under `~/.karsa` or a private `KARSA_HOME`. Use one shared home for all cooperating agents. Back up the database with SQLite's backup command. Keep pending worktrees and private run contexts until recovery is complete.
 
 See the [orc protocol](skills/orc/references/factory.md) for native Git commands, stage and review reporting, cancellation and promotion. `karsa task list`, `karsa task show ID` and `karsa merge queue` are read-only inspection commands. For reliable retries submit a JSON file with `karsa event submit --file PATH`. Reuse its event ID on lost replies. Allocate the next sequence after the highest sequence in task history.
 

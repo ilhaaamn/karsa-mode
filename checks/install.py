@@ -1,5 +1,6 @@
 """Install selected Karsa skills without silently accepting conflicting files."""
 import argparse
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 import re
 import sys
@@ -102,67 +103,103 @@ def plan(root, project, agent, requested):
     for path in (parent, dest):
         if path.is_symlink() or (path.exists() and not path.is_dir()):
             raise ValueError(f"Unsafe skill directory: {path}")
-    planned, unchanged, conflicts = {}, [], []
-    for name in selection(root, requested):
+    planned, unchanged, outputs = [], [], {}
+    selected = selection(root, requested)
+    for name in selected:
         files = payload(root, name, agent)
         target = dest / name
         if target.exists() or target.is_symlink():
-            try:
-                same = files_for(target) == files
-            except (ValueError, OSError):
-                same = False
-            if same:
+            existing = files_for(target)
+            if all(existing.get(path) == data for path, data in files.items()):
                 unchanged.append(name)
-            else:
-                conflicts.append(name)
-        else:
-            planned[name] = files
-    shared = {}
-    selected = set(planned) | set(unchanged)
+                continue
+            if Path("SKILL.md") not in existing:
+                raise ValueError(f"Resolve unrelated directory manually: {target}")
+        planned.append(name)
+        outputs.update({target / path: data for path, data in files.items()})
     for relative, users in SHARED.items():
-        if not users & selected:
+        if not users.intersection(selected):
             continue
         source = root / relative
         if source.parent.is_symlink() or source.is_symlink() or not source.is_file():
             raise ValueError(f"Unsafe or missing shared file: {source}")
-        data = source.read_bytes()
-        target = parent / relative
-        folder = target.parent
-        if folder.is_symlink() or (folder.exists() and not folder.is_dir()) or target.is_symlink():
-            conflicts.append(str(relative))
-        elif target.exists():
-            if not target.is_file() or target.read_bytes() != data:
-                conflicts.append(str(relative))
-        else:
-            shared[target] = data
-    if conflicts:
-        raise ValueError("Conflicting installed skills or shared files (nothing copied): "
-                         + ", ".join(conflicts)
-                         + ". Inspect and resolve them manually before retrying.")
-    return dest, planned, unchanged, shared
+        outputs[parent / relative] = source.read_bytes()
+    return dest, planned, unchanged, outputs
 
 
-def install(root, project, agent, requested, dry_run=False):
-    dest, planned, unchanged, shared = plan(root, project, agent, requested)
-    if not dry_run:
-        for target, data in shared.items():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("xb") as stream:
-                stream.write(data)
-    if not dry_run and planned:
-        dest.mkdir(parents=True, exist_ok=True)
-        for name, files in planned.items():
-            # Exclusive creation: a late collision cannot overwrite another skill.
-            target = dest / name
-            target.mkdir()
-            # Leave partial files visible on failure rather than deleting
-            # anything possibly changed by a concurrent process.
-            for relative, data in files.items():
-                output = target / relative
-                output.parent.mkdir(parents=True, exist_ok=True)
-                with output.open("xb") as stream:
+def confirm_overwrite(paths):
+    print("Conflicting files:", file=sys.stderr)
+    for path in paths:
+        print(f"  {path}", file=sys.stderr)
+    try:
+        answer = input("Overwrite all listed files [o] or resolve manually [M]? ")
+    except (EOFError, KeyboardInterrupt):
+        return False
+    return answer.strip().lower() in {"o", "overwrite"}
+
+
+def check_target(base, path):
+    for folder in path.relative_to(base).parents[::-1]:
+        parent = base / folder
+        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            raise ValueError(f"Unsafe directory for {path}")
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"Unsafe file: {path}")
+
+
+def write_files(base, files, dry_run, confirm=None, executable=None):
+    pending, conflicts = {}, {}
+    for path, data in files.items():
+        check_target(base, path)
+        if path.exists():
+            current = path.read_bytes()
+            if current == data:
+                continue
+            conflicts[path] = current
+        pending[path] = data
+    if conflicts and (dry_run or confirm is None or not confirm(list(conflicts))):
+        raise ValueError("Nothing copied. Resolve manually and retry: "
+                         + ", ".join(map(str, conflicts)))
+    if dry_run:
+        return
+
+    # Recheck all approved paths after the user has had time to edit them.
+    for path, original in conflicts.items():
+        check_target(base, path)
+        if path.read_bytes() != original:
+            raise ValueError(f"File changed during confirmation: {path}")
+    for path, data in pending.items():
+        check_target(base, path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path in conflicts:
+            # Replace the directory entry without truncating hard-linked copies.
+            stream = NamedTemporaryFile(dir=path.parent, delete=False)
+            temp = Path(stream.name)
+            try:
+                with stream:
                     stream.write(data)
-    return dest, sorted(planned), unchanged
+                temp.chmod(0o755 if path == executable else path.stat().st_mode & 0o777)
+                temp.replace(path)
+            finally:
+                temp.unlink(missing_ok=True)
+        else:
+            with path.open("xb") as stream:
+                stream.write(data)
+            if path == executable:
+                path.chmod(0o755)
+
+
+def install(root, project, agent, requested, dry_run=False, *, confirm=None, factory=False):
+    dest, planned, unchanged, files = plan(root, project, agent, requested)
+    command = None
+    if factory:
+        from factory.install import plan_runtime
+        runtime, command = plan_runtime(root, project)
+        files.update(runtime)
+    write_files(dest.parent.parent, files, dry_run, confirm, command)
+    if command:
+        print("Factory CLI", command)
+    return dest, planned, unchanged
 
 
 def main():
@@ -176,10 +213,10 @@ def main():
     try:
         if args.factory:
             sys.path.insert(0, str(ROOT))
-            from factory.install import setup
-            plan(ROOT, args.project, args.agent, args.skills)
-            setup(ROOT, args.project, args.dry_run)
-        dest, added, unchanged = install(ROOT, args.project, args.agent, args.skills, args.dry_run)
+        dest, added, unchanged = install(
+            ROOT, args.project, args.agent, args.skills, args.dry_run,
+            confirm=confirm_overwrite if sys.stdin.isatty() else None, factory=args.factory,
+        )
     except (OSError, ValueError) as exc:
         print(f"Install stopped: {exc}", file=sys.stderr)
         return 1

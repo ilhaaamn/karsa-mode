@@ -4,7 +4,7 @@ import os
 import shlex
 
 
-def setup(root, project, dry):
+def plan_runtime(root, project):
     dest = project.resolve() / ".karsa/runtime"
     command = project.resolve() / (".karsa/bin/karsa.cmd" if os.name == "nt" else ".local/bin/karsa")
     files = {}
@@ -54,14 +54,12 @@ exec "$python" -I -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runp
                 break
             if ancestor.is_symlink() or (ancestor.exists() and not ancestor.is_dir()):
                 raise ValueError(f"Unsafe Factory directory: {ancestor}")
-        if target.is_symlink() or (target.exists() and target.read_bytes() != data):
-            raise ValueError(f"Factory conflict: {target}")
-    if not dry:
-        for target, data in files.items():
-            if not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with target.open("xb") as f:
-                    f.write(data)
-                if target == command:
-                    target.chmod(0o755)
+    return files, command
+
+
+def setup(root, project, dry):
+    from checks.install import write_files
+
+    files, command = plan_runtime(root, project)
+    write_files(project.resolve(), files, dry, executable=command)
     print("Factory CLI", command)
