@@ -7,9 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 
 def serve(route):
     path = route.request.url.split("factory.test/")[1].split("?")[0]
-    if path == "api/events":
-        route.fulfill(content_type="text/event-stream", body="data: ready\n\n")
-    elif path == "api/tasks":
+    if path == "api/tasks":
         route.fulfill(json=[dict(
             id="demo", title="Example task", repo="/example", status="Running",
             events=[], agent="test", created="2026-01-01 12:00:00", updated="2026-01-01 12:00:00",
@@ -23,6 +21,13 @@ def test_drawer():
         browser = playwright.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1440, "height": 800})
         page.route("**/*", serve)
+        # A finite SSE response disconnects before the task fetch can finish.
+        page.add_init_script("""
+            window.EventSource = class {
+                constructor() { queueMicrotask(() => this.onmessage?.({data: 'ready'})) }
+                close() {}
+            }
+        """)
         page.goto("http://factory.test/")
         task = page.get_by_text("Example task", exact=True)
         drawer = page.get_by_role("dialog")

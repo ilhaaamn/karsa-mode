@@ -246,6 +246,12 @@ karsa task export --all
 
 Use the second command after upgrading to backfill existing tasks. Both commands print the paths to the generated task summaries as JSON. The exports contain submitted reports, so keep the directory private.
 
+### Reading the Factory board
+
+Backlog holds allocated tasks. Planning includes work on a specification. Submitting it moves the card to Planned, where Ready requires approval of that revision. A new revision clears the previous approval badge. Starting implementation or verification can also go directly to Implementation. Review, Integration and Done follow the recorded stages and queue state.
+
+Waiting, blocked and interrupted work stays in its last known column. Open Inbox to see the reason or pending approval and select the card for details. The count follows your filters. Cancelled tasks have a separate view. Archived tasks stay in Archived. These views use existing journal entries and do not authorize execution. When a running task has no recognizable stage or specification, the board falls back to Planning.
+
 ### Recording a specification
 
 For Factory tasks, complete the [Specify template](skills/specify/references/spec.md) and pass the entire document to `karsa spec submit --file SPEC.md`. Include the original title, outcome, scope, complete acceptance table, constraints, open decisions, recommendations and revision-specific operator approval section. Use explicit “None” entries where applicable. Keep the source file separate from generated files. Both CLI and event ingestion check the structure before saving a version. The checks cannot establish that a requirement is correct or that the operator approved it.

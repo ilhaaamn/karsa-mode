@@ -8,14 +8,14 @@ import {SpecDocument} from './SpecDocument'
 import {TaskActions} from './TaskActions'
 import './style.css'
 
+import {columns,integrating,lifecycle} from './lifecycle'
+import {subscribe} from './refresh'
+
 export type Entry={type:string,created:string,candidate:string,spec_version:number,skill:string,event_id:string,payload:Record<string,unknown>}
 export type Task={archived:boolean,spec_version:number,integration_path:string,id:string,title:string,status:string,stage:string,agent:string,repo:string,detail:string,
   base_branch:string,base_commit:string,branch:string,worktree:string,candidate:string,integration:string,updated:string,created:string,events:Entry[]}
-const lanes:Record<string,string[]>={
-  Running:['Allocated','Running'],Waiting:['Blocked','Waiting','Interrupted'],Review:['Review'],
-  Integration:['Queued','Preparing','Integrating','Promoting'],Done:['Done'],Cancelled:['Cancelled']}
 const tabs:Record<string,string[]>={Overview:[],Spec:['spec'],Decisions:['decision'],Reviews:['review','finding'],Evidence:['gate','evidence'],Git:[],Timeline:[]}
-const pages=['Overview','Board','Projects','Decisions','Reviews','Worktrees','Merge queue','Inbox','Archived']
+const pages=['Overview','Board','Projects','Decisions','Reviews','Worktrees','Merge queue','Inbox','Cancelled','Archived']
 const project=(t:Task)=>t.repo.split('/').pop()||t.repo
 const count=(n:number)=>n+' task'+(n===1?'':'s')
 const isReport=(page:string)=>page==='Reviews'||page==='Decisions'
@@ -32,21 +32,7 @@ function App(){
  function filter(paths:string[]){setSelected(paths);saveProjects(paths)}
  const [agent,who]=useState(''),[search,query]=useState('')
  const [key,select]=useState(''),[tab,show]=useState('Overview')
- useEffect(()=>{
-   const feed=new EventSource('/api/events')
-   let n=0
-   feed.onmessage=async()=>{
-     const i=++n
-     try{
-       const response=await fetch('/api/tasks?archived='+archived)
-       if(!response.ok) throw new Error()
-       const data=await response.json()
-       if(n===i){set(data);online(true)}
-     }catch{online(false)}
-   }
-   feed.onerror=()=>online(false)
-   return ()=>{n++;feed.close()}
- },[archived,revision])
+ useEffect(()=>subscribe(archived,set,online),[archived,revision])
  const active=tasks.find(t=>t.id===key)
  useEffect(()=>{
    function close(e:KeyboardEvent){if(e.key==='Escape')select('')}
@@ -54,26 +40,30 @@ function App(){
    return ()=>window.removeEventListener('keydown',close)
  },[])
  const list=tasks.filter(t=>(!status||t.status===status)&&(!repo||selected.includes(t.repo))&&(!agent||t.agent===agent)&&JSON.stringify(t).toLowerCase().includes(search.trim().toLowerCase()))
- function card(t:Task){
+ const cards=list.map(t=>({...t,...lifecycle(t)}))
+ const attention=cards.filter(t=>t.reason)
+ function card(t:typeof cards[number]){
    return <button className="card" key={t.id} onClick={()=>{select(t.id);show(page in tabs?page:['Worktrees','Merge queue'].includes(page)?'Git':'Overview')}}>
     <small title={t.repo}>{project(t)} · {t.id.slice(-6)}</small>
     <strong>{t.title}</strong>
-    <span className="pill">{t.status}{t.stage&&' · '+t.stage}</span> {t.agent}
+    <span className="pill" data-status={t.badge}>{t.badge}</span> {t.stage&&t.stage+' · '} {t.agent}
     {t.detail&&<p className="line-clamp-2">{t.detail}</p>}
     <footer><span>{t.events.filter(e=>e.type==='stage.completed').length} stages completed</span>
     <time title={t.updated+' UTC'}>Updated {time(t.updated)}</time>
     Spec {t.spec_version?'v'+t.spec_version:'—'}　 Decisions {entries(t,'Decisions').length}　 Reviews {t.events.filter(e=>e.type==='review.completed').length}</footer>
    </button>
  }
- const rows=list.filter(t=>page==='Inbox'?lanes.Waiting.includes(t.status):page==='Merge queue'?lanes.Integration.includes(t.status):page==='Worktrees'?t.worktree||t.integration_path:!isReport(page)||entries(t,page).length)
+ const board=page==='Board'||page==='Overview'
+ const rows=page==='Inbox'?attention:cards.filter(t=>
+   board?t.status!=='Cancelled':
+   page==='Cancelled'?t.status==='Cancelled':
+   page==='Merge queue'?integrating.includes(t.status):page==='Worktrees'?t.worktree||t.integration_path:!isReport(page)||entries(t,page).length)
  const projects=unique(rows.map(t=>t.repo)).sort()
  const clear=()=>{query('');filter([]);who('');byStatus('')}
- const extra=unique(rows.map(t=>t.status)).filter(s=>!Object.values(lanes).flat().includes(s))
- const columns:Record<string,string[]>=extra.length?{...lanes,Other:extra}:lanes
  return <>
   <header className="flex items-center gap-3"><b className="logo">K</b>Karsa Factory
    <small className="ml-auto">{live?'● Live':'○ Reconnecting'}　/　Local</small></header>
-  <nav>{pages.map(p=><button key={p} aria-pressed={p===page} onClick={()=>{if((p==='Archived')!==archived){set([]);online(false)};go(p);notify('')}}>{p}</button>)}</nav>
+  <nav>{pages.map(p=><button key={p} aria-pressed={p===page} onClick={()=>{if((p==='Archived')!==archived){set([]);online(false)};go(p);notify('')}}>{p}{p==='Inbox'&&!archived&&<span className="inbox-count">{attention.length}</span>}</button>)}</nav>
   <main>
    {message&&<div role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 break-words">
      <button className="float-right" onClick={()=>notify('')}>Dismiss</button>{message}
@@ -85,7 +75,7 @@ function App(){
     <select value={status} aria-label="Status" onChange={e=>byStatus(e.target.value)}><option value="">All statuses</option>{unique(tasks.map(t=>t.status)).sort().map(s=><option key={s}>{s}</option>)}</select>
     {(repo||agent||search||status)&&<button onClick={clear}>Clear filters</button>}
    </div>
-   {page==='Overview'&&<p className="mb-5">{unique(list.map(t=>t.repo)).length} projects · {unique(list.map(t=>t.agent)).length} agents · {list.filter(t=>lanes.Waiting.includes(t.status)).length} waiting</p>}
+   {page==='Overview'&&<p className="mb-5">{unique(rows.map(t=>t.repo)).length} projects · {unique(rows.map(t=>t.agent)).length} agents · {attention.length} need attention</p>}
    {!rows.length?<div className="empty"><strong>{!tasks.length&&!live?'Connecting to the local factory…':!tasks.length?(archived?'No archived tasks':'No tasks yet'):repo||agent||search||status?'No matching tasks':'No tasks in '+page}</strong>
      {!archived&&!tasks.length&&live&&<p>Start an <code>/orc</code> task to see its progress here.</p>}
      {!!tasks.length&&(repo||agent||search||status)&&<button onClick={clear}>Show all tasks in this view</button>}</div>:
@@ -93,14 +83,13 @@ function App(){
       const group=rows.filter(t=>t.repo===path)
       return <div key={path} className="project"><h2>{project(group[0])} <small>{count(group.length)}</small></h2>
       <small>{path}</small><div className="cards">{group.map(card)}</div></div>
-    }):page==='Board'||page==='Overview'?<div className="flex gap-3 overflow-auto">
-     {Object.entries(columns).map(([label,states],i)=>{
-       const items=rows.filter(t=>states.includes(t.status))
-       if(i===5&&!items.length)return null
+    }):board?<div className="flex gap-3 overflow-auto">
+     {columns.map((label,i)=>{
+       const items=rows.filter(t=>t.lane===label)
        return <section key={label}><h2><i style={{background:['#3974dc','#da932b','#975ad2','#128785','#55a95c','#888','#64748b'][i]}}/>{label} <small>{items.length}</small></h2>
         {items.map(card)}{!items.length&&<div className="placeholder">No tasks</div>}</section>
      })}
-   </div>:rows.map(t=><article key={t.id}>{card(t)}<div>{t.repo} · {t.status}
+   </div>:rows.map(t=><article key={t.id}>{card(t)}<div>{page==='Inbox'&&<><strong>{t.lane} · {t.badge}</strong><p>{t.reason}</p></>}{t.repo} · {t.status}
      {page==='Worktrees'&&<pre>{[t.worktree,t.integration_path].filter(Boolean).join('\n')}</pre>}
      {isReport(page)&&<Timeline task={t} rows={entries(t,page)}/>}</div></article>)}
 

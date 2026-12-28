@@ -123,3 +123,9 @@ aside nav{z-index:1}
 .workflow-history>summary{cursor:pointer;color:#127455;font-size:13px;font-weight:600}
 .workflow-history>.report{border-top:1px solid #dde3ec;margin-top:12px;padding-top:12px}
 .workflow-history>.report>strong::first-letter{text-transform:uppercase}
+.inbox-count{display:inline-block;margin-left:6px;padding:1px 7px;background:#e8edf5;color:#34455c;border-radius:12px;font-size:12px}
+.pill[data-status="Blocked"]{background:#fee9e8;color:#992a22}
+.pill[data-status="Interrupted"]{background:#efe7fc;color:#603993}
+.pill[data-status="Waiting"],.pill[data-status="Awaiting approval"]{background:#fff1ce;color:#844900}
+.pill[data-status="Idle"],.pill[data-status="Cancelled"]{background:#edf0f4;color:#48576b}
+.pill[data-status="Ready"]{background:#e4eeff;color:#234fa1}
