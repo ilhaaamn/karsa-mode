@@ -70,20 +70,24 @@ export function Timeline({task,rows}:{task:Task,rows:Entry[]}){
 }
 
 function History({records,task,label='History'}:{records:Entry[],task:Task,label?:string}){
+ const reports=records.map(e=>({
+  e, fields:Object.entries(e.payload).filter(([,v])=>v!=null && (typeof v!=='string'||v.trim()!==''))
+ })).filter(({fields})=>fields.length)
+ if(!reports.length)return null
  return <details className="workflow-history">
-  <summary>{label} ({records.length})</summary>
-  {records.slice().reverse().map(e=><Report key={e.event_id} e={e} task={task}/>)}
+  <summary>{label} ({reports.length})</summary>
+  {reports.reverse().map(({e,fields})=><Report key={e.event_id} e={e} fields={fields} task={task}/>)}
  </details>
 }
 
-function Report({e,task}:{e:Entry,task:Task}){
+function Report({e,fields,task}:{e:Entry,fields:[string,unknown][],task:Task}){
  const previous=e.spec_version<task.spec_version
  const other=e.candidate&&task.candidate&&e.candidate!==task.candidate&&e.candidate!==task.integration
  return <div className="report">
  <strong>{e.type.replace('.',' ')}{e.skill && ' · '+e.skill}</strong>
  <small title={e.created+' UTC'}>{time(e.created)} · {e.spec_version?'Spec v'+e.spec_version:'No spec'} {previous&&' · Earlier spec'} {other&&' · Other candidate'}</small>
  {e.candidate&&<code className="block">{e.candidate}</code>}
- {Object.entries(e.payload).map(([k,v])=>e.type.startsWith('spec.')&&k==='text'&&typeof v==='string'
+ {fields.map(([k,v])=>e.type.startsWith('spec.')&&k==='text'&&typeof v==='string'
    ? <SpecDocument key={k} source={v}/>
    : <pre key={k}><b>{k} </b>{typeof v==='string'?v:JSON.stringify(v,null,2)}</pre>)}</div>
 }

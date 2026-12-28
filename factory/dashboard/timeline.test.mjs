@@ -15,6 +15,24 @@ test('timeline distinguishes retries, completed stages and blocked work',async()
   const render=(status,rows=events)=>renderToStaticMarkup(createElement(Timeline,{
     task:{stage:'verify',status,events},rows
   }))
+  const completed={...events[1],skill:'parallelize',spec_version:1}
+  const original=events.slice()
+  for(const payload of [{text:null},{text:''},{text:'  '},{}]){
+    events.splice(0,events.length,{...completed,payload})
+    const empty=render('Done')
+    assert.match(empty,/Completed/)
+    assert.doesNotMatch(empty,/workflow-history|class="report"|stage completed|<pre>/)
+  }
+  events.push({...completed,event_id:'note',type:'progress',payload:{text:'Ready'}},
+    {...completed,event_id:'result',payload:{text:null,count:0,failed:false}})
+  const mixed=render('Done')
+  assert.match(mixed,/History \(2\)/)
+  assert.match(mixed,/Ready/)
+  assert.match(mixed,/count <\/b>0/)
+  assert.match(mixed,/failed <\/b>false/)
+  assert.doesNotMatch(mixed,/null/)
+  assert.equal(events.at(-1).payload.text,null)
+  events.splice(0,events.length,...original)
   const html=render('Running')
   assert.equal(html.match(/aria-current="step"/g)?.length,1)
   assert.equal(html.match(/class="marker"/g)?.length,1)
@@ -37,7 +55,9 @@ test('timeline distinguishes retries, completed stages and blocked work',async()
   const revised=render('Running')
   assert.equal(revised.match(/class="marker"/g)?.length,1)
   assert.match(revised,/Awaiting approval/)
-  assert.match(revised,/Task activity/)
+  assert.doesNotMatch(revised,/Task activity/)
+  events[0].payload={text:'Registered'}
+  assert.match(render('Running'),/Task activity/)
   assert.doesNotMatch(revised,/✓/)
   events.splice(0,events.length,...['stage.started','stage.failed'].map((type,i)=>({...events[i],skill:"verify",type})))
   assert.match(render("Running"),/class="attention"/)
