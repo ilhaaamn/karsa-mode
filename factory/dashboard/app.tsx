@@ -21,7 +21,23 @@ const count=(n:number)=>n+' task'+(n===1?'':'s')
 const isReport=(page:string)=>page==='Reviews'||page==='Decisions'
 const entries=(t:Task,tab:string)=>t.events.filter(e=>!tabs[tab]?.length||tabs[tab].includes(e.type.split('.')[0]))
 const unique=(s:string[])=>[...new Set(s)]
+const parents = {
+ Backlog:'Backlog', Planning:'Planning', Planned:'Planning',
+ Implementation:'In Progress', Review:'In Progress', Integration:'In Progress', Done:'Done'
+} as const
+const parentColumns=unique(columns.map(lane=>parents[lane]))
+const viewKey='karsa.board.view'
+function loadView(){
+ try{return localStorage.getItem(viewKey)==='Detailed'?'Detailed':'Parent'}
+ catch{return 'Parent'}
+}
+
 function App(){
+ const [view,setView]=useState(loadView)
+ function chooseView(value:string){
+   setView(value)
+   try{localStorage.setItem(viewKey,value)}catch{/* Keep the session choice. */}
+ }
  const [tasks,set]=useState<Task[]>([]),[page,go]=useState('Board'),[live,online]=useState(false)
  const [message,notify]=useState('')
  const [revision,refresh]=useState(0)
@@ -42,11 +58,16 @@ function App(){
  const list=tasks.filter(t=>(!status||t.status===status)&&(!repo||selected.includes(t.repo))&&(!agent||t.agent===agent)&&JSON.stringify(t).toLowerCase().includes(search.trim().toLowerCase()))
  const cards=list.map(t=>({...t,...lifecycle(t)}))
  const attention=cards.filter(t=>t.reason)
+ function openTask(id:string){
+   select(id)
+   show(page in tabs?page:['Worktrees','Merge queue'].includes(page)?'Git':'Overview')
+ }
  function card(t:typeof cards[number]){
-   return <button className="card" key={t.id} onClick={()=>{select(t.id);show(page in tabs?page:['Worktrees','Merge queue'].includes(page)?'Git':'Overview')}}>
+   return <button className="card" key={t.id} onClick={()=>openTask(t.id)}>
     <small title={t.repo}>{project(t)} · {t.id.slice(-6)}</small>
     <strong>{t.title}</strong>
-    <span className="pill" data-status={t.badge}>{t.badge}</span> {t.stage&&t.stage+' · '} {t.agent}
+    {(page==='Overview'||page==='Board')&&view==='Parent'&&<span className="mr-2 font-semibold">{t.lane}</span>}
+    <span className="pill"  data-status={t.badge}>{t.badge}</span> {t.stage&&t.stage+' · '} {t.agent}
     {t.detail&&<p className="line-clamp-2">{t.detail}</p>}
     <footer><span>{t.events.filter(e=>e.type==='stage.completed').length} stages completed</span>
     <time title={t.updated+' UTC'}>Updated {time(t.updated)}</time>
@@ -76,6 +97,18 @@ function App(){
     {(repo||agent||search||status)&&<button onClick={clear}>Clear filters</button>}
    </div>
    {page==='Overview'&&<p className="mb-5">{unique(rows.map(t=>t.repo)).length} projects · {unique(rows.map(t=>t.agent)).length} agents · {attention.length} need attention</p>}
+   {page==='Overview'&&attention.length>0&&<div className="attention" role="region" aria-label="Inbox">
+     <h2>Inbox <span className="inbox-count">{attention.length}</span></h2>
+     {attention.map(t=><button key={t.id} onClick={()=>openTask(t.id)}>
+       <span><small>{project(t)} · {t.id.slice(-6)}</small><b className="block">{t.title}</b></span>
+       <span>{t.lane} · {t.badge}</span>
+       <span>{t.reason===t.badge?'Open task for details':t.reason}</span>
+     </button>)}
+   </div>}
+   {board&&<div className="board-view" role="group" aria-label="Board view">
+     {['Parent','Detailed'].map(value=><button key={value} aria-pressed={view===value}
+       onClick={()=>chooseView(value)}>{value}</button>)}
+   </div>}
    {!rows.length?<div className="empty"><strong>{!tasks.length&&!live?'Connecting to the local factory…':!tasks.length?(archived?'No archived tasks':'No tasks yet'):repo||agent||search||status?'No matching tasks':'No tasks in '+page}</strong>
      {!archived&&!tasks.length&&live&&<p>Start an <code>/orc</code> task to see its progress here.</p>}
      {!!tasks.length&&(repo||agent||search||status)&&<button onClick={clear}>Show all tasks in this view</button>}</div>:
@@ -84,8 +117,8 @@ function App(){
       return <div key={path} className="project"><h2>{project(group[0])} <small>{count(group.length)}</small></h2>
       <small>{path}</small><div className="cards">{group.map(card)}</div></div>
     }):board?<div className="flex gap-3 overflow-auto">
-     {columns.map((label,i)=>{
-       const items=rows.filter(t=>t.lane===label)
+     {(view==='Parent'?parentColumns:columns).map((label,i)=>{
+       const items=rows.filter(t=>(view==='Parent'?parents[t.lane]:t.lane)===label)
        return <section key={label}><h2><i style={{background:['#3974dc','#da932b','#975ad2','#128785','#55a95c','#888','#64748b'][i]}}/>{label} <small>{items.length}</small></h2>
         {items.map(card)}{!items.length&&<div className="placeholder">No tasks</div>}</section>
      })}
