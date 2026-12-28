@@ -129,3 +129,11 @@ aside nav{z-index:1}
 .pill[data-status="Waiting"],.pill[data-status="Awaiting approval"]{background:#fff1ce;color:#844900}
 .pill[data-status="Idle"],.pill[data-status="Cancelled"]{background:#edf0f4;color:#48576b}
 .pill[data-status="Ready"]{background:#e4eeff;color:#234fa1}
+.board-view{display:flex;width:fit-content;margin:0 0 12px auto;padding:3px;background:#e8edf3;border-radius:9px}
+.board-view button{padding:5px 14px;border-radius:7px;font-weight:600}
+.board-view button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #16233720}
+.attention{margin-bottom:20px;border:1px solid #efd39d;border-radius:12px;overflow:hidden;background:#fffaef}
+.attention h2{padding:12px 16px;margin:0;color:#844000}
+.attention button{display:grid;grid-template-columns:2fr 1fr 2fr;align-items:center;gap:16px;text-align:left;width:100%;padding:10px 16px;background:white;border-top:1px solid #f2e5cc;overflow-wrap:anywhere}
+.attention button:hover,.attention button:focus-visible{background:#fff6e1;outline-offset:-3px}
+@media(max-width:680px){.attention button{grid-template-columns:1fr;gap:4px}}

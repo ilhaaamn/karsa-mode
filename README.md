@@ -248,6 +248,10 @@ Use the second command after upgrading to backfill existing tasks. Both commands
 
 ### Reading the Factory board
 
+Board and Overview start in **Parent** view. Planning combines Planning and Planned. In Progress combines Implementation, Review and Integration. Backlog and Done keep their own columns. Each card shows its detailed lane. Choose **Detailed** for all seven columns. Both pages share the choice and remember it in this browser when storage is available.
+
+Overview shows **Inbox** above the board when matching tasks need attention. Select a row to open task details. The same task stays in its board column.
+
 Backlog holds allocated tasks. Planning includes work on a specification. Submitting it moves the card to Planned, where Ready requires approval of that revision. A new revision clears the previous approval badge. Starting implementation or verification can also go directly to Implementation. Review, Integration and Done follow the recorded stages and queue state.
 
 Waiting, blocked and interrupted work stays in its last known column. Open Inbox to see the reason or pending approval and select the card for details. The count follows your filters. Cancelled tasks have a separate view. Archived tasks stay in Archived. These views use existing journal entries and do not authorize execution. When a running task has no recognizable stage or specification, the board falls back to Planning.
