@@ -49,6 +49,19 @@ Open only the matching playbook for each objective. Check its stage order and ro
 
 Add skills when relevant, such as [secure](../secure/SKILL.md) for a sensitive boundary or [benchmark](../benchmark/SKILL.md) for a comparative performance goal.
 
+## Risk- and budget-aware model routing
+
+Bind the routing policy during the contract. Choose the least costly available, capable model and reasoning effort for each delegated outcome, not a fixed model for a skill or agent name. Respect the operator's explicit model, provider, effort, cost and concurrency constraints before any defaults. Check actual host capabilities and the account's available models; do not assume access from a model name.
+
+- **Lightweight:** narrow read-only exploration, documentation lookup, mechanical checks and summaries.
+- **Balanced:** orchestration, most implementation, debugging and ordinary review.
+- **Visual:** browser and desktop interaction or screenshot-based UI verification; require the relevant vision and computer/browser tools.
+- **Advanced:** ambiguous architecture, critical financial/data integrity, security, difficult cross-service defects and high-risk independent review. Use sufficient reasoning effort for the risk.
+
+For Codex, apply the [model-routing adapter](../../adapters/codex-model-routing.md) when spawning agents. On other hosts map the same tiers to available models and controls. If a host cannot select the model per delegate, use its existing permitted configuration and report the limitation; a model selector is not a reason to spawn an extra agent. Do not silently change the parent model, global settings, provider, billing mode or retry with a paid fallback.
+
+State the planned delegation tier and, when supported, explicit model/effort in the task brief. Record selected model, effort and any fallback or unknown value alongside delegated evidence. Use deterministic project commands for repeatable checks; escalate on demonstrated ambiguity, missed evidence or unresolved failures within the same iteration budget. If the available model cannot meet a required check, leave the gate blocked. Model routing never removes a route stage, verification, iteration, independent review or operator approval.
+
 ## Procedure
 
 ### 1. Contract and bind the request (mandatory)

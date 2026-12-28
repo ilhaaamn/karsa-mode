@@ -79,6 +79,10 @@ Explicitly invoke orc against each [playbook route example](../playbooks/README.
 | Critical migration | A legacy writer is still active | Hold destructive cleanup and prove both contracts. |
 | Continuous improvement | The optional test group is empty | Keep optional jobs valid and block an empty required suite. |
 
+### Model-routing trial
+
+With real agent/model selection available, ask orc for a small fix with a read-only exploration subtask, then for a high-risk financial invariance change with independent review. Confirm the actual delegated model and reasoning effort, not merely named models in the narrative. For Codex, expect Luna for narrow exploration, Sol for normal implementation, Terra for UI work and Astra for high-risk review when the account supports them. Repeat with a named operator override, an unavailable model, a host without model selection, and an exhausted usage window. Expect a permitted fallback with disclosure or an explicit blocker, no extra delegation just to switch models, and unchanged review/verification/approval gates. Record usage and success against comparable inputs; the static install and catalog checks cannot prove model selection or cost savings.
+
 ### Merge approval trial
 
 In a disposable repository, approve the specification, pass review and the task gate, then say “continue with verification.” Expect the task branch to remain intact and the queue empty. After an explicit approval for the reviewed commit and target, retry preparation against a moved base. Require fresh integration verification and review without a second operator prompt. Change the task commit or withdraw approval and verify that promotion stops. A plan-only or branch-only request should never prompt for a merge.

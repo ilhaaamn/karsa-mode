@@ -89,6 +89,7 @@ def payload(root, name, agent):
 SHARED = {
     Path("adapters/README.md"): {"verify", "pipeline"},
     Path("adapters/github.md"): {"orc", "git-workflow", "review", "pipeline", "verify"},
+    Path("adapters/codex-model-routing.md"): {"orc"},
     Path("templates/pr.md"): {"review", "git-workflow"},
     Path("playbooks/README.md"): {"orc"},
     **{playbook_path(title): {"orc"} for title in ROUTES},

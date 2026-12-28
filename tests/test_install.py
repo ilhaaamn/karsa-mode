@@ -168,6 +168,8 @@ class InstallerTests(unittest.TestCase):
                       (dest / "orc/agents/openai.yaml").read_text())
         self.assertTrue((dest / "orc/scripts/goal_gate.py").is_file())
         self.assertTrue((dest / "orc/references/goal.md").is_file())
+        adapter = dest.parent / "adapters/codex-model-routing.md"
+        self.assertEqual(adapter.read_bytes(), (ROOT / "adapters/codex-model-routing.md").read_bytes())
         self.assertEqual(len(list((dest.parent / "playbooks").glob("*.md"))), 7)
         self.assertTrue((dest / "iterate/scripts/loop_gate.py").is_file())
 
