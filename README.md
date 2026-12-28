@@ -257,3 +257,11 @@ Waiting, blocked and interrupted work stays in its last known column. Open Inbox
 For Factory tasks, complete the [Specify template](skills/specify/references/spec.md) and pass the entire document to `karsa spec submit --file SPEC.md`. Include the original title, outcome, scope, complete acceptance table, constraints, open decisions, recommendations and revision-specific operator approval section. Use explicit “None” entries where applicable. Keep the source file separate from generated files. Both CLI and event ingestion check the structure before saving a version. The checks cannot establish that a requirement is correct or that the operator approved it.
 
 The current and numbered pages retain the submitted Markdown. Factory appends the recorded approval status separately so the submitted text remains intact. Older summaries remain readable. A labeled historical reconstruction, where available, accompanies the original summary and grants no new approval.
+
+### Optional GitHub access
+
+The [GitHub adapter](adapters/github.md) selects a tool per operation. By default the agent uses native support when available. Otherwise it checks GitHub CLI authentication. Set `KARSA_GITHUB_PROVIDER` in the agent session to `auto` (default), `native`, `gh` or `disabled`. Set `GH_HOST` for an enterprise host. Restart an IDE if its PATH is stale.
+
+Factory installation and `karsa doctor` report optional CLI readiness. The check runs `gh auth status` with a five-second timeout in auto and gh modes. A missing CLI never blocks installation. Skip setup if you only use local or native tools. Otherwise install [GitHub CLI](https://cli.github.com/), run `gh auth login` for your host and repeat the check.
+
+Agents pass the current operation's capability to `karsa github resolve native` or `karsa github resolve missing`. A denied request or ambiguous write uses `denied` or `uncertain` and returns a blocked decision. The command reports JSON and performs no GitHub operation beyond the authentication check. Only statuses `native` and `gh` select tools. Skills without Factory follow the same rules directly.

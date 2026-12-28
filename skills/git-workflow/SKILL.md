@@ -12,6 +12,8 @@ A clean patch can still produce the wrong commit. A file might have one edit alr
 
 The useful question before a write is “Which exact snapshot am I about to change, and what must still be true afterward?” Answer it separately for the local branch, the index, the working tree and any remote destination.
 
+For GitHub operations, follow the [GitHub adapter](../../adapters/github.md) before accessing the remote.
+
 ## When to use
 
 - “Commit the parser fix and leave the rest alone.” Establish ownership down to individual hunks and preserve how other changes were staged.
