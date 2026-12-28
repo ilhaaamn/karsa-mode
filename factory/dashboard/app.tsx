@@ -1,3 +1,4 @@
+import {TaskDrawer} from './TaskDrawer'
 import {Timeline,time} from './Timeline'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -104,7 +105,7 @@ function App(){
      {isReport(page)&&<Timeline task={t} rows={entries(t,page)}/>}</div></article>)}
 
   </main>
-  {active&&<div className="overlay" onClick={()=>select('')}><aside className={tab==='Spec'?'spec-drawer':''} role="dialog"  aria-label="Task details" onClick={e=>e.stopPropagation()}>
+  <TaskDrawer spec={tab==='Spec'} close={()=>select('')}>{active&&<aside className={tab==='Spec'?'spec-drawer':''} role="dialog" aria-label="Task details">
     <button className="float-right" onClick={()=>select('')}>Close ×</button><small>{active.id} · {active.status}</small><h1>{active.title}</h1>
     {['Done','Cancelled'].includes(active.status)&&<TaskActions key={active.id} id={active.id} archived={active.archived}
       done={text=>{select('');notify(text);refresh(v=>v+1)}}/>}
@@ -114,7 +115,7 @@ function App(){
     tab==='Spec'?<Specifications task={active}/>:
     tab==='Git'?<pre>{['base_branch','base_commit','branch','worktree','candidate','integration_path','integration'].map(k=>k+'   '+(active[k as keyof Task]||'—')).join('\n')}</pre>:
     <Timeline task={active} rows={entries(active,tab)}/>}
-  </aside></div>}
+  </aside>}</TaskDrawer>
  </>
 }
 function Specifications({task}: {task: Task}) {
