@@ -12,6 +12,8 @@ A changed line is where to start reading. The reason to report it may be several
 
 **Start with** the requested outcome, the intended base and candidate, the relevant project standards and the scope of review. Keep assessment read-only. Use isolated checks that leave the patch, index and user data untouched.
 
+For GitHub operations, follow the [GitHub adapter](../../adapters/github.md) before accessing the remote.
+
 ## When to use
 
 - “Review this PR for regressions before merge.” Establish what changed relative to the intended target and give the author reachable cases to address.

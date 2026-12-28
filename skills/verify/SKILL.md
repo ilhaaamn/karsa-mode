@@ -12,6 +12,8 @@ A test can be perfectly correct and still answer the wrong question. A worker ac
 
 Verification earns its cost when a plausible failure can survive the existing checks. A small label change may need one look at a rendered screen. Replacing an importer's storage layer calls for observations after commit, retry and restart. Choose the depth from the consequences of a false success.
 
+For GitHub operations, follow the [GitHub adapter](../../adapters/github.md) before accessing the remote.
+
 ## When to use
 
 - “Can we call the import fix done?” Re-run the original failure and inspect the corrected state through its normal reader.

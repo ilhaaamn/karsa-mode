@@ -12,6 +12,8 @@ A green run tells you that the provider accepted a particular sequence of job ou
 
 Treat the pipeline as software. Give it representative inputs, observe actual decisions at each boundary and demonstrate that a bad prerequisite prevents the prohibited effect.
 
+For GitHub operations, follow the [GitHub adapter](../../adapters/github.md) before accessing the remote.
+
 ## When to use
 
 - “The branch is green even when no tests were selected.” Follow the failing or empty selection through wrappers, job conclusions and the required check.

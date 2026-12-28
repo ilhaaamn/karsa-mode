@@ -88,6 +88,7 @@ def payload(root, name, agent):
 
 SHARED = {
     Path("adapters/README.md"): {"verify", "pipeline"},
+    Path("adapters/github.md"): {"orc", "git-workflow", "review", "pipeline", "verify"},
     Path("templates/pr.md"): {"review", "git-workflow"},
     Path("playbooks/README.md"): {"orc"},
     **{playbook_path(title): {"orc"} for title in ROUTES},
@@ -223,6 +224,11 @@ def main():
     print(f"{'Would install' if args.dry_run else 'Installed'}: {', '.join(added) or '(none)'}")
     print(f"Already identical: {', '.join(unchanged) or '(none)'}")
     print(f"Destination: {dest}")
+    if args.factory and not args.dry_run:
+        from factory.github import readiness
+
+        report = readiness()
+        print("Optional GitHub CLI check:", report["provider"], report["status"], report["guidance"])
     for relative, users in SHARED.items():
         if users.intersection(added + unchanged):
             print(f"Shared file: {dest.parent / relative}")

@@ -26,6 +26,8 @@ flowchart TD
     H -->|2 or 3| K["Report blocker, stall, exhaustion or invalid state"]
 ```
 
+For GitHub operations, follow the [GitHub adapter](../../adapters/github.md) before accessing the remote.
+
 ## Mandatory workflow for every explicit invocation
 
 Run **contract → baseline → every stage in the selected playbook, in order → verify → iterate → review → goal gate**. Read and apply each named skill. Before acting, show the stages and the actual outcome each must establish for this request. Revalidate prior evidence and record its relevance at that stage. Never omit a stage for simplicity, prior success or a green first pass.

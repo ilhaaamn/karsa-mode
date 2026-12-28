@@ -9,6 +9,7 @@ import sys
 import uuid
 from pathlib import Path
 
+from . import github
 from .context import authorize, bind
 from .integration import advance, approve_merge, cleanup, gate, git, workspace
 from .lifecycle import manage
@@ -250,6 +251,7 @@ def run(db, a):
 
         return {
             "storage": str(HOME),
+            "github": github.readiness(),
             "sqlite": db.execute("PRAGMA quick_check").fetchone()[0],
             "git": git(".", "--version"),
             "dashboard": (ROOT / "dashboard/dist/index.html").exists(),
@@ -334,7 +336,7 @@ def main():
         allow_abbrev=False,
         description=__doc__,
         epilog=(
-            "Inspection: doctor, dashboard, status, task list/show/history/export (ID or --all), merge queue. "
+            "Inspection: github resolve (native|missing|denied|uncertain), doctor, dashboard, status, task list/show/history/export (ID or --all), merge queue. "
             "Local: task list [--archived | --all], task archive ID, task restore ID, task delete ID --confirm. "
             "Managed: run start --managed, run current, run resume ID. Supply an ID after the action to disambiguate. "
             "Scoped: task cancel/resume, run start/workspace-ready/heartbeat/progress/wait/block/interrupt/complete, "
@@ -368,6 +370,11 @@ def main():
     if a.confirm and cmd not in (("task", "delete"), ("merge", "approve")):
         parser.error("--confirm requires task delete or merge approve")
     try:
+        if cmd == ("github", "resolve"):
+            if a.key not in ("native", "missing", "denied", "uncertain"):
+                parser.error("github resolve requires native, missing, denied or uncertain")
+            print(json.dumps(github.resolve(a.key)))
+            return
         if a.group == "dashboard":
             from .server import serve
 
