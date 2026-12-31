@@ -172,7 +172,10 @@ test("download and decode full graph and sequence PNGs from a cropped offline vi
         .readFileSync(dir + "/clean.png")
         .equals(fs.readFileSync(dir + "/trace.png")),
     );
-    assert.equal(fs.readFileSync(dir + "/trace.png").readUInt32BE(16), 3800);
+    assert.equal(
+      fs.readFileSync(dir + "/trace.png").readUInt32BE(16),
+      (Math.ceil(bundle.layouts.services.width) + 64) * 2,
+    );
     assert.equal(
       await page.getByRole("button", { name: "Play", exact: true }).count(),
       1,

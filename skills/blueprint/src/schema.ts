@@ -519,6 +519,13 @@ export function validate(b: Source, origins = new Map<object, string>()) {
 export function check(raw: unknown) {
   const b = bundle.parse(raw);
   validate(b);
+  checkLayouts(b);
+  return b;
+}
+
+export function checkLayouts(
+  b: Pick<z.infer<typeof bundle>, "views" | "layouts" | "relationships">,
+) {
   for (const v of b.views) {
     const l = b.layouts[v.id];
     ok(l, v.id);
@@ -589,5 +596,4 @@ export function check(raw: unknown) {
         e.id,
       );
   }
-  return b;
 }

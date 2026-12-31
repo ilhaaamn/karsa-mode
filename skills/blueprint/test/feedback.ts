@@ -78,3 +78,74 @@ test("vertical routing shortens a shared Kafka return after twenty stages", asyn
     assert.equal(e.points.at(-1)!.y, to.y);
   }
 });
+
+test("a shared database keeps both cycles with shorter upward paths", async () => {
+  const nodes = [
+    "client",
+    "checkout",
+    "store",
+    "inventory",
+    "pricing",
+    "payment",
+    "writer",
+    "notifier",
+  ];
+  const entities = [
+    "Customer",
+    "Checkout API",
+    "Orders database",
+    "Inventory service",
+    "Pricing service",
+    "Payment service",
+    "Order writer",
+    "Notification service",
+  ].map((label, i) => ({
+    id: nodes[i],
+    label,
+    type: i === 0 ? "actor" : i === 2 ? "database" : "service",
+  }));
+  const relationships = [
+    ["submit", "client", "checkout", "request", "Submit order"],
+    ["read", "checkout", "store", "call", "Read cart"],
+    ["cart", "store", "checkout", "return", "Return cart data"],
+    ["reserve", "checkout", "inventory", "call", "Check availability"],
+    ["price", "inventory", "pricing", "call", "Calculate total"],
+    ["charge", "pricing", "payment", "call", "Authorize payment"],
+    ["write", "payment", "writer", "call", "Record order"],
+    ["save", "writer", "store", "call", "Persist order"],
+    ["saved", "store", "writer", "return", "Confirm saved"],
+    ["notify", "writer", "notifier", "call", "Send confirmation"],
+  ].map(([id, from, to, kind, label]) => ({ id, from, to, kind, label }));
+  const graph = {
+    id: "overview",
+    viewType: "graph",
+    direction: "DOWN",
+    nodes,
+    relationships: relationships.map((r) => r.id),
+  };
+  const source = {
+    schemaVersion: 1,
+    title: "Orders",
+    rootViewId: graph.id,
+    entities,
+    relationships,
+    events: [],
+    views: [graph],
+    flows: [],
+  };
+  const overview = await layout(source, graph);
+  assert.deepEqual(overview, await layout(source, graph));
+  const result = check({ ...source, layouts: { overview } }).layouts.overview;
+  // Fixed sides required four bends each and lengths of 495 and 910.
+  for (const id of ["cart", "save"]) {
+    const p = result.edges.find((e) => e.id === id)!.points;
+    assert(p[0].y > p.at(-1)!.y);
+    assert(p.length <= 4);
+    assert(
+      p
+        .slice(1)
+        .reduce((s, b, i) => s + Math.hypot(b.x - p[i].x, b.y - p[i].y), 0) <
+        (id === "cart" ? 150 : 510),
+    );
+  }
+});
