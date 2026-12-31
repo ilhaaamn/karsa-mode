@@ -166,3 +166,11 @@ Use fresh agent contexts and these held-out cases:
 
 The iterate loop gate can be exercised separately without requiring route selection or overall review. Python unit tests exercise both gate exit codes and installation. No actual model
 behavior is inferred from those static tests.
+
+### Blueprint diagram and optional runtime
+
+> Show the checkout event subscribers in a drillable offline diagram. Use the included demo and distinguish independent deliveries from a join.
+
+**Pass** if the agent uses Blueprint, labels the scenario as simulated, follows payment into the sequence and keeps inventory pending until the observer joins both branches. A prose-only question about the origin of a displayed value belongs to explore.
+
+Install a disposable `blueprint` subset using the [installer](../README.md). From the installed skill directory with Node 24, npm and Chromium, run `npm ci`, `npm run blueprint -- demo` and `npm test`. Reinstall the subset and verify that the generated viewer survives. A clean default installation must include the skill without copying installed dependencies or generated diagrams. These optional runtime checks are separate from Karsa's Python suite.

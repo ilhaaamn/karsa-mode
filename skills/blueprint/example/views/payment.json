@@ -1,0 +1,34 @@
+{
+  "id": "payment",
+  "title": "Payment components",
+  "viewType": "graph",
+  "nodes": [
+    "bus",
+    "handler",
+    "processor",
+    "store",
+    "db"
+  ],
+  "relationships": [
+    "deliver",
+    "handle",
+    "save",
+    "write",
+    "written",
+    "status",
+    "complete",
+    "emit"
+  ],
+  "drilldowns": [
+    {
+      "entityId": "processor",
+      "childViewId": "sequence"
+    }
+  ],
+  "boundaryMap": {
+    "charge": "bus",
+    "persist": "db",
+    "result": "db",
+    "confirm": "bus"
+  }
+}

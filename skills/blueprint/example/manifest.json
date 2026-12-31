@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "title": "Order processing",
+  "rootViewId": "overview",
+  "modelFiles": [
+    "model.json"
+  ],
+  "viewFiles": [
+    "views/overview.json",
+    "views/services.json",
+    "views/payment.json",
+    "views/sequence.json"
+  ],
+  "flowFiles": [
+    "flows/checkout.json",
+    "flows/retry.json",
+    "flows/failure.json"
+  ]
+}

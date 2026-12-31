@@ -1,0 +1,47 @@
+{
+  "id": "failure",
+  "label": "Reject invalid amount",
+  "rootViewId": "services",
+  "steps": [
+    {
+      "id": "order",
+      "relationshipId": "submit",
+      "after": []
+    },
+    {
+      "id": "post",
+      "relationshipId": "announce",
+      "after": [
+        "order"
+      ],
+      "emits": "order-1"
+    },
+    {
+      "id": "check",
+      "relationshipId": "charge",
+      "after": [
+        "post"
+      ],
+      "receives": "order-1",
+      "label": "Reject a zero amount"
+    },
+    {
+      "id": "stock",
+      "relationshipId": "reserve",
+      "after": [
+        "post"
+      ],
+      "receives": "order-1",
+      "durationMs": 13000
+    },
+    {
+      "id": "rejected",
+      "relationshipId": "reject",
+      "after": [
+        "check",
+        "stock"
+      ],
+      "label": "Verify rejection and stock"
+    }
+  ]
+}

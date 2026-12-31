@@ -1,0 +1,262 @@
+{
+  "id": "checkout",
+  "label": "Successful checkout",
+  "rootViewId": "services",
+  "steps": [
+    {
+      "id": "order",
+      "relationshipId": "submit",
+      "after": []
+    },
+    {
+      "id": "post",
+      "relationshipId": "announce",
+      "after": [
+        "order"
+      ],
+      "emits": "order-1"
+    },
+    {
+      "id": "check",
+      "relationshipId": "charge",
+      "after": [
+        "post"
+      ],
+      "receives": "order-1"
+    },
+    {
+      "id": "stock",
+      "relationshipId": "reserve",
+      "after": [
+        "post"
+      ],
+      "receives": "order-1",
+      "durationMs": 13000
+    },
+    {
+      "id": "first",
+      "relationshipId": "persist",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "id": "saved",
+      "relationshipId": "result",
+      "after": [
+        "first"
+      ],
+      "label": "Confirm payment was saved"
+    },
+    {
+      "id": "publish",
+      "relationshipId": "confirm",
+      "after": [
+        "saved"
+      ],
+      "emits": "payment-1"
+    },
+    {
+      "id": "receipt",
+      "relationshipId": "notify",
+      "after": [
+        "publish"
+      ],
+      "receives": "payment-1"
+    },
+    {
+      "id": "join",
+      "relationshipId": "observe",
+      "after": [
+        "stock",
+        "receipt"
+      ]
+    },
+    {
+      "id": "pay-deliver",
+      "viewId": "payment",
+      "parentStepId": "check",
+      "after": [],
+      "relationshipId": "deliver",
+      "receives": "order-1"
+    },
+    {
+      "id": "pay-handle",
+      "viewId": "payment",
+      "parentStepId": "check",
+      "after": [
+        "pay-deliver"
+      ],
+      "relationshipId": "handle"
+    },
+    {
+      "id": "pay-save",
+      "viewId": "payment",
+      "parentStepId": "first",
+      "after": [
+        "pay-handle"
+      ],
+      "relationshipId": "save"
+    },
+    {
+      "id": "pay-write",
+      "viewId": "payment",
+      "parentStepId": "first",
+      "after": [
+        "pay-save"
+      ],
+      "relationshipId": "write"
+    },
+    {
+      "id": "pay-written",
+      "viewId": "payment",
+      "parentStepId": "saved",
+      "after": [
+        "pay-write"
+      ],
+      "relationshipId": "written"
+    },
+    {
+      "id": "pay-status",
+      "viewId": "payment",
+      "parentStepId": "saved",
+      "after": [
+        "pay-written"
+      ],
+      "relationshipId": "status"
+    },
+    {
+      "id": "pay-complete",
+      "viewId": "payment",
+      "parentStepId": "saved",
+      "after": [
+        "pay-status"
+      ],
+      "relationshipId": "complete"
+    },
+    {
+      "id": "pay-emit",
+      "viewId": "payment",
+      "parentStepId": "publish",
+      "after": [
+        "pay-complete"
+      ],
+      "relationshipId": "emit",
+      "emits": "payment-1"
+    },
+    {
+      "id": "seq-receive",
+      "viewId": "sequence",
+      "parentStepId": "pay-handle",
+      "after": [],
+      "messageId": "receive"
+    },
+    {
+      "id": "seq-validate",
+      "viewId": "sequence",
+      "parentStepId": "pay-handle",
+      "after": [
+        "seq-receive"
+      ],
+      "messageId": "validate"
+    },
+    {
+      "id": "seq-record",
+      "viewId": "sequence",
+      "parentStepId": "pay-save",
+      "after": [
+        "seq-validate"
+      ],
+      "messageId": "record"
+    },
+    {
+      "id": "seq-insert",
+      "viewId": "sequence",
+      "parentStepId": "pay-write",
+      "after": [
+        "seq-record"
+      ],
+      "messageId": "insert"
+    },
+    {
+      "id": "seq-saved",
+      "viewId": "sequence",
+      "parentStepId": "pay-written",
+      "after": [
+        "seq-insert"
+      ],
+      "messageId": "saved"
+    },
+    {
+      "id": "seq-status",
+      "viewId": "sequence",
+      "parentStepId": "pay-status",
+      "after": [
+        "seq-saved"
+      ],
+      "messageId": "status"
+    },
+    {
+      "id": "seq-decide",
+      "viewId": "sequence",
+      "parentStepId": "pay-status",
+      "after": [
+        "seq-status"
+      ],
+      "messageId": "decide"
+    },
+    {
+      "id": "seq-complete",
+      "viewId": "sequence",
+      "parentStepId": "pay-complete",
+      "after": [
+        "seq-decide"
+      ],
+      "messageId": "complete"
+    }
+  ],
+  "refinements": [
+    {
+      "parentViewId": "services",
+      "childViewId": "payment",
+      "parentSteps": [
+        "check",
+        "first",
+        "saved",
+        "publish"
+      ],
+      "childSteps": [
+        "pay-deliver",
+        "pay-handle",
+        "pay-save",
+        "pay-write",
+        "pay-written",
+        "pay-status",
+        "pay-complete",
+        "pay-emit"
+      ]
+    },
+    {
+      "parentViewId": "payment",
+      "childViewId": "sequence",
+      "parentSteps": [
+        "pay-handle",
+        "pay-save",
+        "pay-write",
+        "pay-written",
+        "pay-status",
+        "pay-complete"
+      ],
+      "childSteps": [
+        "seq-receive",
+        "seq-validate",
+        "seq-record",
+        "seq-insert",
+        "seq-saved",
+        "seq-status",
+        "seq-decide",
+        "seq-complete"
+      ]
+    }
+  ]
+}

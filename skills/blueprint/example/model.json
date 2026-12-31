@@ -1,0 +1,266 @@
+{
+  "entities": [
+    {
+      "id": "customer",
+      "type": "actor",
+      "label": "Customer",
+      "evidence": "checkout.mjs@c9f1eeec9e16 shop caller L68-73",
+      "description": "Submits a sample order for checkout."
+    },
+    {
+      "id": "shop",
+      "type": "service",
+      "label": "Shop",
+      "evidence": "checkout.mjs@c9f1eeec9e16 shop L4-51",
+      "description": "Accepts one order and keeps payment, stock and receipt records in memory."
+    },
+    {
+      "id": "orders",
+      "type": "service",
+      "label": "Order intake",
+      "evidence": "checkout.mjs@c9f1eeec9e16 submit L45-49",
+      "description": "Announces the order to subscribers."
+    },
+    {
+      "id": "bus",
+      "type": "eventBus",
+      "label": "Event broker",
+      "evidence": "checkout.mjs@c9f1eeec9e16 publish L34-43",
+      "description": "Queues each subscriber separately after an event is published.",
+      "technology": "JavaScript microtasks"
+    },
+    {
+      "id": "payment",
+      "type": "service",
+      "label": "Payment service",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L10-32",
+      "description": "Checks the amount and confirms payment only after a successful write."
+    },
+    {
+      "id": "inventory",
+      "type": "service",
+      "label": "Inventory",
+      "evidence": "checkout.mjs@c9f1eeec9e16 reserved L6,35",
+      "description": "Reserves stock by adding the order number to an in-memory set.",
+      "technology": "JavaScript Set"
+    },
+    {
+      "id": "notification",
+      "type": "service",
+      "label": "Receipts",
+      "evidence": "checkout.mjs@c9f1eeec9e16 receipts L7,36",
+      "description": "Queues a receipt after payment is confirmed."
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Payment records",
+      "evidence": "checkout.mjs@c9f1eeec9e16 write L5,10-15",
+      "description": "Stores paid order numbers in memory. The retry example reports busy on the first attempt.",
+      "technology": "JavaScript Set"
+    },
+    {
+      "id": "handler",
+      "type": "component",
+      "label": "Order handler",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L29-32",
+      "description": "Publishes confirmation only if the payment succeeds."
+    },
+    {
+      "id": "processor",
+      "type": "component",
+      "label": "Payment check",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L21-26",
+      "description": "Requires a positive whole number of cents. Retries once if storage is busy."
+    },
+    {
+      "id": "store",
+      "type": "component",
+      "label": "Data access",
+      "evidence": "checkout.mjs@c9f1eeec9e16 store L17-19",
+      "description": "Passes the order number to storage and returns its status."
+    },
+    {
+      "id": "observer",
+      "label": "Test observer",
+      "type": "actor",
+      "description": "Checks stock and the payment outcome after all queued work finishes.",
+      "evidence": "checkout.mjs@c9f1eeec9e16 observe L53-66,73-75"
+    }
+  ],
+  "events": [
+    {
+      "id": "created",
+      "label": "Order created",
+      "channel": "orders.created",
+      "evidence": "checkout.mjs@c9f1eeec9e16 submit L35,45-47"
+    },
+    {
+      "id": "confirmed",
+      "label": "Payment confirmed",
+      "channel": "payments.confirmed",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L29-32,36"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "checkout",
+      "from": "customer",
+      "to": "shop",
+      "kind": "request",
+      "label": "Place order",
+      "evidence": "checkout.mjs@c9f1eeec9e16 shop L68-73"
+    },
+    {
+      "id": "submit",
+      "from": "customer",
+      "to": "orders",
+      "kind": "request",
+      "label": "Submit order",
+      "evidence": "checkout.mjs@c9f1eeec9e16 submit L49,73"
+    },
+    {
+      "id": "announce",
+      "from": "orders",
+      "to": "bus",
+      "kind": "publish",
+      "label": "Publish new order",
+      "evidence": "checkout.mjs@c9f1eeec9e16 submit L45-47",
+      "eventId": "created"
+    },
+    {
+      "id": "charge",
+      "from": "bus",
+      "to": "payment",
+      "kind": "consume",
+      "label": "Check payment",
+      "evidence": "checkout.mjs@c9f1eeec9e16 subscribers L35,39-43",
+      "eventId": "created"
+    },
+    {
+      "id": "reserve",
+      "from": "bus",
+      "to": "inventory",
+      "kind": "consume",
+      "label": "Reserve stock",
+      "evidence": "checkout.mjs@c9f1eeec9e16 subscribers L35,39-43",
+      "eventId": "created"
+    },
+    {
+      "id": "persist",
+      "from": "payment",
+      "to": "db",
+      "kind": "data",
+      "label": "Save payment",
+      "evidence": "checkout.mjs@c9f1eeec9e16 store L17-19,23-24"
+    },
+    {
+      "id": "result",
+      "from": "db",
+      "to": "payment",
+      "kind": "return",
+      "label": "Report write status",
+      "evidence": "checkout.mjs@c9f1eeec9e16 write L10-15"
+    },
+    {
+      "id": "confirm",
+      "from": "payment",
+      "to": "bus",
+      "kind": "publish",
+      "label": "Confirm payment",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L29-32",
+      "eventId": "confirmed"
+    },
+    {
+      "id": "notify",
+      "from": "bus",
+      "to": "notification",
+      "kind": "consume",
+      "label": "Queue receipt",
+      "evidence": "checkout.mjs@c9f1eeec9e16 subscribers L36,39-43",
+      "eventId": "confirmed"
+    },
+    {
+      "id": "deliver",
+      "from": "bus",
+      "to": "handler",
+      "kind": "consume",
+      "label": "Receive order",
+      "evidence": "checkout.mjs@c9f1eeec9e16 subscribers L35,39-43",
+      "eventId": "created"
+    },
+    {
+      "id": "handle",
+      "from": "handler",
+      "to": "processor",
+      "kind": "call",
+      "label": "Request payment check",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L30"
+    },
+    {
+      "id": "save",
+      "from": "processor",
+      "to": "store",
+      "kind": "call",
+      "label": "Record payment",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L23-24"
+    },
+    {
+      "id": "write",
+      "from": "store",
+      "to": "db",
+      "kind": "data",
+      "label": "Save order number",
+      "evidence": "checkout.mjs@c9f1eeec9e16 store L18"
+    },
+    {
+      "id": "emit",
+      "from": "handler",
+      "to": "bus",
+      "kind": "publish",
+      "label": "Announce confirmation",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L30",
+      "eventId": "confirmed"
+    },
+    {
+      "id": "observe",
+      "from": "notification",
+      "to": "observer",
+      "kind": "data",
+      "label": "Verify stock and receipt",
+      "evidence": "checkout.mjs@c9f1eeec9e16 observe L50,55,64,74-75"
+    },
+    {
+      "id": "reject",
+      "from": "payment",
+      "to": "observer",
+      "kind": "data",
+      "label": "Report rejected payment",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L22,31,50,58,74-75"
+    },
+    {
+      "id": "written",
+      "from": "db",
+      "to": "store",
+      "kind": "return",
+      "label": "Confirm write",
+      "evidence": "checkout.mjs@c9f1eeec9e16 write L13-14"
+    },
+    {
+      "id": "status",
+      "from": "store",
+      "to": "processor",
+      "kind": "return",
+      "label": "Return saved status",
+      "evidence": "checkout.mjs@c9f1eeec9e16 store L18"
+    },
+    {
+      "id": "complete",
+      "from": "processor",
+      "to": "handler",
+      "kind": "return",
+      "label": "Confirm success",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L25"
+    }
+  ]
+}

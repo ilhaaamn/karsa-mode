@@ -1,0 +1,619 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^<>\\x00-\\x1f]+$"
+    },
+    "rootViewId": {
+      "type": "string",
+      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "protocol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "technology": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "protocol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "payloadSummary": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "channel"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "protocol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "request",
+              "call",
+              "return",
+              "publish",
+              "consume",
+              "data",
+              "self",
+              "response"
+            ]
+          },
+          "eventId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[^<>\\x00-\\x1f]+$"
+              },
+              "boundaryMap": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                }
+              },
+              "drilldowns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "childViewId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    }
+                  },
+                  "required": [
+                    "childViewId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "viewType": {
+                "type": "string",
+                "const": "graph"
+              },
+              "nodes": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                }
+              },
+              "relationships": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "viewType",
+              "nodes",
+              "relationships"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[^<>\\x00-\\x1f]+$"
+              },
+              "boundaryMap": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                }
+              },
+              "drilldowns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "childViewId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    }
+                  },
+                  "required": [
+                    "childViewId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "viewType": {
+                "type": "string",
+                "const": "sequence"
+              },
+              "participants": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                }
+              },
+              "boundaryMessages": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                }
+              },
+              "messages": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[^<>\\x00-\\x1f]+$"
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "protocol": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[^<>\\x00-\\x1f]+$"
+                    },
+                    "from": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "request",
+                        "call",
+                        "return",
+                        "publish",
+                        "consume",
+                        "data",
+                        "self",
+                        "response"
+                      ]
+                    },
+                    "eventId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "relationshipId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "from",
+                    "to",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "activations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "end": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "participantId": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end",
+                    "participantId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "fragments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "end": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "alt",
+                        "par",
+                        "loop"
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[^<>\\x00-\\x1f]+$"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end",
+                    "kind",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "viewType",
+              "participants",
+              "messages"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "rootViewId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "steps": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "after": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                  }
+                },
+                "parentStepId": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "payloadSummary": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "relationshipId": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "messageId": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "viewId": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "emits": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "receives": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[^<>\\x00-\\x1f]+$"
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "after"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refinements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "parentViewId": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "childViewId": {
+                  "type": "string",
+                  "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                },
+                "parentSteps": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                  }
+                },
+                "childSteps": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+                  }
+                }
+              },
+              "required": [
+                "parentViewId",
+                "childViewId",
+                "parentSteps",
+                "childSteps"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "rootViewId",
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "title",
+    "rootViewId",
+    "entities",
+    "events",
+    "relationships",
+    "views",
+    "flows"
+  ],
+  "additionalProperties": false
+}

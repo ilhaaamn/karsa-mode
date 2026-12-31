@@ -1,0 +1,36 @@
+{
+  "id": "services",
+  "title": "Order services",
+  "viewType": "graph",
+  "nodes": [
+    "customer",
+    "orders",
+    "bus",
+    "payment",
+    "inventory",
+    "notification",
+    "db",
+    "observer"
+  ],
+  "relationships": [
+    "submit",
+    "announce",
+    "charge",
+    "reserve",
+    "persist",
+    "result",
+    "confirm",
+    "notify",
+    "observe",
+    "reject"
+  ],
+  "drilldowns": [
+    {
+      "entityId": "payment",
+      "childViewId": "payment"
+    }
+  ],
+  "boundaryMap": {
+    "checkout": "customer"
+  }
+}
