@@ -2,7 +2,7 @@
 
 **Intent to verified software**
 
-Karsa is a collection of 44 portable skills (30 engineering, 12 Playground, and two workflow skills) for coding agents. Pick a skill for the decision in front of you. Carry its result into the next step only when the work calls for it.
+Karsa is a collection of 45 portable skills (31 engineering, 12 Playground, and two workflow skills) for coding agents. Pick a skill for the decision in front of you. Carry its result into the next step only when the work calls for it.
 
 > “Our cache passes the smoke test. Will a saved item survive a restart?”
 
@@ -12,7 +12,7 @@ Start with [verify](skills/verify/SKILL.md). Save a known item, restart the proc
 
 Use a local checkout of Karsa. Each folder under `skills/` follows the [Agent Skills specification](https://agentskills.io/specification). The skills are Markdown. Using them requires no toolkit runtime or initialization step.
 
-Use the optional Python 3.10+ installer from the **Karsa checkout**. No runtime is needed after installation.
+Use the optional Python 3.10+ installer from the **Karsa checkout**. Installation copies files only. Blueprint uses an optional local Node toolchain for generation.
 
 ```sh
 # Preview a subset and its explicit command dependencies.
@@ -21,7 +21,7 @@ python3 checks/install.py --project /absolute/path/to/project --agent codex --dr
 # Install that subset, including verify, prototype and challenge.
 python3 checks/install.py --project /absolute/path/to/project --agent codex receipts arena
 
-# Omit skill names to install all 44; use --agent claude for Claude Code.
+# Omit skill names to install all 45. Use --agent claude for Claude Code.
 python3 checks/install.py --project /absolute/path/to/project --agent claude
 ```
 
@@ -40,7 +40,7 @@ Use the native picker, mention a skill by name or ask in ordinary language. For 
 
 | Group | Skills |
 | --- | --- |
-| Understand | [explore](skills/explore/SKILL.md) · [clarify](skills/clarify/SKILL.md) · [research](skills/research/SKILL.md) · [prototype](skills/prototype/SKILL.md) |
+| Understand | [explore](skills/explore/SKILL.md) · [blueprint](skills/blueprint/SKILL.md) · [clarify](skills/clarify/SKILL.md) · [research](skills/research/SKILL.md) · [prototype](skills/prototype/SKILL.md) |
 | Shape | [navigate](skills/navigate/SKILL.md) · [specify](skills/specify/SKILL.md) · [model-domain](skills/model-domain/SKILL.md) · [architect](skills/architect/SKILL.md) · [decompose](skills/decompose/SKILL.md) · [challenge](skills/challenge/SKILL.md) |
 | Build | [implement](skills/implement/SKILL.md) · [test-drive](skills/test-drive/SKILL.md) · [debug](skills/debug/SKILL.md) · [refactor](skills/refactor/SKILL.md) · [parallelize](skills/parallelize/SKILL.md) |
 | Prove | [verify](skills/verify/SKILL.md) · [review](skills/review/SKILL.md) · [secure](skills/secure/SKILL.md) · [benchmark](skills/benchmark/SKILL.md) · [observe](skills/observe/SKILL.md) · [enforce](skills/enforce/SKILL.md) |
@@ -50,6 +50,10 @@ Use the native picker, mention a skill by name or ask in ordinary language. For 
 | Playground | [bro](skills/bro/SKILL.md) · [arena](skills/arena/SKILL.md) · [roast](skills/roast/SKILL.md) · [skeptic](skills/skeptic/SKILL.md) · [detective](skills/detective/SKILL.md) · [time-machine](skills/time-machine/SKILL.md) · [speedrun](skills/speedrun/SKILL.md) · [boss-fight](skills/boss-fight/SKILL.md) · [rubber-duck](skills/rubber-duck/SKILL.md) · [receipts](skills/receipts/SKILL.md) · [ketchup](skills/ketchup/SKILL.md) · [santai](skills/santai/SKILL.md) |
 
 The [routing exercises](tests/routing.md) give an example request and a close alternative for every skill. Playground changes the tone or focus of an existing skill. All 12 are deliberately opt-in entry points, not additional automatic workflows. Ask for one by name, for example “Use receipts on the claim that exports are twice as fast.”
+
+## Optional Blueprint diagrams
+
+Ask `/blueprint` for an interactive map of a request or event. Install only this skill with `python3 checks/install.py --project /absolute/path/to/project --agent codex blueprint`. Enter the installed `.agents/skills/blueprint` directory (or `.claude/skills/blueprint` for Claude Code). With Node 24, run `npm ci` there once and `npm run blueprint -- demo`. Open `example/dist/diagram.html` offline. Readers need only a browser. See the [authoring guide](skills/blueprint/README.md) for your own diagrams. Other skills and Factory require no Blueprint setup.
 
 ## Orchestrate a goal
 

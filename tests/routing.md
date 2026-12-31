@@ -5,6 +5,7 @@ Give the agent only the request and the available skill descriptions. Compare it
 | Skill | Request | Neighbor | Observable distinction |
 | --- | --- | --- | --- |
 | explore | Where does the currency shown on a receipt come from? | debug | Trace the value from source to display without assuming a defect. |
+| blueprint | Build a drillable offline map of checkout from services to payment calls and animate a failed order. | explore | Deliver validated modular sources and an offline viewer with a named simulated failure grounded in code. |
 | clarify | We want guests to be able to share. Help decide what that means first. | specify | Inspect permissions, resolve the choice and wait for confirmation of the intent summary. |
 | research | Which guarantees does our installed client version make about reconnects? Cite sources. | prototype | Match a version to an authoritative guarantee. |
 | prototype | Try a throwaway offline editor to decide whether reconnect can preserve edits. | implement | Time-box a control and a reconnect experiment. |

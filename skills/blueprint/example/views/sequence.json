@@ -1,0 +1,120 @@
+{
+  "id": "sequence",
+  "title": "Payment on first attempt",
+  "viewType": "sequence",
+  "participants": [
+    "handler",
+    "processor",
+    "store",
+    "db"
+  ],
+  "messages": [
+    {
+      "id": "receive",
+      "from": "handler",
+      "to": "processor",
+      "kind": "call",
+      "label": "Request payment check",
+      "evidence": "checkout.mjs@c9f1eeec9e16 handle L30",
+      "relationshipId": "handle"
+    },
+    {
+      "id": "validate",
+      "from": "processor",
+      "to": "processor",
+      "kind": "self",
+      "label": "Check for a positive amount",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L22"
+    },
+    {
+      "id": "record",
+      "from": "processor",
+      "to": "store",
+      "kind": "call",
+      "label": "Record payment",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L23",
+      "relationshipId": "save"
+    },
+    {
+      "id": "insert",
+      "from": "store",
+      "to": "db",
+      "kind": "data",
+      "label": "Save order number",
+      "evidence": "checkout.mjs@c9f1eeec9e16 store L18",
+      "relationshipId": "write"
+    },
+    {
+      "id": "saved",
+      "from": "db",
+      "to": "store",
+      "kind": "return",
+      "label": "Confirm write",
+      "evidence": "checkout.mjs@c9f1eeec9e16 write L13-14",
+      "relationshipId": "written"
+    },
+    {
+      "id": "status",
+      "from": "store",
+      "to": "processor",
+      "kind": "return",
+      "label": "Return saved status",
+      "evidence": "checkout.mjs@c9f1eeec9e16 store L18",
+      "relationshipId": "status"
+    },
+    {
+      "id": "decide",
+      "from": "processor",
+      "to": "processor",
+      "kind": "self",
+      "label": "Check if a retry is needed",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L24"
+    },
+    {
+      "id": "complete",
+      "from": "processor",
+      "to": "handler",
+      "kind": "return",
+      "label": "Confirm success",
+      "evidence": "checkout.mjs@c9f1eeec9e16 processPayment L25",
+      "relationshipId": "complete"
+    }
+  ],
+  "boundaryMap": {
+    "handle": "handler",
+    "save": "store",
+    "complete": "handler",
+    "status": "store"
+  },
+  "activations": [
+    {
+      "participantId": "processor",
+      "start": "receive",
+      "end": "complete"
+    },
+    {
+      "participantId": "store",
+      "start": "record",
+      "end": "status"
+    },
+    {
+      "participantId": "db",
+      "start": "insert",
+      "end": "saved"
+    }
+  ],
+  "fragments": [
+    {
+      "kind": "alt",
+      "label": "Valid amount",
+      "start": "record",
+      "end": "complete"
+    }
+  ],
+  "boundaryMessages": {
+    "handle": "receive",
+    "save": "record",
+    "complete": "complete",
+    "status": "status"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^<>\\x00-\\x1f]+$"
+    },
+    "rootViewId": {
+      "type": "string",
+      "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+    },
+    "steps": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+            }
+          },
+          "parentStepId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "payloadSummary": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "relationshipId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "messageId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "viewId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "emits": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "receives": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>\\x00-\\x1f]+$"
+          },
+          "durationMs": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "after"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "refinements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "parentViewId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "childViewId": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+          },
+          "parentSteps": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+            }
+          },
+          "childSteps": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!constructor$|prototype$)[a-zA-Z][\\w.-]{0,79}$"
+            }
+          }
+        },
+        "required": [
+          "parentViewId",
+          "childViewId",
+          "parentSteps",
+          "childSteps"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "rootViewId",
+    "steps"
+  ],
+  "additionalProperties": false
+}

@@ -147,9 +147,35 @@ class InstallerTests(unittest.TestCase):
             install(ROOT, self.project, "codex", ["verify", "../other"])
         self.assertFalse((self.project / ".agents").exists())
 
+    def test_blueprint_subset_omits_local_runtime_and_preserves_installed_build(self):
+        root = self.project / "checkout"
+        source = root / "skills/blueprint"
+        source.mkdir(parents=True)
+        (root / "LICENSE").write_text("MIT")
+        keep = ["SKILL.md", "package-lock.json", "src/cli.ts", "schemas/view.v1.json",
+                "example/views/overview.json", "example/flows/checkout.json"]
+        skip = ["node_modules/tool/README.md", "example/dist/diagram.html",
+                "dist/diagram.json", ".npm/cache", ".cache/temp", ".env",
+                "example/.blueprint-tmp/diagram.json", "coverage/index.html"]
+        for name in keep + skip:
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(name)
+        dest, added, _ = install(root, self.project, "codex", ["blueprint"])
+        self.assertEqual(added, ["blueprint"])
+        target = dest / "blueprint"
+        self.assertEqual({p.relative_to(target).as_posix() for p in target.rglob("*")
+                          if p.is_file()}, {*keep, "LICENSE"})
+        built = target / "example/dist/diagram.html"
+        built.parent.mkdir()
+        built.write_text("my diagram")
+        _, added, unchanged = install(root, self.project, "codex", ["blueprint"])
+        self.assertEqual((added, unchanged), ([], ["blueprint"]))
+        self.assertEqual(built.read_text(), "my diagram")
+
     def test_all_claude_skills_and_manual_flag(self):
         dest, added, _ = install(ROOT, self.project, "claude", [])
-        self.assertEqual(len(added), 44)
+        self.assertEqual(len(added), 45)
         for name in added:
             text = (dest / name / "SKILL.md").read_text()
             self.assertEqual("disable-model-invocation: true" in text, name in MANUAL)

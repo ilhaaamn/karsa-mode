@@ -1,0 +1,19 @@
+{
+  "name": "blueprint",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "blueprint": "node src/cli.ts",
+    "test": "tsc && node --test test/*.ts"
+  },
+  "dependencies": {
+    "@types/node": "^26.6.12",
+    "elkjs": "^0.12.2",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "zod": "^4.6.7"
+  }
+}

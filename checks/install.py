@@ -20,12 +20,37 @@ PLAYGROUND = frozenset(
 MANUAL = PLAYGROUND | WORKFLOWS
 
 
+def blueprint_paths(folder):
+    """Visit only the shipped source layout, even after local npm and demo runs."""
+    directories = {"src", "test", "scripts", "schemas", "example",
+                   "example/views", "example/flows"}
+    for path in sorted(folder.iterdir()):
+        yield from blueprint_entry(folder, path, directories)
+
+
+def blueprint_entry(folder, path, directories):
+    relative = path.relative_to(folder).as_posix()
+    if relative in directories:
+        if path.is_symlink() or not path.is_dir():
+            raise ValueError(f"Unsafe Blueprint directory: {path}")
+        for child in sorted(path.iterdir()):
+            yield from blueprint_entry(folder, child, directories)
+    elif relative in {"LICENSE", ".gitignore", "SKILL.md", "README.md", "CONTRACT.md",
+                      "ACCEPTANCE.md", "package.json", "package-lock.json", "tsconfig.json",
+                      "example/manifest.json", "example/model.json", "example/README.md",
+                      "example/checkout.mjs"} or re.fullmatch(
+            r"(?:(?:src|test|scripts)/[\w-]+\.ts|(?:schemas|example/(?:views|flows))/[\w.-]+\.json)",
+            relative):
+        yield path
+
+
 def files_for(folder):
     """Return relative file paths and bytes; never follow skill symlinks."""
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError(f"Not an ordinary directory: {folder}")
     files = {}
-    for path in sorted(folder.rglob("*")):
+    paths = blueprint_paths(folder) if folder.name == "blueprint" else sorted(folder.rglob("*"))
+    for path in paths:
         if path.is_symlink():
             raise ValueError(f"Symlink not supported: {path}")
         if path.is_file():

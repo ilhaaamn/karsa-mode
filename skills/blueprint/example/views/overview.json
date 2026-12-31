@@ -1,0 +1,18 @@
+{
+  "id": "overview",
+  "title": "System context",
+  "viewType": "graph",
+  "nodes": [
+    "customer",
+    "shop"
+  ],
+  "relationships": [
+    "checkout"
+  ],
+  "drilldowns": [
+    {
+      "entityId": "shop",
+      "childViewId": "services"
+    }
+  ]
+}

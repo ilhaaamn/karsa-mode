@@ -213,7 +213,8 @@ def validate(root):
         errors.append(str(error))
 
     for page in root.rglob("*.md"):
-        if page.is_relative_to(root / "factory/dashboard/node_modules"):
+        if (page.is_relative_to(root / "factory/dashboard/node_modules")
+                or page.is_relative_to(root / "skills/blueprint/node_modules")):
             continue
         if any(part.startswith(".") for part in page.relative_to(root).parts):
             continue

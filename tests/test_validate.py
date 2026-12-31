@@ -9,7 +9,7 @@ import unittest
 from checks.validate import LINK, ROOT, metadata, validate, workflow_paths
 
 GROUPS = {
-    "Understand": "explore clarify research prototype",
+    "Understand": "explore blueprint clarify research prototype",
     "Shape": "navigate specify model-domain architect decompose challenge",
     "Build": "implement test-drive debug refactor parallelize",
     "Prove": "verify review secure benchmark observe enforce",

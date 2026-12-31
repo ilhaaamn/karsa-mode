@@ -1,0 +1,92 @@
+{
+  "id": "retry",
+  "label": "Retry after busy write",
+  "rootViewId": "services",
+  "steps": [
+    {
+      "id": "order",
+      "relationshipId": "submit",
+      "after": []
+    },
+    {
+      "id": "post",
+      "relationshipId": "announce",
+      "after": [
+        "order"
+      ],
+      "emits": "order-1"
+    },
+    {
+      "id": "check",
+      "relationshipId": "charge",
+      "after": [
+        "post"
+      ],
+      "receives": "order-1"
+    },
+    {
+      "id": "stock",
+      "relationshipId": "reserve",
+      "after": [
+        "post"
+      ],
+      "receives": "order-1",
+      "durationMs": 13000
+    },
+    {
+      "id": "first",
+      "relationshipId": "persist",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "id": "busy",
+      "relationshipId": "result",
+      "after": [
+        "first"
+      ],
+      "label": "Storage reports busy"
+    },
+    {
+      "id": "again",
+      "relationshipId": "persist",
+      "after": [
+        "busy"
+      ],
+      "label": "Retry the write once"
+    },
+    {
+      "id": "saved",
+      "relationshipId": "result",
+      "after": [
+        "again"
+      ],
+      "label": "Confirm payment was saved"
+    },
+    {
+      "id": "publish",
+      "relationshipId": "confirm",
+      "after": [
+        "saved"
+      ],
+      "emits": "payment-1"
+    },
+    {
+      "id": "receipt",
+      "relationshipId": "notify",
+      "after": [
+        "publish"
+      ],
+      "receives": "payment-1"
+    },
+    {
+      "id": "join",
+      "relationshipId": "observe",
+      "after": [
+        "stock",
+        "receipt"
+      ]
+    }
+  ]
+}
