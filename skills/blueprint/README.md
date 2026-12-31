@@ -21,6 +21,14 @@ Graph edges must have visible endpoints. Drill links form a rooted tree. Map kno
 
 The CLI stages both files next to dist, replaces each by rename and rolls back ordinary second-write failures. Use one writer per workspace. Simultaneous readers or sudden power loss between renames may see different generations. Inputs and generated JSON are capped at 5 MB per file. Use trusted workspaces. The validator checks structure and references, not factual accuracy or every possible label collision.
 
+## Shared resources and feedback
+
+Show one Project Kafka entity for one physical broker. Keep the original entity and relationship IDs, endpoints and real cycles. When source evidence identifies distinct topics, a logical detail view can show topic A and topic B as channels on Project Kafka. Give those channels and their relationships distinct IDs and retain the physical topology. Never clone a broker to shorten a line. Each consume must match its own publish by event, broker or channel endpoint, and emitted instance. Publishing B after processing A does not make B a delivery of A.
+
+Aim to place shared resources near their writers and readers. Compare the automatic left-to-right graph with `"direction": "DOWN"` on that graph view. ELK uses south-to-north ports for downward flow and east-to-west for the default `"RIGHT"`. Choose the shortest clear return that keeps branches and joins legible. Direction applies to the whole graph. It cannot pin rows, fold a chain or guarantee a short cycle. Sequence views use participant and message order and reject this field.
+
+If a return still spans many stages, keep the full graph and add a compact overview with related stages grouped behind evidenced drilldowns. Check the resulting rows at reading scale. Follow each arrow to its intended endpoint, check labels against nodes and other labels, then verify the full PNG and replay from each mapped level. Validation checks graph geometry but cannot judge text readability.
+
 ## Export the current view
 
 Choose **Export PNG** to pause playback and save the entire active graph or sequence with its title and legend. Pick a dark or light output and 1×, 2× or 4×. The dialog previews the dimensions and warns before lowering the scale to stay within 8,192 pixels per side and 16 million pixels total. If even 1× exceeds either limit, saving is disabled. Optional highlights capture the current simulated step. The export omits navigation, drill badges, inspector and moving packets. It does not change the viewer theme or resume playback.

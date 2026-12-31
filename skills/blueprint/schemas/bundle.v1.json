@@ -232,6 +232,13 @@
                 "type": "string",
                 "const": "graph"
               },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "RIGHT",
+                  "DOWN"
+                ]
+              },
               "nodes": {
                 "minItems": 1,
                 "type": "array",

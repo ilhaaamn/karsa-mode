@@ -59,6 +59,7 @@ export const view = z.discriminatedUnion("viewType", [
   obj({
     ...common,
     viewType: z.literal("graph"),
+    direction: z.enum(["RIGHT", "DOWN"]).optional(),
     nodes: ids.min(1),
     relationships: ids,
   }),
