@@ -63,7 +63,9 @@ Select a graph entity and choose **Upstream** or **Downstream** in its inspector
 
 ## Playing a scenario
 
-Open the demo and press Play. The viewer opens Order services and starts the selected scenario. Change the outcome to reset it, paused at its first action. Restart returns to that starting point. Previous and Next pause on the adjacent start time, grouping simultaneous actions. Speed scales illustrative time. Only the selected flow runs. Pausing, hiding the tab or changing views cancels scheduled animation. Reduced motion keeps the action highlights and captions without moving packets.
+Press Play on a graph or sequence to start at the first action mapped to that view. Restart seeks to the same local entry. The demo overview launches Order services because its scenarios begin there. To start directly at Payment check, open the sequence and play Successful checkout. Earlier actions are treated as prior context. Resume parent continues on the same timeline, including concurrent branches.
+
+Unavailable outcomes are disabled. Changing the outcome pauses at its entry. If a paused cursor falls outside the current segment, Return to trace preserves it. Start here begins the selected scenario at this view’s entry instead. Previous and Next pause on the adjacent start time, grouping simultaneous actions. Speed scales illustrative time. Only the selected flow runs. Pausing, hiding the tab or changing views cancels scheduled animation. Reduced motion keeps the action highlights and captions without moving packets.
 
 To inspect the successful checkout, choose Restart and Next twice. Both subscribers are active. Drill into Payment service, choose Next once and drill into Payment check. Follow the eight messages, then use Resume parent at each segment end. Already represented actions do not repeat. The payment result leads to a separate confirmation event. Only the test observer joins stock reservation and receipt processing. Timings and event identifiers are illustrative, never live telemetry.
 

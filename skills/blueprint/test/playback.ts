@@ -120,6 +120,7 @@ test("offline playback, cancellation, nested drill and alternatives", async () =
     assert.match(await title(), /Retry the write once/);
     await drill("payment");
     assert.match(await title(), /No deeper trace authored/);
+    assert(await bar.getByRole("button", { name: "Restart" }).isDisabled());
     await click("Return to trace");
     assert.match(await title(), /Retry the write once/);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -258,6 +259,76 @@ test("clocked offline viewer traverses every service step at each speed", async 
     ]);
     assert.equal(results.pending, false);
     assert.equal(results.label, "Replay");
+  } finally {
+    await browser.close();
+  }
+});
+
+test("Play enters each authored level locally and preserves downstream time", async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage({
+      offline: true,
+      reducedMotion: "reduce",
+    });
+    const errors: string[] = [];
+    page
+      .on("pageerror", (e) => errors.push(e.message))
+      .on("request", (r) => errors.push(r.url()));
+    const go = (id: string) => page.selectOption("header select", id);
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    const active = () =>
+      page
+        .locator("main [data-trace=active]")
+        .evaluateAll((els) => els.map((e) => e.getAttribute("data-id")).sort());
+    for (const [view, edge] of [
+      ["services", "submit"],
+      ["payment", "deliver"],
+      ["sequence", "receive"],
+    ]) {
+      await page.setContent(html);
+      await go(view);
+      await page.getByLabel("Playback speed").selectOption("0.5");
+      await button("Play").click();
+      assert.equal(await page.inputValue("header select"), view);
+      assert.deepEqual(await active(), [edge]);
+      await button("Pause").click();
+      await button("Restart").click();
+      assert.deepEqual(await active(), [edge]);
+    }
+    assert.equal(
+      await page.locator('[aria-label="Scenario"] option:disabled').count(),
+      2,
+    );
+    for (let i = 0; i < 8; i++) await button("Next").click();
+    await button("Resume parent").click();
+    assert.deepEqual(await active(), ["emit"]);
+    await button("Next").click();
+    await button("Resume parent").click();
+    assert.deepEqual(await active(), ["notify", "reserve"]);
+    await button("Pause").click();
+    await go("sequence");
+    await button("Start here").click();
+    assert.deepEqual(await active(), ["receive"]);
+    const data = JSON.parse(json);
+    data.flows = data.flows.filter((f: any) => f.id === "retry");
+    await page.setContent(
+      html.replace(
+        /(<script type="application\/json" id="data">).*?(<\/script>)/s,
+        () =>
+          '<script type="application/json" id="data">' +
+          JSON.stringify(data) +
+          "</script>",
+      ),
+    );
+    await go("sequence");
+    assert(await button("Play").isDisabled());
+    assert.match(await page.innerText("#simulation output"), /No scenario/);
+    assert.deepEqual(errors, []);
   } finally {
     await browser.close();
   }

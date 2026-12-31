@@ -29,6 +29,7 @@ export function playback(
     element(scenario, "option", f.label).value = f.id;
   const play = element(toolbar, "button", "Play");
   const restart = element(toolbar, "button", "Restart");
+  const local = element(toolbar, "button", "Start here");
   const prev = element(toolbar, "button", "Previous");
   const next = element(toolbar, "button", "Next");
   const speed = element(toolbar, "select");
@@ -42,8 +43,27 @@ export function playback(
   const events = new Map(bundle.events.map((e) => [e.id, e]));
   const links = new Map(bundle.relationships.map((r) => [r.id, r]));
   const views = new Map(bundle.views.map((v) => [v.id, v]));
+  // A containing overview may launch a descendant scenario, but only
+  // explicitly mapped segments can start on the graph itself.
+  const parents = new Map<string, string>();
+  for (const view of bundle.views)
+    for (const d of view.drilldowns ?? []) parents.set(d.childViewId, view.id);
+  const entries = bundle.flows.map((f) => {
+    const ids = new Set([
+      f.rootViewId,
+      ...(f.refinements ?? []).map((r) => r.childViewId),
+    ]);
+    for (let p = parents.get(f.rootViewId); p; p = parents.get(p)) ids.add(p);
+    return ids;
+  });
+  let available = false;
   let flow = bundle.flows[0],
     segments = schedule(flow);
+  function choose(index: number) {
+    scenario.selectedIndex = index;
+    flow = bundle.flows[index];
+    segments = schedule(flow);
+  }
   let returnView = flow.rootViewId;
   let current = "",
     time = 0,
@@ -101,6 +121,10 @@ export function playback(
   function draw(follow = false) {
     if (exploring) return;
     const s = segment();
+    const unavailable = !available && !armed;
+    if (play.disabled !== unavailable) play.disabled = unavailable;
+    const hideLocal = !armed || !!s || restart.disabled;
+    if (local.hidden !== hideLocal) local.hidden = hideLocal;
     const finished = s && time === s.end;
     const returning = finished && s.parent;
     const control = running
@@ -114,17 +138,21 @@ export function playback(
             : "Play";
     if (play.textContent !== control) play.textContent = control;
     const first = !s || time <= s.start;
-    const end = armed && (!s || !!finished);
+    const end = unavailable || (armed && (!s || !!finished));
     if (prev.disabled !== first) prev.disabled = first;
     if (next.disabled !== end) next.disabled = end;
     if (!armed || !s) {
       clearPackets();
       for (const { group } of paths.values()) delete group.dataset.trace;
       signature = "";
-      caption.textContent = !armed
-        ? "Play starts in " +
-          (views.get(flow.rootViewId)!.title ?? flow.rootViewId)
-        : "No deeper trace authored for this step. Simulation paused.";
+      caption.textContent = unavailable
+        ? "No scenario authored for this view."
+        : !armed
+          ? "Play starts in " +
+            (segments.has(current)
+              ? "this view"
+              : (views.get(flow.rootViewId)!.title ?? flow.rootViewId))
+          : "No deeper trace authored for this step. Simulation paused.";
       return;
     }
     returnView = current;
@@ -231,11 +259,13 @@ export function playback(
     request = requestAnimationFrame(loop);
   }
   function reset() {
+    if (restart.disabled) return;
     stop();
-    time = 0;
+    const entry = segments.get(current) ?? root();
+    time = entry.start;
     armed = true;
     signature = "";
-    go(flow.rootViewId);
+    if (entry.view !== current) go(entry.view);
     draw(true);
   }
   play.onclick = () => {
@@ -256,9 +286,13 @@ export function playback(
     start();
   };
   restart.onclick = reset;
+  local.onclick = () => {
+    reset();
+    start();
+  };
   scenario.onchange = () => {
-    flow = bundle.flows[scenario.selectedIndex];
-    segments = schedule(flow);
+    choose(scenario.selectedIndex);
+    restart.disabled = false;
     reset();
   };
   function move(direction: 1 | -1) {
@@ -296,6 +330,15 @@ export function playback(
       bar.hidden = false;
       stop();
       current = id;
+      const first = entries.findIndex((ids) => ids.has(id));
+      entries.forEach(
+        (ids, i) => (scenario.options[i].disabled = !ids.has(id)),
+      );
+      if (!armed && first >= 0 && scenario.selectedOptions[0].disabled)
+        choose(first);
+      available = first >= 0;
+      scenario.disabled = !available;
+      restart.disabled = scenario.selectedOptions[0].disabled;
       signature = "";
       paths.clear();
       svg = main.querySelector("svg")!;
