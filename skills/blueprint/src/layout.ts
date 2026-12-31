@@ -93,6 +93,7 @@ export async function layout(bundle: any, view: any) {
     bundle.entities.map((e: any) => [e.id, e.label]),
   );
   if (view.viewType === "sequence") return sequence(view, names);
+  const down = view.direction === "DOWN";
   const relations = new Map<string, any>(
     bundle.relationships.map((e: any) => [e.id, e]),
   );
@@ -123,8 +124,8 @@ export async function layout(bundle: any, view: any) {
     }
     return {
       id,
-      sources: [port(r.from, "EAST")],
-      targets: [port(r.to, "WEST")],
+      sources: [port(r.from, down ? "SOUTH" : "EAST")],
+      targets: [port(r.to, down ? "NORTH" : "WEST")],
       labels: [{ text: label, width: widthOf(label) + 22, height: 26 }],
     };
   });
@@ -134,7 +135,7 @@ export async function layout(bundle: any, view: any) {
     edges,
     layoutOptions: {
       "elk.algorithm": "layered",
-      "elk.direction": "RIGHT",
+      "elk.direction": view.direction ?? "RIGHT",
       "elk.edgeRouting": "ORTHOGONAL",
       "elk.layered.spacing.nodeNodeBetweenLayers": "46",
       "elk.spacing.nodeNode": "48",
